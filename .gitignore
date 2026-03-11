@@ -43,3 +43,6 @@ lerna-debug.log*
 
 package-lock.json
 yarn.lock
+
+# Vercel
+.vercel
