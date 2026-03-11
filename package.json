@@ -23,9 +23,11 @@
     "qwik": "qwik"
   },
   "devDependencies": {
+    "@builder.io/dev-tools": "^1.0.1",
     "@builder.io/qwik": "^1.19.1",
     "@builder.io/qwik-city": "^1.19.1",
     "@builder.io/qwik-react": "0.5.0",
+    "@builder.io/sdk-qwik": "^0.14.10",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@eslint/js": "^9",
