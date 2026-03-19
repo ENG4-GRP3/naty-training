@@ -1,81 +1,99 @@
-# Qwik City App ⚡️
+# NatyTraining SaaS Platform
 
-- [Qwik Docs](https://qwik.dev/)
-- [Discord](https://qwik.dev/chat)
-- [Qwik GitHub](https://github.com/QwikDev/qwik)
-- [@QwikDev](https://twitter.com/QwikDev)
-- [Vite](https://vitejs.dev/)
+Welcome to the **NatyTraining** repository! NatyTraining is a SaaS Kanban-based platform used to manage and track the onboarding and deployment journey of clients (companies) for NatyApp.
+
+## 🎯 Core Objective
+Provide a visual "history board" (Kanban) to control deployment stages, track user training progress, and facilitate communication, proving what was taught to each user.
 
 ---
 
-## Project Structure
+## 🏗 Architecture & Technology Stack
 
-This project is using Qwik with [QwikCity](https://qwik.dev/qwikcity/overview/). QwikCity is just an extra set of tools on top of Qwik to make it easier to build a full site, including directory-based routing, layouts, and more.
+This project is built using a modern, server-rendered architectural pattern with lightweight frontend interactivity:
 
-Inside your project, you'll see the following directory structure:
+*   **Backend:** Java 21+, Spring Boot 3.x (Web, Data JPA, Security, Validation).
+*   **Frontend:** Thymeleaf (Server-Side Rendering), HTML5, CSS3 (Bootstrap/Tailwind).
+*   **Dynamic UI:** Vanilla JavaScript combined with lightweight libraries (e.g., [SortableJS](https://sortablejs.github.io/Sortable/)) for drag-and-drop Kanban functionalities. The `fetch` API is used for asynchronous calls to the backend REST endpoints to avoid full page reloads.
+*   **Database:** PostgreSQL, accessed via Spring Data JPA / Hibernate.
+*   **Audit Logging:** Spring Data Envers (to track a timeline/history of all actions).
+*   **Build Tool:** Maven.
 
-```
-├── public/
-│   └── ...
-└── src/
-    ├── components/
-    │   └── ...
-    └── routes/
-        └── ...
-```
+---
 
-- `src/routes`: Provides the directory-based routing, which can include a hierarchy of `layout.tsx` layout files, and an `index.tsx` file as the page. Additionally, `index.ts` files are endpoints. Please see the [routing docs](https://qwik.dev/qwikcity/routing/overview/) for more info.
+## 📜 Core Business Rules
 
-- `src/components`: Recommended directory for components.
+1.  **Multi-Tenancy & Data Isolation**
+    Every entity (Department, User, Kanban Board, Task) is strictly linked to a `Company`. **Never** fetch or mutate data without filtering by the currently authenticated user's `Company` or `Department` context.
+2.  **Hierarchical Role-Based Access Control (RBAC)**
+    *   `USER`: Sees and interacts only with their own tasks and training steps.
+    *   `SUPERVISOR`: Sees their own data + actions of `USERS` under their department.
+    *   `ADMIN`: Manages `SUPERVISORS` and `USERS` within the company.
+    *   `OWNER`: Read-only access to view overall progress and verify completed trainings.
+3.  **The Kanban Engine**
+    Deployment Stages (Training, Pending, Scheduled, Canceled) are managed visually. Initial page loads use Thymeleaf. Card movements (drag-and-drop) trigger asynchronous REST API calls to silently update the database.
+4.  **Audit Trail (History Board)**
+    Every action (e.g., moving a card, marking a user as trained, sending a message) is recorded to generate a Timeline of Deployment. This relies heavily on `@EntityListeners` or Spring Data Envers.
 
-- `public`: Any static assets, like images, can be placed in the public directory. Please see the [Vite public directory](https://vitejs.dev/guide/assets.html#the-public-directory) for more info.
+---
 
-## Add Integrations and deployment
+## 🛠 Developer Guidelines
 
-Use the `npm run qwik add` command to add additional integrations. Some examples of integrations includes: Cloudflare, Netlify or Express Server, and the [Static Site Generator (SSG)](https://qwik.dev/qwikcity/guides/static-site-generation/).
+*   **Think Before Coding:** Outline architectural approaches before diving into complex business logic.
+*   **Security First:** Hash passwords with `BCryptPasswordEncoder`. Protect all endpoints using `@PreAuthorize` or `SecurityFilterChain` rules based on the RBAC hierarchy.
+*   **Clean Controllers & DTOs:**
+    *   Keep Spring MVC Controllers thin. Delegate business logic to `@Service` classes.
+    *   Never expose raw JPA Entities. Always use Data Transfer Objects (DTOs) and Mappers (e.g., MapStruct).
+*   **Thymeleaf Best Practices:** Use Thymeleaf Layout Dialect or Fragments (`th:fragment`) for reusable UI components (navbars, sidebars, Kanban cards).
+*   **Error Handling:** Use `@ControllerAdvice` to gracefully handle exceptions. Return user-friendly HTML error pages for standard navigation and standardized JSON errors for AJAX (`fetch`) calls.
 
-```shell
-npm run qwik add # or `yarn qwik add`
-```
+---
 
-## Development
+## 🚀 Getting Started
 
-Development mode uses [Vite's development server](https://vitejs.dev/). The `dev` command will server-side render (SSR) the output during development.
+### Prerequisites
+*   [Java Development Kit (JDK) 21+](https://adoptium.net/)
+*   [Apache Maven 3.8+](https://maven.apache.org/)
+*   [PostgreSQL 15+](https://www.postgresql.org/)
 
-```shell
-npm start # or `yarn start`
-```
+### Local Setup
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/ENG3-GRP3/naty-training.git
+    cd naty-training
+    ```
 
-> Note: during dev mode, Vite may request a significant number of `.js` files. This does not represent a Qwik production build.
+2.  **Database Configuration:**
+    Create a local PostgreSQL database. Update your `src/main/resources/application.yml` (or `.properties`) with your local database credentials:
+    ```yaml
+    spring:
+      datasource:
+        url: jdbc:postgresql://localhost:5432/natytraining
+        username: postgres
+        password: password
+    ```
 
-## Preview
+3.  **Build the application:**
+    ```bash
+    mvn clean install
+    ```
 
-The preview command will create a production build of the client modules, a production build of `src/entry.preview.tsx`, and run a local server. The preview server is only for convenience to preview a production build locally and should not be used as a production server.
+4.  **Run the application:**
+    ```bash
+    mvn spring-boot:run
+    ```
+    The application will be accessible at `http://localhost:8080`.
 
-```shell
-npm run preview # or `yarn preview`
-```
+---
 
-## Production
+## 🤝 Collaborating
 
-The production build will generate client and server modules by running both client and server build commands. The build command will use Typescript to run a type check on the source code.
+1.  **Branching Strategy:**
+    *   `master` / `main`: Production-ready code.
+    *   Create feature branches from the main branch using the format `feature/your-feature-name` or `fix/your-bugfix-name`.
+2.  **Committing Changes:** Write clear, concise commit messages outlining *what* was changed and *why*.
+3.  **Pull Requests:**
+    *   Ensure all tests pass before submitting a PR.
+    *   Request reviews from at least one other team member.
+    *   Reference any active Jira/GitHub issue numbers in your PR description.
 
-```shell
-npm run build # or `yarn build`
-```
-
-## Builder.io + Qwik
-
-An example of using [Builder.io's](https://www.builder.io/) visual editor with Qwik.
-
-See the catchall route at [src/routes/[...index]/index.tsx](src/routes/[...index]/index.tsx) for the integration code.
-
-Registered components can be found in [src/components/builder-registry.ts](src/components/builder-registry.ts)
-
-### Docs
-
-See our full integration guides [here](https://www.builder.io/c/docs/developers)
-
-Also, when you push your integration to production, go back and update your preview URL to your production URL so now anyone on your team can visuall create content in your Qwik app!
-
-Also, to integrate structured data, see [this guide](https://www.builder.io/c/docs/integrate-cms-data)
+Happy coding! Let's build a secure, fast, and highly maintainable Kanban platform for NatyApp!
