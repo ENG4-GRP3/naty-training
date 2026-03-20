@@ -1,99 +1,81 @@
-# NatyTraining SaaS Platform
+﻿# NatyTraining
 
-Welcome to the **NatyTraining** repository! NatyTraining is a SaaS Kanban-based platform used to manage and track the onboarding and deployment journey of clients (companies) for NatyApp.
+**NatyTraining** is a SaaS Kanban-based platform used to manage and track the onboarding and deployment journey of clients (companies). It provides a visual "history board" (Kanban) to control deployment stages, track user training progress, and facilitate communication, proving what was taught to each user.
 
-## 🎯 Core Objective
-Provide a visual "history board" (Kanban) to control deployment stages, track user training progress, and facilitate communication, proving what was taught to each user.
+## 🚀 Key Deliverables
+- **Company & Department Management**
+- **Dynamic Kanban Boards**
+- **Action History & Timeline (Audit Trail)**
+- **Progress Tracking (Percentage of Completion)**
 
----
+## 🏗 Architecture & Tech Stack
 
-## 🏗 Architecture & Technology Stack
+### Frontend
+- **Framework:** Qwik & React (with MUI components) via Vite.
+- **Language:** TypeScript.
+- **Routing/Rendering:** Initial page loads are rendered via Thymeleaf (or Qwik SSR). 
+- **Interactivity:** Card movements (drag-and-drop) trigger asynchronous REST API calls to update the database silently without reloading the page, using optimistic UI updates.
 
-This project is built using a modern, server-rendered architectural pattern with lightweight frontend interactivity:
+### Backend
+- **Framework:** Java / Spring Boot.
+- **Database Access:** Spring Data JPA.
+- **Audit/History:** Spring Data Envers & @EntityListeners to automatically capture created_by, updated_by, and state changes.
+- **API:** REST APIs.
+- **Templating:** Thymeleaf.
 
-*   **Backend:** Java 21+, Spring Boot 3.x (Web, Data JPA, Security, Validation).
-*   **Frontend:** Thymeleaf (Server-Side Rendering), HTML5, CSS3 (Bootstrap/Tailwind).
-*   **Dynamic UI:** Vanilla JavaScript combined with lightweight libraries (e.g., [SortableJS](https://sortablejs.github.io/Sortable/)) for drag-and-drop Kanban functionalities. The `fetch` API is used for asynchronous calls to the backend REST endpoints to avoid full page reloads.
-*   **Database:** PostgreSQL, accessed via Spring Data JPA / Hibernate.
-*   **Audit Logging:** Spring Data Envers (to track a timeline/history of all actions).
-*   **Build Tool:** Maven.
+## 🛡️ Core Business Rules
 
----
+1. **Multi-Tenancy & Data Isolation (CRITICAL)**
+   - This is a SaaS. Every entity (Department, User, Kanban Board, Task, etc.) MUST be strictly linked to a Company.
+   - Never write a database query, repository method, or API endpoint that fetches data without explicitly filtering by the currently authenticated user's Company or Department context. Data leaks between tenants are strictly forbidden.
 
-## 📜 Core Business Rules
+2. **Hierarchical Role-Based Access Control (RBAC)**
+   - **USER:** Can only see and interact with their own tasks, training steps, and messages.
+   - **SUPERVISOR:** Can see their own data AND the data/actions of the USERS under their specific department/team.
+   - **ADMIN:** Can see and manage actions of SUPERVISORS and USERS within the company.
+   - **OWNER:** Read-only access to view the overall progress and verify what has been taught to employees.
 
-1.  **Multi-Tenancy & Data Isolation**
-    Every entity (Department, User, Kanban Board, Task) is strictly linked to a `Company`. **Never** fetch or mutate data without filtering by the currently authenticated user's `Company` or `Department` context.
-2.  **Hierarchical Role-Based Access Control (RBAC)**
-    *   `USER`: Sees and interacts only with their own tasks and training steps.
-    *   `SUPERVISOR`: Sees their own data + actions of `USERS` under their department.
-    *   `ADMIN`: Manages `SUPERVISORS` and `USERS` within the company.
-    *   `OWNER`: Read-only access to view overall progress and verify completed trainings.
-3.  **The Kanban Engine**
-    Deployment Stages (Training, Pending, Scheduled, Canceled) are managed visually. Initial page loads use Thymeleaf. Card movements (drag-and-drop) trigger asynchronous REST API calls to silently update the database.
-4.  **Audit Trail (History Board)**
-    Every action (e.g., moving a card, marking a user as trained, sending a message) is recorded to generate a Timeline of Deployment. This relies heavily on `@EntityListeners` or Spring Data Envers.
+3. **Audit Trail (History Board)**
+   - Every action (card moved, user trained, message sent) must be recorded to generate a "Timeline of Deployment."
+   - Avoid manual audit logging in business logic unless specifically requested. Rely on @EntityListeners or Spring Data Envers.
 
----
+## 🛠 Developer Workflow & Collaboration
 
-## 🛠 Developer Guidelines
+### 1. Project Management
+- **Jira:** Used for task organization, tracking development stages, and generating progress charts. Ensure your commits and branches reference the Jira Ticket ID (e.g., NT-123-add-kanban-board).
+- **Google Drive:** Used for sharing and storing project-related files and documentation.
 
-*   **Think Before Coding:** Outline architectural approaches before diving into complex business logic.
-*   **Security First:** Hash passwords with `BCryptPasswordEncoder`. Protect all endpoints using `@PreAuthorize` or `SecurityFilterChain` rules based on the RBAC hierarchy.
-*   **Clean Controllers & DTOs:**
-    *   Keep Spring MVC Controllers thin. Delegate business logic to `@Service` classes.
-    *   Never expose raw JPA Entities. Always use Data Transfer Objects (DTOs) and Mappers (e.g., MapStruct).
-*   **Thymeleaf Best Practices:** Use Thymeleaf Layout Dialect or Fragments (`th:fragment`) for reusable UI components (navbars, sidebars, Kanban cards).
-*   **Error Handling:** Use `@ControllerAdvice` to gracefully handle exceptions. Return user-friendly HTML error pages for standard navigation and standardized JSON errors for AJAX (`fetch`) calls.
+### 2. Version Control (GitHub)
+- **Repository:** ENG3-GRP3/naty-training
+- **Branching Strategy:**
+  - master: Production-ready code.
+  - develop: Integration branch for features.
+  - Feature branches: feature/NT-123-short-description
+- **Pull Requests:** Require at least one approval before merging. PRs must pass all CI/CD checks.
 
----
+### 3. Getting Started
 
-## 🚀 Getting Started
+**Clone the repository:**
+`bash
+git clone https://github.com/ENG3-GRP3/naty-training.git
+cd naty-training
+`
 
-### Prerequisites
-*   [Java Development Kit (JDK) 21+](https://adoptium.net/)
-*   [Apache Maven 3.8+](https://maven.apache.org/)
-*   [PostgreSQL 15+](https://www.postgresql.org/)
+**Frontend Setup (Qwik/React):**
+`bash
+npm install
+npm run dev
+`
 
-### Local Setup
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/ENG3-GRP3/naty-training.git
-    cd naty-training
-    ```
+**Backend Setup (Spring Boot):**
+1. Ensure you have Java 17+ installed.
+2. Configure your local database credentials in your application-dev.yml (or equivalent).
+3. Run the Spring Boot application via your IDE or terminal wrapper (e.g., ./mvnw spring-boot:run).
 
-2.  **Database Configuration:**
-    Create a local PostgreSQL database. Update your `src/main/resources/application.yml` (or `.properties`) with your local database credentials:
-    ```yaml
-    spring:
-      datasource:
-        url: jdbc:postgresql://localhost:5432/natytraining
-        username: postgres
-        password: password
-    ```
-
-3.  **Build the application:**
-    ```bash
-    mvn clean install
-    ```
-
-4.  **Run the application:**
-    ```bash
-    mvn spring-boot:run
-    ```
-    The application will be accessible at `http://localhost:8080`.
+### 4. Code Guidelines
+- **Copilot Instructions:** We use a .github/copilot-instructions.md configuration. If you use GitHub Copilot, it will automatically enforce our architectural rules.
+- **Commits:** Write clear, concise commit messages linking Jira tickets.
+- **Testing:** Always ensure that new features implement RBAC checks and Multi-tenancy isolation in their respective tests.
 
 ---
 
-## 🤝 Collaborating
-
-1.  **Branching Strategy:**
-    *   `master` / `main`: Production-ready code.
-    *   Create feature branches from the main branch using the format `feature/your-feature-name` or `fix/your-bugfix-name`.
-2.  **Committing Changes:** Write clear, concise commit messages outlining *what* was changed and *why*.
-3.  **Pull Requests:**
-    *   Ensure all tests pass before submitting a PR.
-    *   Request reviews from at least one other team member.
-    *   Reference any active Jira/GitHub issue numbers in your PR description.
-
-Happy coding! Let's build a secure, fast, and highly maintainable Kanban platform for NatyApp!
