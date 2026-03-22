@@ -1,27 +1,34 @@
 import { component$, useSignal } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { AddCompanyModal } from "../../components/sysadmin/add-company-modal";
+import { Navbar } from "../../components/navbar/navbar";
 import styles from "./sysadmin.module.css";
 
 {/*Client Management Dashboard, only to be accessed by SYSTEM_ADMIN users*/}
 
 export default component$(() => {
   const isModalOpen = useSignal(false);
+  const isNavbarCollapsed = useSignal(false);
 
   return (
-    <div class={styles.sysadminContainer}>
-      <header class={styles.header}>
-        <div class={styles.menuIcon}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </div>
-        <h1 class={styles.headerTitle}>Empresas</h1>
-      </header>
+    <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
+      <Navbar 
+        isCollapsed={isNavbarCollapsed.value} 
+        onToggle$={() => isNavbarCollapsed.value = !isNavbarCollapsed.value} 
+      />
+      <div class={styles.sysadminContainer}>
+        <header class={styles.header}>
+          <div class={styles.menuIcon} onClick$={() => isNavbarCollapsed.value = !isNavbarCollapsed.value}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </div>
+          <h1 class={styles.headerTitle}>Empresas</h1>
+        </header>
 
-      <main class={styles.content}>
+        <main class={styles.content}>
         <div class={styles.kpiCards}>
           {/* Blue Card */}
           <div class={`${styles.kpiCard} ${styles.kpiCardBlue}`}>
@@ -167,6 +174,7 @@ export default component$(() => {
           onClose$={() => isModalOpen.value = false} 
         />
       </main>
+      </div>
     </div>
   );
 });

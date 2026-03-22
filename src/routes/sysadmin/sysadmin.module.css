@@ -1,3 +1,14 @@
+.layoutWrapper {
+  display: flex;
+  min-height: 100vh;
+  margin-left: 300px;
+  transition: margin-left 0.3s ease;
+}
+
+.collapsedLayout {
+  margin-left: 80px;
+}
+
 .sysadminContainer {
   flex: 1;
   background-color: #f4f7fe;
@@ -5,6 +16,49 @@
   color: #2b3674;
   display: flex;
   flex-direction: column;
+}
+
+@media (max-width: 1024px) {
+  .kpiCards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .layoutWrapper {
+    margin-left: 0;
+  }
+  .collapsedLayout {
+    margin-left: 0;
+  }
+  .kpiCards {
+    grid-template-columns: 1fr;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+  .searchInput {
+    width: 100%;
+  }
+  .toolbarRight {
+    flex-wrap: wrap;
+  }
+  .menuIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    background: white;
+    color: #a3aed0;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
 }
 
 .header {
@@ -16,18 +70,7 @@
 }
 
 .menuIcon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 15px;
-  background: white;
-  color: #a3aed0;
-  cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  display: none;
 }
 
 .headerTitle {

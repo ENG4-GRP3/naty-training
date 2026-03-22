@@ -1,7 +1,7 @@
 .navbar {
   width: 300px;
   height: 100vh;
-  background: #11192a;
+  background: linear-gradient(180deg, #2b3674 0%, #1a2046 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -11,29 +11,48 @@
   top: 0;
   z-index: 100;
   overflow: hidden;
+  transition: transform 0.3s ease, width 0.3s ease;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+}
+
+.navbar.collapsed {
+  width: 80px;
 }
 
 /* ── Logo ── */
 .logo-area {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0;
-  width: 236px;
+  width: 100%;
   position: relative;
   flex-shrink: 0;
+  transition: width 0.3s ease;
   filter:
-    drop-shadow(0 2px 5px rgba(235, 235, 235, 0.21))
-    drop-shadow(0 9px 9px rgba(235, 235, 235, 0.18))
-    drop-shadow(0 21px 13px rgba(235, 235, 235, 0.11))
-    drop-shadow(0 38px 15px rgba(235, 235, 235, 0.03))
-    drop-shadow(0 59px 17px rgba(235, 235, 235, 0));
+    drop-shadow(0 2px 5px rgba(75, 174, 232, 0.21))
+    drop-shadow(0 9px 9px rgba(75, 174, 232, 0.18))
+    drop-shadow(0 21px 13px rgba(75, 174, 232, 0.11))
+    drop-shadow(0 38px 15px rgba(75, 174, 232, 0.03))
+    drop-shadow(0 59px 17px rgba(75, 174, 232, 0));
+}
+
+.collapsed .logo-area {
+  width: 60px;
+  justify-content: center;
 }
 
 .logo-img {
-  width: 99px;
-  height: 99px;
+  width: 150px;
+  height: 150px;
   object-fit: contain;
   flex-shrink: 0;
+  transition: width 0.3s ease, height 0.3s ease;
+}
+
+.collapsed .logo-img {
+  width: 50px;
+  height: 50px;
 }
 
 .logo-text {
@@ -43,6 +62,14 @@
   color: #fff;
   line-height: normal;
   margin-left: -10px;
+  transition: opacity 0.3s ease;
+  white-space: nowrap;
+}
+
+.collapsed .logo-text {
+  opacity: 0;
+  width: 0;
+  visibility: hidden;
 }
 
 /* ── Nav list ── */
@@ -55,6 +82,12 @@
   gap: 20px;
   width: 246px;
   flex-shrink: 0;
+  transition: width 0.3s ease;
+}
+
+.collapsed .nav-list {
+  width: 60px;
+  align-items: center;
 }
 
 .nav-link {
@@ -62,20 +95,37 @@
   align-items: center;
   width: 246px;
   height: 54px;
-  border-radius: 16px;
-  border: 1px solid #fff;
+  border-radius: 12px;
+  border: 1px solid transparent;
   text-decoration: none;
   padding: 0 20px;
-  gap: 26px;
-  transition: background 0.18s ease;
+  box-sizing: border-box;
+  gap: 20px;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.05);
+  color: #a3aed0;
+}
+
+.collapsed .nav-link {
+  width: 54px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
 }
 
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateX(4px);
+  color: #fff;
+}
+
+.collapsed .nav-link:hover {
+  transform: scale(1.05);
 }
 
 .nav-link:active {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .nav-icon {
@@ -84,15 +134,24 @@
   justify-content: center;
   flex-shrink: 0;
   width: 40px;
+  color: inherit;
 }
 
 .nav-label {
   font-family: Poppins, -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 500;
-  color: #fff;
+  color: inherit;
   line-height: normal;
   white-space: nowrap;
+  transition: opacity 0.3s ease;
+}
+
+.collapsed .nav-label {
+  opacity: 0;
+  width: 0;
+  visibility: hidden;
+  margin: 0;
 }
 
 /* ── User footer ── */
@@ -106,6 +165,13 @@
   gap: 8px;
   padding: 0 12px;
   box-sizing: border-box;
+  transition: flex-direction 0.3s ease, padding 0.3s ease;
+}
+
+.collapsed .user-footer {
+  flex-direction: column;
+  padding: 0;
+  gap: 15px;
 }
 
 .user-btn {
@@ -113,17 +179,29 @@
   align-items: center;
   width: 223px;
   height: 49px;
-  border-radius: 14.5px;
-  border: 0.9px solid #fff;
+  border-radius: 25px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: #a3aed0;
   text-decoration: none;
-  padding: 0 18px;
-  gap: 23px;
+  padding: 0 8px;
+  gap: 15px;
   flex-shrink: 0;
-  transition: background 0.18s ease;
+  transition: all 0.3s ease;
 }
 
 .user-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.collapsed .user-btn {
+  width: 49px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  gap: 0;
 }
 
 .user-avatar-wrapper {
@@ -131,15 +209,82 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  color: inherit;
 }
 
 .user-name {
   font-family: Poppins, -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 500;
-  color: #fff;
+  color: inherit;
   line-height: normal;
   white-space: nowrap;
+  transition: opacity 0.3s ease;
+}
+
+.collapsed .user-name {
+  opacity: 0;
+  width: 0;
+  visibility: hidden;
+  margin: 0;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  .navbar {
+    transform: translateX(-100%);
+    width: 280px;
+  }
+  .navbar.collapsed {
+    transform: translateX(0);
+    width: 280px;
+  }
+  
+  .navbar.collapsed .logo-area {
+    width: 236px;
+    justify-content: flex-start;
+  }
+  .navbar.collapsed .logo-img {
+    width: 150px;
+    height: 150px;
+  }
+  .navbar.collapsed .logo-text {
+    opacity: 1;
+    width: auto;
+    visibility: visible;
+  }
+  .navbar.collapsed .nav-list {
+    width: 246px;
+    align-items: flex-start;
+  }
+  .navbar.collapsed .nav-link {
+    width: 246px;
+    padding: 0 20px;
+    justify-content: flex-start;
+    gap: 20px;
+  }
+  .navbar.collapsed .nav-label {
+    opacity: 1;
+    width: auto;
+    visibility: visible;
+  }
+  .navbar.collapsed .user-footer {
+    flex-direction: row;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .navbar.collapsed .user-btn {
+    width: 223px;
+    padding: 0 8px;
+    justify-content: flex-start;
+    border-radius: 25px;
+    gap: 15px;
+  }
+  .navbar.collapsed .user-name {
+    opacity: 1;
+    width: auto;
+    visibility: visible;
+  }
 }
 
 .settings-btn {
@@ -172,6 +317,44 @@
 .settings-btn svg {
   position: relative;
   z-index: 1;
+}
+
+/* ── Toggle Button ── */
+.toggle-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid transparent;
+  color: #a3aed0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 101;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.collapsed .toggle-btn {
+  right: 24px;
+}
+
+.arrow-icon {
+  transition: transform 0.3s ease;
+}
+
+.arrow-collapsed {
+  transform: rotate(180deg);
 }
 
 .settings-btn:hover .settings-circle {
