@@ -2,7 +2,7 @@ import { component$, useSignal } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { AddCompanyModal } from "../../components/sysadmin/add-company-modal";
 import { Navbar } from "../../components/navbar/navbar";
-import styles from "./sysadmin.module.css";
+import styles from "./empresas.module.css";
 
 {/*Client Management Dashboard, only to be accessed by SYSTEM_ADMIN users*/}
 
@@ -16,7 +16,7 @@ export default component$(() => {
         isCollapsed={isNavbarCollapsed.value} 
         onToggle$={() => isNavbarCollapsed.value = !isNavbarCollapsed.value} 
       />
-      <div class={styles.sysadminContainer}>
+      <div class={styles.empresasContainer}>
         <header class={styles.header}>
           <div class={styles.menuIcon} onClick$={() => isNavbarCollapsed.value = !isNavbarCollapsed.value}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -180,5 +180,5 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
-  title: "NatyTraining - Sysadmin",
+  title: "NatyTraining - Empresas",
 };
