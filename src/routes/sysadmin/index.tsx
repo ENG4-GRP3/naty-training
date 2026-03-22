@@ -1,10 +1,13 @@
-import { component$ } from "@builder.io/qwik";
+import { component$, useSignal } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
+import { AddCompanyModal } from "../../components/sysadmin/add-company-modal";
 import styles from "./sysadmin.module.css";
 
 {/*Client Management Dashboard, only to be accessed by SYSTEM_ADMIN users*/}
 
 export default component$(() => {
+  const isModalOpen = useSignal(false);
+
   return (
     <div class={styles.sysadminContainer}>
       <header class={styles.header}>
@@ -94,7 +97,7 @@ export default component$(() => {
         <div class={styles.toolbar}>
           <div class={styles.toolbarLeft}>
             <input type="text" class={styles.searchInput} placeholder="Pesquisar..." />
-            <button class={styles.newButton}>
+            <button class={styles.newButton} onClick$={() => isModalOpen.value = true}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -116,10 +119,8 @@ export default component$(() => {
               <tr>
                 <th>EMPRESA</th>
                 <th>CNPJ</th>
-                <th>CEP</th>
                 <th>ENDEREÇO</th>
-                <th>Status</th>
-                <th>DATA CAD.</th>
+                <th>RESPONSÁVEL</th>
                 <th>AÇÕES</th>
               </tr>
             </thead>
@@ -140,12 +141,8 @@ export default component$(() => {
                   </div>
                 </td>
                 <td>15.120.464/0001-09</td>
-                <td>859100-60</td>
-                <td></td>
-                <td>
-                  <span class={`${styles.statusPill} ${styles.statusPendente}`}>Pendente</span>
-                </td>
-                <td>10/03/2026</td>
+                <td>Rua Exemplo, 123</td>
+                <td>João Silva</td>
                 <td>
                   <div class={styles.actionCell}>
                     <svg class={`${styles.actionIcon} ${styles.edit}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -164,6 +161,11 @@ export default component$(() => {
             </tbody>
           </table>
         </div>
+
+        <AddCompanyModal 
+          isOpen={isModalOpen.value} 
+          onClose$={() => isModalOpen.value = false} 
+        />
       </main>
     </div>
   );
