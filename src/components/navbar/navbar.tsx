@@ -90,7 +90,7 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = false, onToggle$ 
               <span class={styles["nav-icon"]}>
                 {item.icon === "dashboard" && <IconDashboard />}
                 {item.icon === "tarefas" && <IconTarefas />}
-                {item.icon === "empresas" && <IconEmpresas />}
+                {item.icon === "empresas" && <IconEmpresas />} {/* TODO make visible only for SYSTEM_ADMIN */}
                 {item.icon === "checklist" && <IconChecklist />}
               </span>
               <span class={styles["nav-label"]}>{item.label}</span>

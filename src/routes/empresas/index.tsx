@@ -4,7 +4,7 @@ import { AddCompanyModal } from "../../components/sysadmin/add-company-modal";
 import { Navbar } from "../../components/navbar/navbar";
 import styles from "./empresas.module.css";
 
-{/*Client Management Dashboard, only to be accessed by SYSTEM_ADMIN users*/}
+{/*Client Management Screen, only to be accessed by SYSTEM_ADMIN users*/}
 
 export default component$(() => {
   const isModalOpen = useSignal(false);
