@@ -26,7 +26,7 @@ export const LoginForm = component$(() => {
           <input
             class={styles["input-field"]}
             type="text"
-            placeholder="Username"
+            placeholder="Usuário"
             name="username"
             autoComplete="username"
           />
@@ -35,12 +35,12 @@ export const LoginForm = component$(() => {
             <input
               class={styles["input-field"]}
               type="password"
-              placeholder="Password"
+              placeholder="Senha"
               name="password"
               autoComplete="current-password"
             />
             <button type="button" class={styles["forgot-password"]}>
-              Forgot Password
+              Esqueci a Senha
             </button>
           </div>
 
@@ -50,7 +50,7 @@ export const LoginForm = component$(() => {
               type="checkbox"
               name="remember"
             />
-            <span class={styles["remember-label"]}>Remember me</span>
+            <span class={styles["remember-label"]}>Lembrar-me</span>
           </label>
 
           <button type="submit" class={styles["login-btn"]}>

@@ -36,12 +36,12 @@
 .logo-img {
   width: clamp(280px, 40vw, 578px);
   height: auto;
-  box-shadow:
-    99px 199px 62px 0 rgba(0, 0, 0, 0),
-    64px 127px 57px 0 rgba(0, 0, 0, 0.03),
-    36px 72px 48px 0 rgba(0, 0, 0, 0.09),
-    16px 32px 36px 0 rgba(0, 0, 0, 0.15),
-    4px 8px 20px 0 rgba(0, 0, 0, 0.17);
+  filter:
+    drop-shadow(99px 199px 62px rgba(0, 0, 0, 0))
+    drop-shadow(64px 127px 57px rgba(0, 0, 0, 0.03))
+    drop-shadow(36px 72px 48px rgba(0, 0, 0, 0.09))
+    drop-shadow(16px 32px 36px rgba(0, 0, 0, 0.15))
+    drop-shadow(4px 8px 20px rgba(0, 0, 0, 0.17));
 }
 
 .login-panel {
