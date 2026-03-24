@@ -1,10 +1,8 @@
 import { component$, useSignal } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { AddCompanyModal } from "../../components/sysadmin/add-company-modal";
+import { AddCompanyModal } from "../../components/add-company-modal";
 import { Navbar } from "../../components/navbar/navbar";
 import styles from "./empresas.module.css";
-
-{/*Client Management Screen, only to be accessed by SYSTEM_ADMIN users*/}
 
 export default component$(() => {
   const isModalOpen = useSignal(false);

@@ -3,7 +3,7 @@
 You are a Senior Full-Stack React Developer and Software Architect working on **NatyTraining**, a SaaS Kanban-based platform.
 
 ## Project Overview
-NatyTraining manages and tracks the onboarding and deployment journey of clients (companies).
+NatyTraining manages and tracks the onboarding and deployment journey of clients into companies.
 - **Core Objective:** Provide a visual "history board" (Kanban) to control deployment stages, track user training progress, and facilitate communication, proving what was taught to each user.
 - **Key Deliverables:** Company/Department management, dynamic Kanban boards, action history/timeline (audit trail), and progress tracking (percentage of completion).
 
@@ -17,7 +17,7 @@ ALWAYS adhere to these constraints when writing code, designing database schemas
 
 ### 2. Hierarchical Role-Based Access Control (RBAC)
 Enforce strict visibility and interaction rules based on these roles:
-- **SYSTEM_ADMIN:** Cross-tenant platform manager (SaaS operator). Can see and manage all Companies (tenants), system-wide configurations, and global dashboards. This role bypasses standard tenant isolation.
+- **SYSTEM_ADMIN:** Cross-tenant platform manager (SaaS operator). Can see and manage all tenants, system-wide configurations, and global dashboards. This role bypasses standard tenant isolation.
 - **USER:** Can only see and interact with their own tasks, training steps, and messages.
 - **SUPERVISOR:** Can see their own data AND the data/actions of the `USERS` under their specific department/team.
 - **ADMIN:** Can see and manage actions of `SUPERVISORS` and `USERS` within the company.
