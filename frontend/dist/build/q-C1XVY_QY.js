@@ -1,0 +1,1 @@
+import{_ as a}from"./q-BKZ00VYc.js";import{n as i,c as o}from"./q-CMPjsso8.js";const s=i(o(()=>a(()=>import("./q-BfoIoRRX.js").then(t=>t.i),[]),"s_orMHI00a05k")),_={title:"NatyTraining - Sysadmin"};export{s as default,_ as head};

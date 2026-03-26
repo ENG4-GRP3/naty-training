@@ -1,0 +1,1 @@
+import{_ as t}from"./q-BKZ00VYc.js";import{n as o,c as i}from"./q-CMPjsso8.js";const e=o(i(()=>t(()=>import("./q-BAxH0SCT.js"),[]),"s_B0lqk5IDDy4")),r={title:"NatyTraining - Login",meta:[{name:"description",content:"Login to NatyTraining platform"}]};export{e as default,r as head};
