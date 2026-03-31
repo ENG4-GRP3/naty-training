@@ -1,25 +1,38 @@
 package com.naty.training.models;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.util.UUID;
 
+@Entity
+@Table(name = "user")
 public class User implements Serializable {
 
     private static final long serialVersionUID = 1;
 
+    @Id
+    @Column(name = "idUser", nullable = false, columnDefinition = "INT")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
-    private String nome;
+
+    @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
+    private String name;
+
+    @Column(name = "password", nullable = false,  length = 20, columnDefinition = "VARCHAR(20)")
     private int password;
-    private String ativo;
+
+    @Column(name = "active", nullable = false, columnDefinition = "ENUM('ativo', 'inativo')")
+    private String active;
 
     public User() {
     }
 
-    public User(UUID id, String nome, int password, String ativo) {
+    public User(UUID id, String name, int password, String active) {
         this.id = id;
-        this.nome = nome;
+        this.name = name;
         this.password = password;
-        this.ativo = ativo;
+        this.active = active;
     }
 
     public UUID getId() {
@@ -30,12 +43,12 @@ public class User implements Serializable {
         this.id = id;
     }
 
-    public String getNome() {
-        return nome;
+    public String getName() {
+        return name;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public int getPassword() {
@@ -46,12 +59,12 @@ public class User implements Serializable {
         this.password = password;
     }
 
-    public String getAtivo() {
-        return ativo;
+    public String getActive() {
+        return active;
     }
 
-    public void setAtivo(String ativo) {
-        this.ativo = ativo;
+    public void setActive(String active) {
+        this.active = active;
     }
 
     @Override
@@ -59,9 +72,9 @@ public class User implements Serializable {
         final int prime = 31;
         int result = 1;
         result = prime * result + ((id == null) ? 0 : id.hashCode());
-        result = prime * result + ((nome == null) ? 0 : nome.hashCode());
+        result = prime * result + ((name == null) ? 0 : name.hashCode());
         result = prime * result + password;
-        result = prime * result + ((ativo == null) ? 0 : ativo.hashCode());
+        result = prime * result + ((active == null) ? 0 : active.hashCode());
         return result;
     }
 
@@ -79,17 +92,17 @@ public class User implements Serializable {
                 return false;
         } else if (!id.equals(other.id))
             return false;
-        if (nome == null) {
-            if (other.nome != null)
+        if (name == null) {
+            if (other.name != null)
                 return false;
-        } else if (!nome.equals(other.nome))
+        } else if (!name.equals(other.name))
             return false;
         if (password != other.password)
             return false;
-        if (ativo == null) {
-            if (other.ativo != null)
+        if (active == null) {
+            if (other.active != null)
                 return false;
-        } else if (!ativo.equals(other.ativo))
+        } else if (!active.equals(other.active))
             return false;
         return true;
     }

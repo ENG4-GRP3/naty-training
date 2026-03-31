@@ -1,15 +1,26 @@
 package com.naty.training.models;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.util.UUID;
 
+@Entity
+@Table(name = "step")
 public class Step implements Serializable {
 
     private static final long serialVersionUID = 1;
 
+    @Id
+    @Column(name = "idStep", nullable = false, columnDefinition = "INT")
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
-    private String nome;
-    private String ativo;
+
+    @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
+    private String name;
+
+    @Column(name = "situation", nullable = false, columnDefinition = "ENUM('pendente', 'concluido')")
+    private String situation;
 
     public UUID getId() {
         return id;
@@ -19,26 +30,26 @@ public class Step implements Serializable {
         this.id = id;
     }
 
-    public String getNome() {
-        return nome;
+    public String getName() {
+        return name;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getAtivo() {
-        return ativo;
+    public String getSituation() {
+        return situation;
     }
 
-    public void setAtivo(String ativo) {
-        this.ativo = ativo;
+    public void setSituation(String situation) {
+        this.situation = situation;
     }
 
-    public Step(UUID id, String nome, String ativo) {
+    public Step(UUID id, String name, String situation) {
         this.id = id;
-        this.nome = nome;
-        this.ativo = ativo;
+        this.name = name;
+        this.situation = situation;
     };
 
     public Step() {
@@ -49,8 +60,8 @@ public class Step implements Serializable {
         final int prime = 31;
         int result = 1;
         result = prime * result + ((id == null) ? 0 : id.hashCode());
-        result = prime * result + ((nome == null) ? 0 : nome.hashCode());
-        result = prime * result + ((ativo == null) ? 0 : ativo.hashCode());
+        result = prime * result + ((name == null) ? 0 : name.hashCode());
+        result = prime * result + ((situation == null) ? 0 : situation.hashCode());
         return result;
     }
 
@@ -68,15 +79,15 @@ public class Step implements Serializable {
                 return false;
         } else if (!id.equals(other.id))
             return false;
-        if (nome == null) {
-            if (other.nome != null)
+        if (name == null) {
+            if (other.name != null)
                 return false;
-        } else if (!nome.equals(other.nome))
+        } else if (!name.equals(other.name))
             return false;
-        if (ativo == null) {
-            if (other.ativo != null)
+        if (situation == null) {
+            if (other.situation != null)
                 return false;
-        } else if (!ativo.equals(other.ativo))
+        } else if (!situation.equals(other.situation))
             return false;
         return true;
     }

@@ -35,7 +35,7 @@ public class RowService {
         row = new Row();
         row.setId(UUID.randomUUID());
         row.setName("Comercial");
-        row.setAtivo("Ativo");
+        row.setSituation("Ativo");
         return row;
     }
 }

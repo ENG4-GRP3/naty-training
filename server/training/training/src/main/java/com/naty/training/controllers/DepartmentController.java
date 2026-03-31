@@ -13,33 +13,33 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.naty.training.models.Departament;
-import com.naty.training.services.DepartamentService;
+import com.naty.training.models.Department;
+import com.naty.training.services.DepartmentService;
 
 @RestController
-@RequestMapping("/departament")
-public class DepartamentController {
+@RequestMapping("/department")
+public class DepartmentController {
 
     @Autowired
-    private DepartamentService service;
+    private DepartmentService service;
 
     @GetMapping
-    public List<Departament> findAll() {
+    public List<Department> findAll() {
         return service.findAll();
     }
 
     @GetMapping("/{id}")
-    public Departament findById(@PathVariable UUID id) {
+    public Department findById(@PathVariable UUID id) {
         return service.findById(id);
     }
 
     @PostMapping
-    public Departament createRow(@RequestBody Departament row) {
+    public Department createRow(@RequestBody Department row) {
         return service.createRow(row);
     }
 
     @PutMapping("/{id}")
-    public Departament updateRow(@PathVariable UUID id) {
+    public Department updateRow(@PathVariable UUID id) {
         return service.updateRow(id);
     }
 

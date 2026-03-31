@@ -34,7 +34,7 @@ public class StepService {
     }
 
     public Step createStep(Step step) {
-        if (step.getNome() == null) {
+        if (step.getName() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não pode deixar o nome vazio");
         }
 
@@ -47,7 +47,7 @@ public class StepService {
         var entity = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id não foi encontrado"));
 
-        if (entity.getNome() == null) {
+        if (entity.getName() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O nome não pode estar vazio");
         }
         logger.info("Atualizando uma etapa");

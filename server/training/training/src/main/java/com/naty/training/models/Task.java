@@ -1,22 +1,57 @@
 package com.naty.training.models;
 
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import java.io.Serializable;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Entity
+@Table(name = "task")
 public class Task implements Serializable {
 
     private static final long serialVersionUID = 1;
 
+    @Id
+    @Column(name = "idTask", nullable = false, columnDefinition = "INT")
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
+
+    @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
     private String name;
+
+    @Column(name = "responsible")
     private String responsible;
+
+    @Column(name = "business", nullable = false)
     private String business;
+
+    @Column(name = "step", nullable = false)
     private String step;
-    private String departament;
-    private LocalDate createAt;
-    private LocalDate completeAt;
+
+    @Column(name = "department", nullable = false)
+    private String department;
+
+    @Column(name = "createdAt", nullable = false, updatable = false, columnDefinition = "DATETIME")
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+
+    @Column(name = "completeAt", columnDefinition = "DATETIME")
+    @UpdateTimestamp
+    private LocalDateTime completeAt;
+
+    @Column(name = "status", nullable = false, columnDefinition = "ENUM('pendente', 'agendado', 'em treinamento', 'concluido')")
     private String status;
+
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
+
+
 
     public UUID getId() {
         return id;
@@ -58,27 +93,27 @@ public class Task implements Serializable {
         this.step = step;
     }
 
-    public String getDepartament() {
-        return departament;
+    public String getDepartment() {
+        return department;
     }
 
-    public void setDepartament(String departament) {
-        this.departament = departament;
+    public void setDepartment(String department) {
+        this.department = department;
     }
 
-    public LocalDate getCreateAt() {
-        return createAt;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setCreateAt(LocalDate createAt) {
-        this.createAt = createAt;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
-    public LocalDate getCompleteAt() {
+    public LocalDateTime getCompleteAt() {
         return completeAt;
     }
 
-    public void setCompleteAt(LocalDate completeAt) {
+    public void setCompleteAt(LocalDateTime completeAt) {
         this.completeAt = completeAt;
     }
 
@@ -90,15 +125,15 @@ public class Task implements Serializable {
         this.status = status;
     }
 
-    public Task(UUID id, String name, String responsible, String business, String step, String departament,
-            LocalDate createAt, LocalDate completeAt, String status) {
+    public Task(UUID id, String name, String responsible, String business, String step, String department,
+            LocalDateTime createdAt, LocalDateTime completeAt, String status) {
         this.id = id;
         this.name = name;
         this.responsible = responsible;
         this.business = business;
         this.step = step;
-        this.departament = departament;
-        this.createAt = createAt;
+        this.department = department;
+        this.createdAt = createdAt;
         this.completeAt = completeAt;
         this.status = status;
     }
@@ -115,8 +150,8 @@ public class Task implements Serializable {
         result = prime * result + ((responsible == null) ? 0 : responsible.hashCode());
         result = prime * result + ((business == null) ? 0 : business.hashCode());
         result = prime * result + ((step == null) ? 0 : step.hashCode());
-        result = prime * result + ((departament == null) ? 0 : departament.hashCode());
-        result = prime * result + ((createAt == null) ? 0 : createAt.hashCode());
+        result = prime * result + ((department == null) ? 0 : department.hashCode());
+        result = prime * result + ((createdAt == null) ? 0 : createdAt.hashCode());
         result = prime * result + ((completeAt == null) ? 0 : completeAt.hashCode());
         result = prime * result + ((status == null) ? 0 : status.hashCode());
         return result;
@@ -156,15 +191,15 @@ public class Task implements Serializable {
                 return false;
         } else if (!step.equals(other.step))
             return false;
-        if (departament == null) {
-            if (other.departament != null)
+        if (department == null) {
+            if (other.department != null)
                 return false;
-        } else if (!departament.equals(other.departament))
+        } else if (!department.equals(other.department))
             return false;
-        if (createAt == null) {
-            if (other.createAt != null)
+        if (createdAt == null) {
+            if (other.createdAt != null)
                 return false;
-        } else if (!createAt.equals(other.createAt))
+        } else if (!createdAt.equals(other.createdAt))
             return false;
         if (completeAt == null) {
             if (other.completeAt != null)

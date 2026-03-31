@@ -17,7 +17,7 @@ import com.naty.training.models.Task;
 import com.naty.training.services.TaskService;
 
 @RestController
-@RequestMapping("/tarefas")
+@RequestMapping("/task")
 public class TaskController {
 
     @Autowired

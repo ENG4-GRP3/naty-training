@@ -1,20 +1,49 @@
 package com.naty.training.models;
 
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Entity
+@Table(name = "business")
 public class Business implements Serializable {
 
     private static final long serialVersionUID = 1;
 
+    @Id
+    @Column(name = "idBusiness", nullable = false, unique = true, columnDefinition = "INT")
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
-    private String nome;
+
+    @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
+    private String name;
+
+    @Column(name = "CNPJ", nullable = false, unique = true, length = 14, columnDefinition = "VARCHAR(14)")
     private int cnpj;
+
+    @Column(name = "CEP", unique = true, length = 200, columnDefinition = "VARCHAR(200)")
     private int cep;
-    private String endereco;
-    private LocalDate dataCadastro;
-    private String ativo;
+
+    @Column(name = "address")
+    private String address;
+
+    @Column(name = "createdAt", nullable = false, updatable = false, columnDefinition = "DATETIME")
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+
+    @Column(name = "situation", nullable = false, columnDefinition = "ENUM('ativo', 'pendente', 'concluido', 'desativado')")
+    private String situation;
+
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
+
 
     public UUID getId() {
         return id;
@@ -24,12 +53,12 @@ public class Business implements Serializable {
         this.id = id;
     }
 
-    public String getNome() {
-        return nome;
+    public String getName() {
+        return name;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public int getCnpj() {
@@ -48,38 +77,38 @@ public class Business implements Serializable {
         this.cep = cep;
     }
 
-    public String getEndereco() {
-        return endereco;
+    public String getAddress() {
+        return address;
     }
 
-    public void setEndereco(String endereco) {
-        this.endereco = endereco;
+    public void setAddress(String address) {
+        this.address = address;
     }
 
-    public LocalDate getDataCadastro() {
-        return dataCadastro;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setDataCadastro(LocalDate dataCadastro) {
-        this.dataCadastro = dataCadastro;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
-    public String getAtivo() {
-        return ativo;
+    public String getSituation() {
+        return situation;
     }
 
-    public void setAtivo(String ativo) {
-        this.ativo = ativo;
+    public void setSituation(String situation) {
+        this.situation = situation;
     }
 
-    public Business(UUID id, String nome, int cnpj, int cep, String endereco, LocalDate dataCadastro, String ativo) {
+    public Business(UUID id, String name, int cnpj, int cep, String address, LocalDateTime createdAt, String active) {
         this.id = id;
-        this.nome = nome;
+        this.name = name;
         this.cnpj = cnpj;
         this.cep = cep;
-        this.endereco = endereco;
-        this.dataCadastro = dataCadastro;
-        this.ativo = ativo;
+        this.address = address;
+        this.createdAt = createdAt;
+        this.situation = active;
     }
 
     public Business() {
@@ -90,12 +119,12 @@ public class Business implements Serializable {
         final int prime = 31;
         int result = 1;
         result = prime * result + ((id == null) ? 0 : id.hashCode());
-        result = prime * result + ((nome == null) ? 0 : nome.hashCode());
+        result = prime * result + ((name == null) ? 0 : name.hashCode());
         result = prime * result + cnpj;
         result = prime * result + cep;
-        result = prime * result + ((endereco == null) ? 0 : endereco.hashCode());
-        result = prime * result + ((dataCadastro == null) ? 0 : dataCadastro.hashCode());
-        result = prime * result + ((ativo == null) ? 0 : ativo.hashCode());
+        result = prime * result + ((address == null) ? 0 : address.hashCode());
+        result = prime * result + ((createdAt == null) ? 0 : createdAt.hashCode());
+        result = prime * result + ((situation == null) ? 0 : situation.hashCode());
         return result;
     }
 
@@ -113,29 +142,29 @@ public class Business implements Serializable {
                 return false;
         } else if (!id.equals(other.id))
             return false;
-        if (nome == null) {
-            if (other.nome != null)
+        if (name == null) {
+            if (other.name != null)
                 return false;
-        } else if (!nome.equals(other.nome))
+        } else if (!name.equals(other.name))
             return false;
         if (cnpj != other.cnpj)
             return false;
         if (cep != other.cep)
             return false;
-        if (endereco == null) {
-            if (other.endereco != null)
+        if (address == null) {
+            if (other.address != null)
                 return false;
-        } else if (!endereco.equals(other.endereco))
+        } else if (!address.equals(other.address))
             return false;
-        if (dataCadastro == null) {
-            if (other.dataCadastro != null)
+        if (createdAt == null) {
+            if (other.createdAt != null)
                 return false;
-        } else if (!dataCadastro.equals(other.dataCadastro))
+        } else if (!createdAt.equals(other.createdAt))
             return false;
-        if (ativo == null) {
-            if (other.ativo != null)
+        if (situation == null) {
+            if (other.situation != null)
                 return false;
-        } else if (!ativo.equals(other.ativo))
+        } else if (!situation.equals(other.situation))
             return false;
         return true;
     }

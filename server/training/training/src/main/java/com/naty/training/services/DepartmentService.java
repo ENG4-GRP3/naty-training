@@ -9,31 +9,31 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.naty.training.models.Departament;
-import com.naty.training.repository.DepartamentRepository;
+import com.naty.training.models.Department;
+import com.naty.training.repository.DepartmentRepository;
 
 @Service
-public class DepartamentService {
+public class DepartmentService {
 
     @Autowired
-    private DepartamentRepository repository;
+    private DepartmentRepository repository;
 
-    private Logger logger = Logger.getLogger(DepartamentService.class.getName());
+    private Logger logger = Logger.getLogger(DepartmentService.class.getName());
 
-    public List<Departament> findAll() {
+    public List<Department> findAll() {
         logger.info("Retornando todas as filas");
 
         return repository.findAll();
     }
 
-    public Departament findById(UUID id) {
+    public Department findById(UUID id) {
         logger.info("Pesquisando uma fila");
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nenhuma fila foi encontrada"));
     }
 
-    public Departament createRow(Departament row) {
-        if (row.getNome() == null) {
+    public Department createRow(Department row) {
+        if (row.getName() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O campo nome não pode estar vazio");
         }
 
@@ -42,7 +42,7 @@ public class DepartamentService {
         return repository.save(row);
     }
 
-    public Departament updateRow(UUID id) {
+    public Department updateRow(UUID id) {
         logger.info("Atualizando uma fila");
 
         var entity = repository.findById(id)
