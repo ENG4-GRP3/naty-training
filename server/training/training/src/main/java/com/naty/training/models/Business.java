@@ -1,12 +1,18 @@
 package com.naty.training.models;
 
-import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
-
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
+
+import org.hibernate.annotations.CreationTimestamp;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "business")
@@ -38,12 +44,10 @@ public class Business implements Serializable {
     @Column(name = "situation", nullable = false, columnDefinition = "ENUM('ativo', 'pendente', 'concluido', 'desativado')")
     private String situation;
 
-
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
     }
-
 
     public UUID getId() {
         return id;
