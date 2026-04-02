@@ -21,7 +21,7 @@ public class Business implements Serializable {
     private static final long serialVersionUID = 1;
 
     @Id
-    @Column(name = "idBusiness", nullable = false, unique = true, columnDefinition = "INT")
+    @Column(name = "idBusiness", nullable = false, unique = true)
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
