@@ -23,7 +23,7 @@ public class Task implements Serializable {
 
     @Id
     @Column(name = "idTask", nullable = false, columnDefinition = "INT")
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")

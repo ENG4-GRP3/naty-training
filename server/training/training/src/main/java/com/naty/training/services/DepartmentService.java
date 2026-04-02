@@ -32,14 +32,14 @@ public class DepartmentService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nenhuma fila foi encontrada"));
     }
 
-    public Department createRow(Department row) {
-        if (row.getName() == null) {
+    public Department createRow(Department departament) {
+        if (departament.getName() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O campo nome não pode estar vazio");
         }
 
         logger.info("Criando uma fila");
 
-        return repository.save(row);
+        return repository.save(departament);
     }
 
     public Department updateRow(UUID id) {

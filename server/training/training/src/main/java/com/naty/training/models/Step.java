@@ -17,8 +17,8 @@ public class Step implements Serializable {
     private static final long serialVersionUID = 1;
 
     @Id
-    @Column(name = "idStep", nullable = false, columnDefinition = "INT")
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(name = "idStep", nullable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")

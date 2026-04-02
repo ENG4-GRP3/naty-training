@@ -17,8 +17,8 @@ public class User implements Serializable {
     private static final long serialVersionUID = 1;
 
     @Id
-    @Column(name = "idUser", nullable = false, columnDefinition = "INT")
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "idUser", nullable = false, columnDefinition = "VARCHAR(155)")
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")

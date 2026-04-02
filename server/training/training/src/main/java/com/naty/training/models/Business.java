@@ -22,7 +22,7 @@ public class Business implements Serializable {
 
     @Id
     @Column(name = "idBusiness", nullable = false, unique = true, columnDefinition = "INT")
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")

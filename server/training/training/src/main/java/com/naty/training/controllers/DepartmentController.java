@@ -34,8 +34,8 @@ public class DepartmentController {
     }
 
     @PostMapping
-    public Department createRow(@RequestBody Department row) {
-        return service.createRow(row);
+    public Department createRow(@RequestBody Department departament) {
+        return service.createRow(departament);
     }
 
     @PutMapping("/{id}")
