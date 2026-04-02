@@ -17,7 +17,7 @@ public class Department implements Serializable {
     private static final long serialVersionUID = 1;
 
     @Id
-    @Column(name = "idDepartment", nullable = false, columnDefinition = "INT")
+    @Column(name = "idDepartment", nullable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
