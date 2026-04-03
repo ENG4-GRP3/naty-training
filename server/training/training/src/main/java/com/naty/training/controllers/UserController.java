@@ -29,7 +29,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public User findById(UUID id) {
+    public User findById(@RequestParam UUID id) {
         return service.findById(id);
     }
 
@@ -44,7 +44,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteUser(UUID id) {
+    public void deleteUser(@RequestParam UUID id) {
         service.deleteUser(id);
     }
 }

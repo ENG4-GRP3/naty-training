@@ -29,10 +29,10 @@ public class Business implements Serializable {
     private String name;
 
     @Column(name = "CNPJ", nullable = false, unique = true, length = 14, columnDefinition = "VARCHAR(14)")
-    private int cnpj;
+    private String cnpj;
 
     @Column(name = "CEP", unique = true, length = 200, columnDefinition = "VARCHAR(200)")
-    private int cep;
+    private String cep;
 
     @Column(name = "address")
     private String address;
@@ -44,78 +44,23 @@ public class Business implements Serializable {
     @Column(name = "situation", nullable = false, columnDefinition = "ENUM('ativo', 'pendente', 'concluido', 'desativado')")
     private String situation;
 
-    @PrePersist
-    protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
+    public Business() {
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
+    public Business(UUID id, String name, String cnpj, String cep, String address, LocalDateTime createdAt,
+            String situation) {
         this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
         this.name = name;
-    }
-
-    public int getCnpj() {
-        return cnpj;
-    }
-
-    public void setCnpj(int cnpj) {
         this.cnpj = cnpj;
-    }
-
-    public int getCep() {
-        return cep;
-    }
-
-    public void setCep(int cep) {
         this.cep = cep;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
         this.address = address;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
-    }
-
-    public String getSituation() {
-        return situation;
-    }
-
-    public void setSituation(String situation) {
         this.situation = situation;
     }
 
-    public Business(UUID id, String name, int cnpj, int cep, String address, LocalDateTime createdAt, String active) {
-        this.id = id;
-        this.name = name;
-        this.cnpj = cnpj;
-        this.cep = cep;
-        this.address = address;
-        this.createdAt = createdAt;
-        this.situation = active;
-    }
-
-    public Business() {
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
     }
 
     @Override
@@ -124,8 +69,8 @@ public class Business implements Serializable {
         int result = 1;
         result = prime * result + ((id == null) ? 0 : id.hashCode());
         result = prime * result + ((name == null) ? 0 : name.hashCode());
-        result = prime * result + cnpj;
-        result = prime * result + cep;
+        result = prime * result + ((cnpj == null) ? 0 : cnpj.hashCode());
+        result = prime * result + ((cep == null) ? 0 : cep.hashCode());
         result = prime * result + ((address == null) ? 0 : address.hashCode());
         result = prime * result + ((createdAt == null) ? 0 : createdAt.hashCode());
         result = prime * result + ((situation == null) ? 0 : situation.hashCode());
@@ -151,9 +96,15 @@ public class Business implements Serializable {
                 return false;
         } else if (!name.equals(other.name))
             return false;
-        if (cnpj != other.cnpj)
+        if (cnpj == null) {
+            if (other.cnpj != null)
+                return false;
+        } else if (!cnpj.equals(other.cnpj))
             return false;
-        if (cep != other.cep)
+        if (cep == null) {
+            if (other.cep != null)
+                return false;
+        } else if (!cep.equals(other.cep))
             return false;
         if (address == null) {
             if (other.address != null)
@@ -172,5 +123,4 @@ public class Business implements Serializable {
             return false;
         return true;
     }
-
 }
