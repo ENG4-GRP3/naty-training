@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import com.naty.training.exception.TaskNotFoundException;
+import com.naty.training.exception.infra.GlobalExceptionHandler;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.naty.training.models.Task;
 import com.naty.training.repository.TaskRepository;
@@ -17,7 +17,10 @@ public class TaskService {
 
     @Autowired
     private TaskRepository repository;
+
     Logger logger = Logger.getLogger(TaskService.class.getName());
+
+    GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
     public List<Task> findAll() {
         logger.info("Procurando todos as tarefas");
@@ -27,7 +30,7 @@ public class TaskService {
     public Task findById(UUID id) {
         logger.info("Procurando a tarefa");
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tarefa não foi encontrada"));
+                .orElseThrow(() -> new TaskNotFoundException(id));
     }
 
     public Task createTask(Task task) {
@@ -37,14 +40,14 @@ public class TaskService {
 
     public Task updateTask(UUID id) {
         var entity = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tarefa não foi encontrada"));
+                .orElseThrow(() -> new TaskNotFoundException(id));
 
         return repository.save(entity);
     }
 
     public void deleteTask(UUID id) {
         var entity = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tarefa não foi encontrada"));
+                .orElseThrow(() -> new TaskNotFoundException(id));
 
         repository.delete(entity);
     }

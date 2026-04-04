@@ -4,10 +4,11 @@ import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import com.naty.training.exception.BusinessException;
+import com.naty.training.exception.StepNotFoundException;
+import com.naty.training.exception.infra.GlobalExceptionHandler;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.naty.training.models.Step;
 import com.naty.training.repository.StepRepository;
@@ -20,6 +21,8 @@ public class StepService {
 
     private Logger logger = Logger.getLogger(StepService.class.getName());
 
+    GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
+
     public List<Step> findAll() {
         logger.info("Buscando todas as etapas, teste");
 
@@ -30,12 +33,12 @@ public class StepService {
         logger.info("Buscando uma etapa");
 
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Etapa não foi encontrada"));
+                .orElseThrow(() -> new StepNotFoundException(id));
     }
 
     public Step createStep(Step step) {
         if (step.getName() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não pode deixar o nome vazio");
+            throw new BusinessException("Não pode deixar o nome vazio");
         }
 
         logger.info("Criando uma etapa");
@@ -45,10 +48,10 @@ public class StepService {
 
     public Step updateStep(UUID id) {
         var entity = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id não foi encontrado"));
+                .orElseThrow(() -> new StepNotFoundException(id));
 
         if (entity.getName() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O nome não pode estar vazio");
+            throw new BusinessException("O nome não pode estar vazio");
         }
         logger.info("Atualizando uma etapa");
 
@@ -57,7 +60,7 @@ public class StepService {
 
     public void deleteStep(UUID id) {
         var entity = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id não foi encontrado"));
+                .orElseThrow(() -> new StepNotFoundException(id));
         logger.info("Deletando uma etapa");
         repository.delete(entity);
     }

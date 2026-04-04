@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import com.naty.training.exception.BusinessNotFoundException;
+import com.naty.training.exception.infra.GlobalExceptionHandler;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.naty.training.models.Business;
 import com.naty.training.repository.BusinessRepository;
@@ -17,7 +17,10 @@ public class BusinessService {
 
     @Autowired
     private BusinessRepository repository;
+
     public Logger logger = Logger.getLogger(BusinessService.class.getName());
+
+    GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
     public List<Business> findAll() {
         logger.info("Procurando todas as empresas");
@@ -29,7 +32,7 @@ public class BusinessService {
 
         return repository.findById(id)
                 .orElseThrow(
-                        () -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nenhuma empresa foi encontrada"));
+                        () -> new BusinessNotFoundException(id));
     }
 
     public Business createBusiness(Business business) {
@@ -42,7 +45,7 @@ public class BusinessService {
         logger.info("Atualizando a empresa");
 
         var entity = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "A empresa não foi encontrada"));
+                .orElseThrow(() -> new BusinessNotFoundException(id));
         return repository.save(entity);
     }
 
@@ -50,7 +53,7 @@ public class BusinessService {
         logger.info("Deletando a empresa");
 
         var entity = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "A empresa não foi encontrada"));
+                .orElseThrow(() -> new BusinessNotFoundException(id));
 
         repository.delete(entity);
     }
