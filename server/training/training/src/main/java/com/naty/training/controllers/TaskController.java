@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,7 +30,7 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public Task findById(@RequestParam UUID id) {
+    public Task findById(@PathVariable UUID id) {
         return findById(id);
     }
 
@@ -39,12 +40,12 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public Task updateTask(@RequestParam UUID id) {
+    public Task updateTask(@PathVariable UUID id) {
         return service.updateTask(id);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteTask(@RequestParam UUID id) {
+    public void deleteTask(@PathVariable UUID id) {
         service.deleteTask(id);
     }
 }

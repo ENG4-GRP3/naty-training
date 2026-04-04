@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,7 +30,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public User findById(@RequestParam UUID id) {
+    public User findById(@PathVariable UUID id) {
         return service.findById(id);
     }
 
@@ -39,12 +40,12 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@RequestParam UUID id) {
+    public User updateUser(@PathVariable UUID id) {
         return service.updateUser(id);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteUser(@RequestParam UUID id) {
+    public void deleteUser(@PathVariable UUID id) {
         service.deleteUser(id);
     }
 }
