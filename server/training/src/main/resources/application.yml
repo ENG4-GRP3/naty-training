@@ -1,9 +1,9 @@
 spring:
   datasource:
-    driver-class-name:  com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/naty_training?useTimeZone=True&serverTimeZone=UTC
-    username: root
-    password: admin
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3307/naty_training?useTimeZone=True&serverTimeZone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:admin}
   jpa:
     hibernate:
       ddl-auto: none
@@ -11,3 +11,6 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
       show-sql: false
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}

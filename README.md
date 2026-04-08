@@ -66,5 +66,12 @@ npm run dev
 2. Configure your local database credentials in your application-dev.yml (or equivalent).
 3. Run the Spring Boot application via your IDE or terminal wrapper (e.g., ./mvnw spring-boot:run).
 
----
+**Docker Setup:**
+1. Ensure Docker is installed and running on your machine.
+2. Build and run the application using Docker Compose:
+
+```bash
+docker-compose up --build
+```
+This will set up both the frontend and backend services as defined in the docker-compose.yml file.
 

@@ -1,3 +1,5 @@
+# Docker Compose intended for development environment.
+
 version: "3.9"
 
 services:
@@ -14,3 +16,53 @@ services:
       - DOCKER_ENV=true
       - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
     command: npm run start
+    networks:
+      - naty-network
+
+  backend:
+    build:
+      context: ./server/training
+      dockerfile: Dockerfile
+    container_name: naty-backend
+    ports:
+      - "8080:8080"
+      - "5005:5005"
+    volumes:
+      - ./server/training/src:/app/src
+      - maven-cache:/root/.m2
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/naty_training?useTimeZone=true&serverTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=admin
+      - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - naty-network
+
+  db:
+    image: mysql:8.0
+    container_name: naty-db
+    ports:
+      - "3307:3306"
+    environment:
+      - MYSQL_DATABASE=naty_training
+      - MYSQL_ROOT_PASSWORD=admin
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-padmin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - naty-network
+
+networks:
+  naty-network:
+    driver: bridge
+
+volumes:
+  db-data:
+  maven-cache:
