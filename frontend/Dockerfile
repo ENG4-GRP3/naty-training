@@ -7,9 +7,6 @@ RUN npm install
 
 COPY . .
 
-# build do qwik
-RUN npm run build
-
 EXPOSE 5173
 
 # SSR server
