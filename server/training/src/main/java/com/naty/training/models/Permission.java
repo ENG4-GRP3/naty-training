@@ -2,6 +2,8 @@ package com.naty.training.models;
 
 import java.io.Serializable;
 
+import org.springframework.security.core.GrantedAuthority;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,7 +13,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "permission")
-public class Permission implements Serializable {
+public class Permission implements GrantedAuthority, Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -23,6 +25,11 @@ public class Permission implements Serializable {
     private String description;
 
     public Permission() {
+    }
+
+    @Override
+    public String getAuthority() {
+        return this.description;
     }
 
     public Long getId() {
