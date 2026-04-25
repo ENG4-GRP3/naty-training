@@ -11,11 +11,11 @@ public class Token implements Serializable {
     private Boolean authenticated;
     private Date created;
     private Date expiration;
-    private Boolean accessToken;
-    private Boolean refreshToken;
+    private String accessToken;
+    private String refreshToken;
 
-    public Token(String username, Boolean authenticated, Date created, Date expiration, Boolean accessToken,
-            Boolean refreshToken) {
+    public Token(String username, Boolean authenticated, Date created, Date expiration, String accessToken,
+            String refreshToken) {
         this.username = username;
         this.authenticated = authenticated;
         this.created = created;
@@ -63,19 +63,19 @@ public class Token implements Serializable {
         this.expiration = expiration;
     }
 
-    public Boolean getAccessToken() {
+    public String getAccessToken() {
         return accessToken;
     }
 
-    public void setAccessToken(Boolean accessToken) {
+    public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
 
-    public Boolean getRefreshToken() {
+    public String getRefreshToken() {
         return refreshToken;
     }
 
-    public void setRefreshToken(Boolean refreshToken) {
+    public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
 
