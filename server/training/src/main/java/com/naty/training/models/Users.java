@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.Column;
@@ -67,7 +68,9 @@ public class Users implements UserDetails, Serializable {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return this.getAuthorities();
+        return this.permissions.stream()
+                .map(permission -> new SimpleGrantedAuthority(permission.getDescription()))
+                .toList();
     }
 
     @Override
