@@ -26,6 +26,19 @@ const getFilterColor = (status: string) => {
   }
 };
 
+export const formatCNPJDisplay = (cnpj: string | undefined | null) => {
+  if (!cnpj) return "";
+  
+  // Limpa tudo que não for número
+  const numbers = cnpj.replace(/\D/g, "");
+  
+  // Se não tiver os 14 dígitos, retorna o valor original para evitar bugar a visualização
+  if (numbers.length !== 14) return cnpj; 
+
+  // Aplica a máscara: XX.XXX.XXX/0001-XX
+  return numbers.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+};
+
 export default component$(() => {
   const isModalOpen = useSignal(false);
   const isNavbarCollapsed = useSignal(false);
@@ -247,7 +260,7 @@ export default component$(() => {
                           {business.name}
                         </div>
                       </td>
-                      <td>{business.cnpj}</td>
+                      <td>{formatCNPJDisplay(business.cnpj)}</td>
                       <td>{business.address ?? "—"}</td>
                       <td>
                         <span class={`${styles.badge} ${styles[`badge_${business.situation}`]}`}>

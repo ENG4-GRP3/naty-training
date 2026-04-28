@@ -3,13 +3,24 @@ import styles from "./add-company-modal.module.css";
 
 const API_URL = "http://localhost:8080";
 
-// 1. Aqui dizemos ao TypeScript QUAIS dados este modal aceita receber
+// Função pura de máscara (fora do componente para melhor performance)
+const formatCNPJ = (value: string) => {
+  let v = value.replace(/\D/g, ""); // Remove tudo o que não é dígito
+  if (v.length > 14) v = v.substring(0, 14); // Limita a 14 números
+  
+  v = v.replace(/^(\d{2})(\d)/, "$1.$2");
+  v = v.replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3");
+  v = v.replace(/\.(\d{3})(\d)/, ".$1/$2");
+  v = v.replace(/(\d{4})(\d)/, "$1-$2");
+  
+  return v;
+};
+
 export interface AddCompanyModalProps {
   isOpen: boolean;
   onClose$: PropFunction<() => void>;
 }
 
-// 2. Aqui aplicamos a tipagem (<AddCompanyModalProps>) e exportamos como padrão (default)
 export default component$<AddCompanyModalProps>(({ isOpen, onClose$ }) => {
   const nome = useSignal("");
   const cnpj = useSignal("");
@@ -33,7 +44,7 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$ }) => {
       
       const payload = {
         name: nome.value,
-        cnpj: cnpj.value,
+        cnpj: cnpj.value.replace(/\D/g, ""), // Envia apenas os números para a API (opcional)
         address: endereco.value,
         situation: "ativo", 
       };
@@ -51,6 +62,7 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$ }) => {
         throw new Error(`Erro ao salvar: ${res.status}`);
       }
 
+      // Limpar os campos após o sucesso
       nome.value = "";
       cnpj.value = "";
       endereco.value = "";
@@ -140,13 +152,17 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$ }) => {
                 </button>
               </div>
 
-              {/* CNPJ Field */}
+              {/* CNPJ Field (Com Máscara) */}
               <div class={styles.inputWrapper}>
                 <input 
                   type="text" 
                   placeholder="CNPJ" 
                   class={styles.inputField}
-                  bind:value={cnpj}
+                  value={cnpj.value}
+                  onInput$={(e: Event) => {
+                    const target = e.target as HTMLInputElement;
+                    cnpj.value = formatCNPJ(target.value);
+                  }}
                   disabled={isSaving.value}
                 />
                 <button class={styles.clearBtn} onClick$={() => cnpj.value = ""} disabled={isSaving.value}>
