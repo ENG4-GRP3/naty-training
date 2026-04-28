@@ -288,3 +288,25 @@
 
 .actionIcon.edit:hover { color: #4baee8; }
 .actionIcon.delete:hover { color: #ed5556; }
+
+/* Cole essas classes no seu empresas.module.css */
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.badge_ativo      { background: #d1fae5; color: #065f46; }
+.badge_pendente   { background: #fef3c7; color: #92400e; }
+.badge_concluido  { background: #dbeafe; color: #1e40af; }
+.badge_desativado { background: #fee2e2; color: #991b1b; }
+
+.filterActive {
+  opacity: 1 !important;
+  font-weight: 700;
+  outline: 2px solid currentColor;
+}

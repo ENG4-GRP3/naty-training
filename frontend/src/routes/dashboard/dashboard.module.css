@@ -367,9 +367,8 @@
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
-  color: #fca120;
-  background: rgba(252, 161, 32, 0.1);
-  border: 1px solid rgba(252, 161, 32, 0.2);
+  background: rgba(166, 166, 166, 0.21);
+  border: 1px solid rgba(82, 82, 82, 0.1);
 }
 
 .actionCell {

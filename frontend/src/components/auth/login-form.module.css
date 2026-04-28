@@ -194,6 +194,17 @@
   opacity: 0.85;
 }
 
+.errorMsg {
+  color: rgb(255, 73, 73);
+  font-family: Poppins, -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 20px;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
 @media (max-width: 900px) {
   .page {
     flex-direction: column;

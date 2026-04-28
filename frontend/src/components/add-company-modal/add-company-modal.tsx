@@ -1,16 +1,70 @@
-import { component$, useSignal, type PropFunction } from "@builder.io/qwik";
+import { component$, useSignal, type PropFunction, $ } from "@builder.io/qwik";
 import styles from "./add-company-modal.module.css";
 
+const API_URL = "http://localhost:8080";
+
+// 1. Aqui dizemos ao TypeScript QUAIS dados este modal aceita receber
 export interface AddCompanyModalProps {
   isOpen: boolean;
   onClose$: PropFunction<() => void>;
 }
 
-export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClose$ }) => {
+// 2. Aqui aplicamos a tipagem (<AddCompanyModalProps>) e exportamos como padrão (default)
+export default component$<AddCompanyModalProps>(({ isOpen, onClose$ }) => {
   const nome = useSignal("");
   const cnpj = useSignal("");
   const endereco = useSignal("");
-  const responsavel = useSignal("");
+  const responsavel = useSignal(""); 
+
+  const isSaving = useSignal(false);
+  const errorMsg = useSignal("");
+
+  const handleSave = $(async () => {
+    if (!nome.value || !cnpj.value) {
+      errorMsg.value = "Nome e CNPJ são obrigatórios!";
+      return;
+    }
+
+    isSaving.value = true;
+    errorMsg.value = "";
+
+    try {
+      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
+      
+      const payload = {
+        name: nome.value,
+        cnpj: cnpj.value,
+        address: endereco.value,
+        situation: "ativo", 
+      };
+
+      const res = await fetch(`${API_URL}/business`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Erro ao salvar: ${res.status}`);
+      }
+
+      nome.value = "";
+      cnpj.value = "";
+      endereco.value = "";
+      responsavel.value = "";
+
+      onClose$();
+      window.location.reload();
+
+    } catch (e: any) {
+      errorMsg.value = e.message;
+    } finally {
+      isSaving.value = false;
+    }
+  });
 
   if (!isOpen) return null;
 
@@ -21,7 +75,6 @@ export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClo
         <div class={styles.header}>
           <div class={styles.headerLeft}>
             <div class={styles.iconWrapper}>
-              {/* Business / Company Icon */}
               <svg viewBox="0 0 24 24" fill="none" width="28" height="28" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
                 <path d="M9 22v-4h6v4"></path>
@@ -39,14 +92,14 @@ export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClo
             <h2 class={styles.title}>Adicionar Empresa</h2>
           </div>
           <div class={styles.headerRight}>
-            <button class={styles.btnSalvar}>
+            <button class={styles.btnSalvar} onClick$={handleSave} disabled={isSaving.value}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={styles.saveIcon}>
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                 <polyline points="17 21 17 13 7 13 7 21"></polyline>
                 <polyline points="7 3 7 8 15 8"></polyline>
               </svg>
               <span class={styles.separator}>|</span> 
-              <span>Salvar</span>
+              <span>{isSaving.value ? "Salvando..." : "Salvar"}</span>
             </button>
             <button class={styles.btnClose} onClick$={onClose$}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -61,6 +114,13 @@ export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClo
         <div class={styles.body}>
           <div class={styles.formSection}>
             <h3 class={styles.sectionTitle}>Dados</h3>
+            
+            {errorMsg.value && (
+              <div style={{ color: "red", marginBottom: "1rem", fontSize: "0.9rem" }}>
+                {errorMsg.value}
+              </div>
+            )}
+
             <div class={styles.inputGroup}>
               {/* Nome Field */}
               <div class={styles.inputWrapper}>
@@ -69,8 +129,9 @@ export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClo
                   placeholder="Nome" 
                   class={styles.inputField} 
                   bind:value={nome}
+                  disabled={isSaving.value}
                 />
-                <button class={styles.clearBtn} onClick$={() => nome.value = ""}>
+                <button class={styles.clearBtn} onClick$={() => nome.value = ""} disabled={isSaving.value}>
                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                      <circle cx="12" cy="12" r="10"></circle>
                      <line x1="15" y1="9" x2="9" y2="15"></line>
@@ -86,8 +147,9 @@ export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClo
                   placeholder="CNPJ" 
                   class={styles.inputField}
                   bind:value={cnpj}
+                  disabled={isSaving.value}
                 />
-                <button class={styles.clearBtn} onClick$={() => cnpj.value = ""}>
+                <button class={styles.clearBtn} onClick$={() => cnpj.value = ""} disabled={isSaving.value}>
                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                      <circle cx="12" cy="12" r="10"></circle>
                      <line x1="15" y1="9" x2="9" y2="15"></line>
@@ -103,8 +165,9 @@ export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClo
                   placeholder="Endereço" 
                   class={styles.inputField}
                   bind:value={endereco}
+                  disabled={isSaving.value}
                 />
-                <button class={styles.clearBtn} onClick$={() => endereco.value = ""}>
+                <button class={styles.clearBtn} onClick$={() => endereco.value = ""} disabled={isSaving.value}>
                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                      <circle cx="12" cy="12" r="10"></circle>
                      <line x1="15" y1="9" x2="9" y2="15"></line>
@@ -120,8 +183,9 @@ export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClo
                   placeholder="Responsável" 
                   class={styles.inputField}
                   bind:value={responsavel}
+                  disabled={isSaving.value}
                 />
-                <button class={styles.clearBtn} onClick$={() => responsavel.value = ""}>
+                <button class={styles.clearBtn} onClick$={() => responsavel.value = ""} disabled={isSaving.value}>
                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                      <circle cx="12" cy="12" r="10"></circle>
                      <line x1="15" y1="9" x2="9" y2="15"></line>
@@ -129,7 +193,6 @@ export const AddCompanyModal = component$<AddCompanyModalProps>(({ isOpen, onClo
                    </svg>
                 </button>
               </div>
-
             </div>
           </div>
         </div>
