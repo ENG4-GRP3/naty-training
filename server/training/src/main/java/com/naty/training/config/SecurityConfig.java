@@ -65,7 +65,9 @@ public class SecurityConfig {
                                 "/auth/signin",
                                 "/auth/refresh/**",
                                 "/swagger-ui/**",
-                                "/v3/api-docs/**")
+                                "/v3/api-docs/**",
+                                "/v3/api-docs",
+                                "/error")
                         .permitAll()
                         .requestMatchers("/users").permitAll()
                         .anyRequest().authenticated())
