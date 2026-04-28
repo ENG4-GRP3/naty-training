@@ -16,6 +16,16 @@ interface Business {
   createdAt: string;
 }
 
+const getFilterColor = (status: string) => {
+  switch (status.toLowerCase()) {
+    case 'ativo': return '#5edb32';      
+    case 'pendente': return '#fca120';   
+    case 'desativado': return '#fc202b'; 
+    case 'todas': return '#0800ff';      
+    default: return '#718096';           
+  }
+};
+
 export default component$(() => {
   const isModalOpen = useSignal(false);
   const isNavbarCollapsed = useSignal(false);
@@ -179,6 +189,12 @@ export default component$(() => {
                 <button
                   key={f}
                   class={`${styles.filterPill} ${activeFilter.value === f ? styles.filterActive : ""}`}
+                  style={{
+                    // Aplica a cor apenas se o filtro estiver selecionado
+                    borderColor: activeFilter.value === f ? getFilterColor(f) : 'transparent',
+                    color: activeFilter.value === f ? getFilterColor(f) : '#718096',
+                    backgroundColor: activeFilter.value === f ? `${getFilterColor(f)}1A` : 'transparent'
+                  }}
                   onClick$={() => (activeFilter.value = f)}
                 >
                   {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -219,7 +235,7 @@ export default component$(() => {
                   </tr>
                 ) : (
                   filtered().map((business) => (
-                    <tr key={business.id}>   
+                    <tr key={business.id}>
                       <td>
                         <div class={styles.companyCell}>
                           <div class={styles.companyLogo}>

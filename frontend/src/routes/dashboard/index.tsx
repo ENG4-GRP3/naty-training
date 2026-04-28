@@ -32,13 +32,13 @@ interface TimelineRow {
 // Função auxiliar para definir a cor do status
 const getStatusColor = (status: string) => {
   const s = status?.toLowerCase() || "";
-  if (s.includes("todas")) return "#2b1fdd";
+  if (s.includes("todas")) return "#0800ff";
   if (s.includes("concluido") || s.includes("treinadas")) return "#5edb32"; // verde
   if (s.includes("em treinamento")) return "#8b5cf6"; // roxo
   if (s.includes("agendado") || s.includes("agendadas")) return "#4baee8"; // azul
   if (s.includes("pendente")) return "#fca120"; // laranja
   if (s.includes("cancelado") || s.includes("canceladas")) return "#fc202b";
-  return "#fc202b"; // Pedir para alterar Enum(Cancelado)
+  return "#718096"; // Pedir para alterar Enum(Cancelado)
 };
 
 export default component$(() => {
