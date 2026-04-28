@@ -416,11 +416,9 @@ export default component$(() => {
                           <td>
                             <div class={styles.companyCell}>
                               <div class={styles.companyLogo}>
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5edb32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                  <path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10 10 10 0 0 1-10-10A10 10 0 0 1 12 2z"></path>
-                                  <circle cx="9" cy="10" r="1.5" fill="#5edb32"></circle>
-                                  <circle cx="15" cy="10" r="1.5" fill="#5edb32"></circle>
-                                  <path d="M10 15h4"></path>
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5edb32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                                  <path d="M9 22v-4h6v4"></path>
                                 </svg>
                               </div>
                               {row.company}

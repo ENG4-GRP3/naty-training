@@ -16,6 +16,8 @@ services:
       - DOCKER_ENV=true
       - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:8080,http://localhost:5005
       - EDITOR=echo
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
     command: npm run start
     networks:
       - naty-network

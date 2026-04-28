@@ -52,6 +52,14 @@ export default defineConfig(({ command, mode }): UserConfig => {
     //       }
     //     : undefined,
     server: {
+      host: "0.0.0.0",
+      port: 5173,
+      watch: {
+        usePolling: true,
+      },
+      hmr: {
+        clientPort: 5173,
+      },
       headers: {
         // Don't cache the server response in dev mode
         "Cache-Control": "public, max-age=0",
