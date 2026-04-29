@@ -430,6 +430,49 @@
   color: #475569;
 }
 
+/* Largura da barra de rolagem */
+.timelineScroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+/* Fundo da barra (o trilho) */
+.timelineScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* A "pega" do scroll (a parte que você arrasta) */
+.timelineScroll::-webkit-scrollbar-thumb {
+  background-color: #dbdbdbbd; /* Cor cinza clara */
+  border-radius: 20px;       /* Deixa o scroll arredondado */
+  /*border: 2px solid #f7fafc;  Espaçamento interno */
+}
+
+/* Efeito ao passar o mouse */
+.timelineScroll::-webkit-scrollbar-thumb:hover {
+  background-color: #a5a5a5bd; /* Cor um pouco mais escura */
+}
+
+.tableWrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+/* Fundo da barra (o trilho) */
+.tableWrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* A "pega" do scroll (a parte que você arrasta) */
+.tableWrapper::-webkit-scrollbar-thumb {
+  background-color: #dbdbdbbd; /* Cor cinza clara */
+  border-radius: 20px;       /* Deixa o scroll arredondado */
+  /*border: 2px solid #f7fafc;  Espaçamento interno */
+}
+
+/* Efeito ao passar o mouse */
+.tableWrapper::-webkit-scrollbar-thumb:hover {
+  background-color: #a5a5a5bd; /* Cor um pouco mais escura */
+}
+
 /* Media Queries */
 @media (max-width: 1200px) {
   .contentGrid {

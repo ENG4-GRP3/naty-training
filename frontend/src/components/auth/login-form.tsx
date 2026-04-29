@@ -7,7 +7,6 @@ const API_URL = "http://localhost:8080";
 export const LoginForm = component$(() => {
   const username = useSignal("");
   const password = useSignal("");
-  const remember = useSignal(false);
   const isLoading = useSignal(false);
   const errorMsg = useSignal("");
   const nav = useNavigate();
@@ -62,11 +61,10 @@ export const LoginForm = component$(() => {
 
               const token = await response.json();
 
-              // Salva token — localStorage se "lembrar-me", senão sessionStorage
-              const storage = remember.value ? localStorage : sessionStorage;
-              storage.setItem("accessToken", token.accessToken);
-              storage.setItem("refreshToken", token.refreshToken ?? "");
-              storage.setItem("username", token.username ?? "");
+              // Salva token | Sem opção de "Lembrar-me"
+              sessionStorage.setItem("accessToken", token.accessToken);
+              sessionStorage.setItem("refreshToken", token.refreshToken ?? "");
+              sessionStorage.setItem("username", token.username ?? "");
 
               await nav("/dashboard");
             } catch {
@@ -102,17 +100,6 @@ export const LoginForm = component$(() => {
               Esqueci a Senha
             </button>
           </div>
-
-          <label class={styles["remember-me"]}>
-            <input
-              class={styles["remember-checkbox"]}
-              type="checkbox"
-              name="remember"
-              checked={remember.value}
-              onChange$={(e) => (remember.value = (e.target as HTMLInputElement).checked)}
-            />
-            <span class={styles["remember-label"]}>Lembrar-me</span>
-          </label>
 
           {errorMsg.value && (
             <p class={styles["errorMsg"]} role="alert">

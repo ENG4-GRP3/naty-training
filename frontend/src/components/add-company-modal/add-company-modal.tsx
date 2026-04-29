@@ -156,6 +156,7 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$ }) => {
               <div class={styles.inputWrapper}>
                 <input 
                   type="text" 
+                  maxLength={18}
                   placeholder="CNPJ" 
                   class={styles.inputField}
                   value={cnpj.value}

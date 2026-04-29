@@ -394,10 +394,9 @@ export default component$(() => {
                       <th>DEPARTAMENTO</th>
                       <th>SITUAÇÃO</th>
                       <th>ÚLTIMA ATUALIZAÇÃO</th>
-                      <th>AÇÕES</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody class={styles.tableTaskScroll}>
                     {isLoading.value ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
@@ -438,6 +437,7 @@ export default component$(() => {
                             </span>
                           </td>
                           <td>{row.lastUpdate}</td>
+                          {/*
                           <td>
                             <div class={styles.actionCell}>
                               <button class={styles.actionBtn}>
@@ -455,7 +455,7 @@ export default component$(() => {
                                 </svg>
                               </button>
                             </div>
-                          </td>
+                          </td> */}
                         </tr>
                       ))
                     )}
