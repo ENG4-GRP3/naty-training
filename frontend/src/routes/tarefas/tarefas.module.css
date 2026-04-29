@@ -1,0 +1,487 @@
+.layoutWrapper {
+  display: flex;
+  min-height: 100vh;
+  margin-left: 300px;
+  transition: margin-left 0.3s ease;
+}
+
+.collapsedLayout {
+  margin-left: 80px;
+}
+
+.tarefasContainer {
+  flex: 1;
+  background-color: #f4f7fe;
+  font-family: 'Poppins', sans-serif;
+  color: #2b3674;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding: 24px 30px 12px;
+  gap: 16px;
+}
+
+.menuIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  color: #a3aed0;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  flex-shrink: 0;
+}
+
+.headerTitle {
+  font-size: 26px;
+  font-weight: 500;
+  color: #2b3674;
+  margin: 0;
+}
+
+.content {
+  flex: 1;
+  padding: 0 30px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.searchWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 30px;
+  padding: 8px 18px;
+  color: #a3aed0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.searchInput {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #2b3674;
+  font-family: inherit;
+  width: 160px;
+}
+
+.toolbarBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 30px;
+  background: white;
+  color: #4a4a4a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+}
+
+.toolbarBtn:hover {
+  background: #f8fafc;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.toolbarBtnActive {
+  border-color: #e74c3c;
+  color: #e74c3c;
+  background: #fff5f5;
+}
+
+.toolbarIconBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #a3aed0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+}
+
+.toolbarIconBtn:hover {
+  background: #f8fafc;
+  color: #4a4a4a;
+}
+
+.toolbarSep {
+  color: #ccc;
+  font-weight: 300;
+}
+
+.errorMsg {
+  color: #c0392b;
+  background: #fff5f5;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Kanban Board */
+.kanbanBoard {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  gap: 18px;
+  flex: 1;
+  align-items: start;
+}
+
+.kanbanColumn {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f7fe 100%);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  min-height: 70vh;
+  padding-bottom: 14px;
+}
+
+.columnHeader {
+  background: linear-gradient(90deg, #39DFB7 0%, #4ad2c2 100%);
+  color: white;
+  border-radius: 14px;
+  padding: 14px 18px;
+  text-align: center;
+  margin: -1px -1px 14px -1px;
+  position: relative;
+  box-shadow: 0 4px 10px rgba(57, 223, 183, 0.25);
+}
+
+.columnHeader::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-top: calc(50% - 0px) solid transparent;
+  border-bottom: calc(50% - 0px) solid transparent;
+  border-left: 10px solid #39DFB7;
+}
+
+.columnTitle {
+  font-size: 18px;
+  font-weight: 500;
+  color: white;
+  letter-spacing: 0.3px;
+}
+
+.columnBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 14px;
+}
+
+.placeholder {
+  color: #a3aed0;
+  font-size: 14px;
+  text-align: center;
+  padding: 14px 0;
+}
+
+/* Card */
+.card {
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.cardDone {
+  opacity: 0.95;
+}
+
+.cardHeader {
+  background: linear-gradient(135deg, #6f5cf2 0%, #8b6cff 100%);
+  color: white;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cardHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardEditBtn {
+  background: transparent;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+}
+
+.cardEditBtn:hover {
+  opacity: 1;
+}
+
+.advanceBtn {
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.advanceBtn:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.doneBadge {
+  background: rgba(57, 223, 183, 0.95);
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.cardBody {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cardSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cardSectionLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a3b8;
+  letter-spacing: 0.4px;
+}
+
+.filasGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.filaBadge {
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.etapasList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 8px;
+  border: 1px solid #eef2f7;
+}
+
+.etapaRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #2b3674;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.etapaRow input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: #4ad2c2;
+}
+
+.etapaDone {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.expandedDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #475569;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.linkBtn {
+  background: transparent;
+  border: none;
+  color: #e74c3c;
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+  padding: 4px 0;
+  font-family: inherit;
+  text-decoration: underline;
+}
+
+.expandBtn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  padding: 4px 0;
+  font-family: inherit;
+}
+
+.expandBtn:hover {
+  color: #4a4a4a;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  border-top: 1px solid #eef2f7;
+}
+
+.footerLeft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footerRight {
+  font-weight: 500;
+}
+
+/* Cancelled view */
+.cancelledView {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.cancelledTitle {
+  font-size: 18px;
+  font-weight: 500;
+  color: #2b3674;
+  margin: 0 0 18px 0;
+}
+
+.cancelledList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1280px) {
+  .kanbanBoard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .layoutWrapper {
+    margin-left: 0;
+  }
+
+  .collapsedLayout {
+    margin-left: 0;
+  }
+
+  .kanbanBoard {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchInput {
+    width: 100%;
+  }
+}
