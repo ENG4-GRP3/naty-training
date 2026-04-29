@@ -30,7 +30,7 @@ public class TaskController {
 
     @GetMapping("/{id}")
     public Task findById(@PathVariable UUID id) {
-        return findById(id);
+        return service.findById(id);
     }
 
     @PostMapping
@@ -39,8 +39,8 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public Task updateTask(@PathVariable UUID id) {
-        return service.updateTask(id);
+    public Task updateTask(@PathVariable UUID id, @RequestBody Task task) {
+        return service.updateTask(id, task);
     }
 
     @DeleteMapping("/{id}")

@@ -38,9 +38,19 @@ public class TaskService {
         return repository.save(task);
     }
 
-    public Task updateTask(UUID id) {
+    public Task updateTask(UUID id, Task task) {
         var entity = repository.findById(id)
                 .orElseThrow(() -> new TaskNotFoundException(id));
+
+        entity.setName(task.getName());
+        entity.setResponsible(task.getResponsible());
+        entity.setBusiness(task.getBusiness());
+        entity.setStep(task.getStep());
+        entity.setDepartment(task.getDepartment());
+        entity.setStatus(task.getStatus());
+        if (task.getCompleteAt() != null) {
+            entity.setCompleteAt(task.getCompleteAt());
+        }
 
         return repository.save(entity);
     }
