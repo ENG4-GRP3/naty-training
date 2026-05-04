@@ -1,7 +1,7 @@
 import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import AddCompanyModal from "../../components/add-company-modal/add-company-modal";
-import { Navbar } from "../../components/navbar/navbar";
+import AddCompanyModal from "../../../components/add-company-modal/add-company-modal";
+import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./empresas.module.css";
 
 const API_URL = "http://localhost:8080";

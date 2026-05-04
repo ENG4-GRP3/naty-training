@@ -1,13 +1,13 @@
 import { component$, useSignal, useVisibleTask$, $, type PropFunction } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../components/navbar/navbar";
+import { Navbar } from "../../../components/navbar/navbar";
 import TaskModal, {
   decodeEtapas,
   decodeFilas,
   encodeEtapas,
   type TaskPayload,
   type TaskStatus,
-} from "../../components/task-modal/task-modal";
+} from "../../../components/task-modal/task-modal";
 import styles from "./tarefas.module.css";
 
 const API_URL = "http://localhost:8080";

@@ -1,6 +1,6 @@
 import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../components/navbar/navbar";
+import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./dashboard.module.css";
 
 const API_URL = "http://localhost:8080";

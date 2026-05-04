@@ -66,7 +66,6 @@ export const LoginForm = component$(() => {
               sessionStorage.setItem("refreshToken", token.refreshToken ?? "");
               sessionStorage.setItem("username", token.username ?? "");
 
-              // ← adiciona isso:
               document.cookie = `accessToken=${token.accessToken}; path=/; SameSite=Strict`;
 
               await nav("/dashboard");
