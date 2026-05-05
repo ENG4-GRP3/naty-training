@@ -3,13 +3,15 @@ import type { DocumentHead } from "@builder.io/qwik-city";
 import AddCompanyModal from "../../../components/add-company-modal/add-company-modal";
 import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./empresas.module.css";
+import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 
 const API_URL = "http://localhost:8080";
 
 interface Business {
-  id: string;        // <- era idBusiness
+  id: string;
   name: string;
   cnpj: string;
+  phone: string | null;
   address: string | null;
   cep: string;
   situation: "ativo" | "pendente" | "concluido" | "desativado";
@@ -18,32 +20,51 @@ interface Business {
 
 const getFilterColor = (status: string) => {
   switch (status.toLowerCase()) {
-    case 'ativo': return '#5edb32';      
-    case 'pendente': return '#fca120';   
-    case 'desativado': return '#fc202b'; 
-    case 'todas': return '#0800ff';      
-    default: return '#718096';           
+    case 'ativo': return '#5edb32';
+    case 'pendente': return '#fca120';
+    case 'desativado': return '#fc202b';
+    case 'todas': return '#0800ff';
+    default: return '#718096';
   }
 };
 
 export const formatCNPJDisplay = (cnpj: string | undefined | null) => {
   if (!cnpj) return "";
-  
+
   // Limpa tudo que não for número
   const numbers = cnpj.replace(/\D/g, "");
-  
+
   // Se não tiver os 14 dígitos, retorna o valor original para evitar bugar a visualização
-  if (numbers.length !== 14) return cnpj; 
+  if (numbers.length !== 14) return cnpj;
 
   // Aplica a máscara: XX.XXX.XXX/0001-XX
   return numbers.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
 };
 
+export const formatPhoneDisplay = (phone: string | undefined | null) => {
+  if (!phone) return "";
+  
+  const numbers = phone.replace(/\D/g, "");
+
+  if (numbers.length !== 10 && numbers.length !== 11) return phone; // Retorna sem formatação
+
+  if (numbers.length === 11) {
+    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3"); // Máscara para celular: (XX) XXXXX-XXXX
+  } else {
+    return numbers.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3"); // Máscara para fixo: (XX) XXXX-XXXX
+  }
+};
+
 export default component$(() => {
   const isModalOpen = useSignal(false);
+  const isModalOpen2 = useSignal(false);
   const isNavbarCollapsed = useSignal(false);
 
+  const deletingBusiness = useSignal<Business | null>(null);
+  const isConfirmOpen = useSignal(false);
+
   const businesses = useSignal<Business[]>([]);
+  const editingBusiness = useSignal<Business | null>(null);
   const isLoading = useSignal(true);
   const errorMsg = useSignal("");
   const search = useSignal("");
@@ -228,6 +249,7 @@ export default component$(() => {
                 <tr>
                   <th>EMPRESA</th>
                   <th>CNPJ</th>
+                  <th>TELEFONE</th>
                   <th>ENDEREÇO</th>
                   <th>SITUAÇÃO</th>
                   <th>AÇÕES</th>
@@ -261,6 +283,7 @@ export default component$(() => {
                         </div>
                       </td>
                       <td>{formatCNPJDisplay(business.cnpj)}</td>
+                      <td>{formatPhoneDisplay(business.phone ?? "—")}</td>
                       <td>{business.address ?? "—"}</td>
                       <td>
                         <span class={`${styles.badge} ${styles[`badge_${business.situation}`]}`}>
@@ -269,16 +292,42 @@ export default component$(() => {
                       </td>
                       <td>
                         <div class={styles.actionCell}>
-                          <svg class={`${styles.actionIcon} ${styles.edit}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                          </svg>
-                          <svg class={`${styles.actionIcon} ${styles.delete}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="3 6 5 6 21 6"></polyline>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            <line x1="10" y1="11" x2="10" y2="17"></line>
-                            <line x1="14" y1="11" x2="14" y2="17"></line>
-                          </svg>
+                          <button
+                            class={styles.actionBtn}
+                            onClick$={() => {
+                              editingBusiness.value = business;
+                              isModalOpen.value = true;
+                            }}
+                          >
+                            <svg
+                              class={`${styles.actionIcon} ${styles.edit}`}
+                              width="18" height="18" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" stroke-width="2"
+                              stroke-linecap="round" stroke-linejoin="round"
+                            >
+                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                          </button>
+                          <button
+                            class={styles.actionBtn}
+                            onClick$={() => {
+                              deletingBusiness.value = business;
+                              isConfirmOpen.value = true;
+                            }}
+                          >
+                            <svg
+                              class={`${styles.actionIcon} ${styles.delete}`}
+                              width="18" height="18" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" stroke-width="2"
+                              stroke-linecap="round" stroke-linejoin="round"
+                            >
+                              <polyline points="3 6 5 6 21 6"></polyline>
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                              <line x1="10" y1="11" x2="10" y2="17"></line>
+                              <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -290,7 +339,37 @@ export default component$(() => {
 
           <AddCompanyModal
             isOpen={isModalOpen.value}
-            onClose$={() => (isModalOpen.value = false)}
+            editingBusiness={editingBusiness.value}
+            onClose$={() => {
+              isModalOpen.value = false;
+              editingBusiness.value = null;
+            }}
+          />
+          <ConfirmModal
+            isOpen={isConfirmOpen.value}
+            title="Confirmar Exclusão"
+            message={`Deseja excluir a empresa "${deletingBusiness.value?.name}"? Esta ação não pode ser desfeita.`}
+            onCancel$={() => {
+              isConfirmOpen.value = false;
+              deletingBusiness.value = null;
+            }}
+            onConfirm$={async () => {
+              if (!deletingBusiness.value) return;
+              try {
+                const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
+                const res = await fetch(`${API_URL}/business/${deletingBusiness.value.id}`, {
+                  method: "DELETE",
+                  headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+                });
+                if (!res.ok) throw new Error(`Erro ${res.status}`);
+                businesses.value = businesses.value.filter((b) => b.id !== deletingBusiness.value!.id);
+              } catch (e: any) {
+                errorMsg.value = "Erro ao deletar: " + e.message;
+              } finally {
+                isConfirmOpen.value = false;
+                deletingBusiness.value = null;
+              }
+            }}
           />
         </main>
       </div>

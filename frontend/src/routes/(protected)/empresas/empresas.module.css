@@ -5,6 +5,16 @@
   transition: margin-left 0.3s ease;
 }
 
+.actionBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .collapsedLayout {
   margin-left: 80px;
 }
