@@ -32,9 +32,8 @@ public class BusinessController {
 
     @GetMapping("/{id}")
     public Business findById(@PathVariable UUID id) {
-        if (id == null) {
+        if (id == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Precisa informar um id");
-        }
         return service.findById(id);
     }
 
@@ -44,19 +43,16 @@ public class BusinessController {
     }
 
     @PutMapping("/{id}")
-    public Business updatadeBusiness(@PathVariable UUID id) {
-        if (id == null) {
+    public Business updateBusiness(@PathVariable UUID id, @RequestBody Business business) {
+        if (id == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Precisa informar um id");
-        }
-        return service.updateBusiness(id);
+        return service.updateBusiness(id, business);
     }
 
     @DeleteMapping("/{id}")
     public void deleteBusiness(@PathVariable UUID id) {
-        if (id == null) {
+        if (id == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Precisa informar um id");
-        }
         service.deleteBusiness(id);
     }
-
 }
