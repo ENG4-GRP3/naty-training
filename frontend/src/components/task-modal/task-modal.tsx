@@ -175,6 +175,21 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       return;
     }
 
+    if (!business.value.trim()) {
+      errorMsg.value = "Selecione uma empresa para a tarefa.";
+      return;
+    }
+
+    if (datas.value.length === 0) {
+      errorMsg.value = "Adicione pelo menos uma data.";
+      return;
+    }
+
+    if (selectedFilas.value.length === 0) {
+      errorMsg.value = "Selecione pelo menos uma fila.";
+      return;
+    }
+
     isSaving.value = true;
     errorMsg.value = "";
 
@@ -303,7 +318,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
 
             <div class={styles.fieldGroup}>
               <label class={styles.fieldLabel}>Etapas</label>
-              <div class={styles.itemList}>
+              <div class={styles.itemList} style={{ maxHeight: "70px", overflowY: "auto", paddingRight: "8px" }}>
                 {etapas.value.length === 0 && (
                   <div class={styles.emptyHint}>Nenhuma etapa adicionada.</div>
                 )}
@@ -334,7 +349,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
                 <input
                   class={styles.textInput}
                   type="text"
-                  placeholder="Adicionar ETAPA"
+                  placeholder="Nome da Etapa"
                   bind:value={newEtapa}
                   disabled={isSaving.value}
                   onKeyDown$={(e) => {
@@ -356,7 +371,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
 
             <div class={styles.fieldGroup}>
               <label class={styles.fieldLabel}>Datas</label>
-              <div class={styles.itemList}>
+              <div class={styles.itemList} style={{ maxHeight: "70px", overflowY: "auto", paddingRight: "8px" }}>
                 {datas.value.length === 0 && (
                   <div class={styles.emptyHint}>Nenhuma data adicionada.</div>
                 )}
@@ -379,7 +394,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
                 <input
                   class={styles.textInput}
                   type="text"
-                  placeholder="Adicionar DATA"
+                  placeholder="Nome da Data"
                   bind:value={newDataDescription}
                   disabled={isSaving.value}
                 />
@@ -407,7 +422,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
 
             <div class={styles.subGroup}>
               <label class={styles.fieldLabel}>Disponíveis</label>
-              <div class={styles.filasList}>
+              <div class={styles.filasList} style={{ maxHeight: "250px", overflowY: "auto", paddingRight: "8px" }}>
                 {availableFilas.value.map((fila) => (
                   <div class={styles.filaRow} key={fila}>
                     <label class={styles.checkRow}>

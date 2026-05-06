@@ -25,6 +25,12 @@ const formatPhone = (value: string) => {
   return v;
 };
 
+const SITUATION_COLORS: Record<string, string> = {
+  ativo: "#26c281",      // Verde
+  pendente: "#fca120",   // Laranja/Amarelo
+  desativado: "#e74c3c", // Vermelho
+};
+
 export interface BusinessData {
   id?: string;
   name?: string;
@@ -181,65 +187,81 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
               <div class={styles.inputWrapper}>
                 <input type="text" placeholder="Nome" class={styles.inputField}
                   bind:value={nome} disabled={isSaving.value} />
-                <button class={styles.clearBtn} onClick$={() => nome.value = ""} disabled={isSaving.value}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="15" y1="9" x2="9" y2="15"></line>
-                    <line x1="9" y1="9" x2="15" y2="15"></line>
-                  </svg>
-                </button>
+                {nome.value && (
+                  <button class={styles.clearBtn} onClick$={() => nome.value = ""} disabled={isSaving.value}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="15" y1="9" x2="9" y2="15"></line>
+                      <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                  </button>
+                )}
               </div>
 
-              {/* CNPJ */}
-              <div class={styles.inputWrapper}>
-                <input type="text" maxLength={18} placeholder="CNPJ" class={styles.inputField}
-                  value={cnpj.value}
-                  onInput$={(e: Event) => {
-                    cnpj.value = formatCNPJ((e.target as HTMLInputElement).value);
-                  }}
-                  disabled={isSaving.value} />
-                <button class={styles.clearBtn} onClick$={() => cnpj.value = ""} disabled={isSaving.value}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="15" y1="9" x2="9" y2="15"></line>
-                    <line x1="9" y1="9" x2="15" y2="15"></line>
-                  </svg>
-                </button>
-              </div>
+              <div class={styles.row}>
+                {/* CNPJ */}
+                <div class={styles.inputWrapper}>
+                  <input type="text" maxLength={18} placeholder="CNPJ" class={styles.inputField}
+                    value={cnpj.value}
+                    onInput$={(e: Event) => {
+                      const target = e.target as HTMLInputElement;
+                      const formatted = formatCNPJ(target.value);
+                      target.value = formatted; // Força a atualização no DOM evitando que letras fiquem presas
+                      cnpj.value = formatted;
+                    }}
+                    disabled={isSaving.value} />
+                  {cnpj.value && (
+                    <button class={styles.clearBtn} onClick$={() => cnpj.value = ""} disabled={isSaving.value}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                      </svg>
+                    </button>
+                  )}
+                </div>
 
-              {/* Telefone */}
-              <div class={styles.inputWrapper}>
-                <input 
-                  type="text" 
-                  maxLength={15} 
-                  placeholder="Telefone" 
-                  class={styles.inputField}
-                  value={phone.value}
-                  onInput$={(e: Event) => {
-                    phone.value = formatPhone((e.target as HTMLInputElement).value);
-                  }}
-                  disabled={isSaving.value} 
-                />
-                <button class={styles.clearBtn} onClick$={() => phone.value = ""} disabled={isSaving.value}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="15" y1="9" x2="9" y2="15"></line>
-                    <line x1="9" y1="9" x2="15" y2="15"></line>
-                  </svg>
-                </button>
+                {/* Telefone */}
+                <div class={styles.inputWrapper}>
+                  <input 
+                    type="text" 
+                    maxLength={15} 
+                    placeholder="Telefone" 
+                    class={styles.inputField}
+                    value={phone.value}
+                    onInput$={(e: Event) => {
+                      const target = e.target as HTMLInputElement;
+                      const formatted = formatPhone(target.value);
+                      target.value = formatted; // Força a atualização no DOM
+                      phone.value = formatted;
+                    }}
+                    disabled={isSaving.value} 
+                  />
+                  {phone.value && (
+                    <button class={styles.clearBtn} onClick$={() => phone.value = ""} disabled={isSaving.value}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                      </svg>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Endereço */}
               <div class={styles.inputWrapper}>
                 <input type="text" placeholder="Endereço" class={styles.inputField}
                   bind:value={endereco} disabled={isSaving.value} />
-                <button class={styles.clearBtn} onClick$={() => endereco.value = ""} disabled={isSaving.value}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="15" y1="9" x2="9" y2="15"></line>
-                    <line x1="9" y1="9" x2="15" y2="15"></line>
-                  </svg>
-                </button>
+                {endereco.value && (
+                  <button class={styles.clearBtn} onClick$={() => endereco.value = ""} disabled={isSaving.value}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="15" y1="9" x2="9" y2="15"></line>
+                      <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                  </button>
+                )}
               </div>
 
               {/* Responsável */}
@@ -263,10 +285,11 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
                   value={situation.value}
                   onChange$={(e) => (situation.value = (e.target as HTMLSelectElement).value)}
                   disabled={isSaving.value}
+                  style={{ color: SITUATION_COLORS[situation.value] || "#333", fontWeight: 600 }}
                 >
-                  <option value="ativo">Ativo</option>
-                  <option value="pendente">Pendente</option>
-                  <option value="desativado">Desativado</option>
+                  <option value="ativo" style={{ color: SITUATION_COLORS["ativo"], fontWeight: 300 }}>Ativo</option>
+                  <option value="pendente" style={{ color: SITUATION_COLORS["pendente"], fontWeight: 300 }}>Pendente</option>
+                  <option value="desativado" style={{ color: SITUATION_COLORS["desativado"], fontWeight: 300 }}>Desativado</option>
                 </select>
               </div>
             </div>

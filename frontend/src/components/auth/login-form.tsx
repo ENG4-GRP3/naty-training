@@ -98,9 +98,6 @@ export const LoginForm = component$(() => {
               onInput$={(e) => (password.value = (e.target as HTMLInputElement).value)}
               disabled={isLoading.value}
             />
-            <button type="button" class={styles["forgot-password"]}>
-              Esqueci a Senha
-            </button>
           </div>
 
           {errorMsg.value && (
@@ -124,7 +121,7 @@ export const LoginForm = component$(() => {
                   stroke="currentColor"
                   stroke-width="2.5"
                   stroke-linecap="round"
-                  style={{ animation: "spin 0.8s linear infinite" }}
+                  class={styles["spinner"]}
                 >
                   <path d="M12 2a10 10 0 0 1 10 10" />
                 </svg>
