@@ -22,6 +22,14 @@ const IconEmpresas = component$(() => (
   </svg>
 ));
 
+const IconUsuarios = component$(() => (
+  <svg width="24" height="24" viewBox="0 0 40 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="12" r="6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9 31C9 25.4772 13.9249 21 20 21C26.0751 21 31 25.4772 31 31" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+));
+
 const IconSettings = component$(() => (
   <svg width="24" height="24" viewBox="0 0 40 35" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="20" cy="17.5" r="8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -32,7 +40,7 @@ const IconSettings = component$(() => (
 
 interface NavItem {
   label: string;
-  icon: "dashboard" | "tarefas" | "empresas" | "checklist";
+  icon: "dashboard" | "tarefas" | "empresas" | "checklist" | "usuarios";
   href: string;
 }
 
@@ -40,6 +48,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", icon: "dashboard", href: "/dashboard" },
   { label: "Tarefas", icon: "tarefas", href: "/tarefas" },
   { label: "Empresas", icon: "empresas", href: "/empresas" },
+  { label: "Usuários", icon: "usuarios", href: "/usuarios" },
 ];
 
 export interface NavbarProps {
@@ -90,6 +99,7 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = false, onToggle$ 
                 {item.icon === "dashboard" && <IconDashboard />}
                 {item.icon === "tarefas" && <IconTarefas />}
                 {item.icon === "empresas" && <IconEmpresas />}
+                {item.icon === "usuarios" && <IconUsuarios />}
               </span>
               <span class={styles["nav-label"]}>{item.label}</span>
             </a>

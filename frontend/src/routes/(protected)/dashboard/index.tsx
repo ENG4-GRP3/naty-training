@@ -373,6 +373,7 @@ export default component$(() => {
             </div>
 
             {/* Table Area */}
+            
             <div class={styles.tableSection}>
               <div class={styles.tabs}>
                 {['Todas', 'Agendadas', 'Pendentes', 'Treinadas', 'Canceladas'].map(tab => (
