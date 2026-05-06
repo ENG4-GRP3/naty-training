@@ -162,7 +162,7 @@ public class Business implements Serializable {
         this.cnpj = cnpj;
     }
 
-        public String getPhone() {
+    public String getPhone() {
         return phone;
     }
 

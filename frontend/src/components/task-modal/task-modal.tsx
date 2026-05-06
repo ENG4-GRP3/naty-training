@@ -1,5 +1,6 @@
 import { component$, useSignal, useTask$, type PropFunction, $, type QRL } from "@builder.io/qwik";
 import styles from "./task-modal.module.css";
+import CompanySelectModal from "./company-select-modal";
 
 const API_URL = "http://localhost:8080";
 
@@ -76,6 +77,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
   const newDataDate = useSignal("");
   const newFilaName = useSignal("");
 
+  const isCompanyModalOpen = useSignal(false);
   const etapas = useSignal<Etapa[]>([]);
   const datas = useSignal<DataItem[]>([]);
   const availableFilas = useSignal<string[]>([...DEFAULT_FILAS]);
@@ -284,20 +286,19 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
             <div class={styles.fieldGroup}>
               <label class={styles.fieldLabel}>
                 Empresa
-                <span class={styles.editIcon}>
+                <span class={styles.editIcon} onClick$={() => { if (!isSaving.value) isCompanyModalOpen.value = true; }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                   </svg>
                 </span>
               </label>
-              <input
-                class={styles.textInput}
-                type="text"
-                placeholder="Empresa"
-                bind:value={business}
-                disabled={isSaving.value}
-              />
+              <div 
+                class={styles.textInput} 
+                style={{ display: "flex", alignItems: "center", minHeight: "38px" }}
+              >
+                {business.value || <span style={{ color: "#a3aed0" }}>Selecione uma empresa...</span>}
+              </div>
             </div>
 
             <div class={styles.fieldGroup}>
@@ -420,13 +421,6 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
                         {fila}
                       </span>
                     </label>
-                    <button class={styles.removeBtn} onClick$={() => removeFila(fila)} disabled={isSaving.value} aria-label="Remover">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="15" y1="9" x2="9" y2="15"></line>
-                        <line x1="9" y1="9" x2="15" y2="15"></line>
-                      </svg>
-                    </button>
                   </div>
                 ))}
               </div>
@@ -460,6 +454,16 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
           </div>
         </div>
       </div>
+
+      {/* Modal de Seleção de Empresa */}
+      <CompanySelectModal
+        isOpen={isCompanyModalOpen.value}
+        onClose$={() => isCompanyModalOpen.value = false}
+        onSelect$={(selectedBusinessName) => {
+          business.value = selectedBusinessName;
+          isCompanyModalOpen.value = false;
+        }}
+      />
     </div>
   );
 });

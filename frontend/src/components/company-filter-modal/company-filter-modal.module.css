@@ -1,0 +1,116 @@
+/* Base do Modal */
+.overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(68, 68, 68, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000;
+  font-family: 'Poppins', sans-serif;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: white;
+  width: 90%; max-width: 600px;
+  border-radius: 20px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+  padding: 30px;
+  display: flex; flex-direction: column; gap: 30px;
+  animation: slideUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(32px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 2px solid #f1f1f1;
+  padding-bottom: 30px; margin-bottom: -10px;
+}
+
+.headerLeft, .headerRight { display: flex; align-items: center; gap: 15px; }
+
+.iconWrapper {
+  width: 50px; height: 50px;
+  background: linear-gradient(135deg, #4ad2c2 0%, #7b61ff 100%);
+  border-radius: 12px;
+  display: flex; justify-content: center; align-items: center;
+}
+
+.title { font-size: 26px; font-weight: 500; color: #4a4a4a; margin: 0; }
+
+.btnSalvar {
+  display: flex; align-items: center; gap: 10px;
+  background: white; color: #26c281; border: 1px solid #e0e0e0;
+  padding: 10px 24px; border-radius: 30px;
+  font-size: 18px; font-weight: 500; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s ease;
+}
+
+.btnSalvar:hover { background: #f8f9fa; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.saveIcon { color: #26c281; }
+.separator { color: #ccc; font-weight: 300; }
+
+.btnClose {
+  width: 44px; height: 44px;
+  border-radius: 50%; border: 2px solid #e74c3c;
+  background: white; color: #e74c3c;
+  display: flex; justify-content: center; align-items: center;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.btnClose:hover { background: #fff5f5; }
+
+.formSection {
+  background: #fbfbfb; border-radius: 20px; padding: 30px;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.02), 0 4px 15px rgba(0,0,0,0.05);
+  border: 1px solid #f1f1f1;
+}
+
+.sectionTitle { font-size: 18px; font-weight: 500; color: #555; margin: 0 0 20px 0; }
+
+/* Específico do Filtro de Empresas (Checkboxes) */
+.checkboxList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.checkboxItem {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 15px;
+  background: white;
+  border: 1px solid #eaeaea;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.checkboxItem:hover {
+  border-color: #39DFB7;
+  background: #f2fcf9;
+}
+
+.checkboxInput {
+  width: 22px;
+  height: 22px;
+  accent-color: #26c281;
+  cursor: pointer;
+}
+
+.checkboxLabel {
+  font-size: 16px;
+  color: #333;
+  cursor: pointer;
+  flex: 1;
+}

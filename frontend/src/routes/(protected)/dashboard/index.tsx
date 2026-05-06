@@ -2,6 +2,9 @@ import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./dashboard.module.css";
+// IMPORTANDO OS MODAIS
+import CompanyFilterModal from "../../../components/company-filter-modal/company-filter-modal";
+import DateFilterModal from "../../../components/date-filter-modal/date-filter-modal";
 
 const API_URL = "http://localhost:8080";
 
@@ -44,6 +47,10 @@ const getStatusColor = (status: string) => {
 export default component$(() => {
   const isNavbarCollapsed = useSignal(false);
   const activeTab = useSignal("Todas");
+
+  // ESTADOS PARA ABRIR/FECHAR OS MODAIS
+  const isCompanyModalOpen = useSignal(false);
+  const isDateModalOpen = useSignal(false);
 
   // Estados de Integração
   const tableData = useSignal<DashboardTableRow[]>([]);
@@ -184,20 +191,23 @@ export default component$(() => {
 
         {/* Filters */}
         <div class={styles.topFilters}>
-          <button class={styles.filterButton}>
+          {/* BOTÃO PARA ABRIR MODAL DE DATAS */}
+          <button class={styles.filterButton} onClick$={() => isDateModalOpen.value = true}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
             </svg>
-            Filtrar
+            Filtrar Datas
           </button>
-          <button class={styles.filterButton}>
+          
+          {/* BOTÃO PARA ABRIR MODAL DE EMPRESAS */}
+          <button class={styles.filterButton} onClick$={() => isCompanyModalOpen.value = true}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7"></rect>
               <rect x="14" y="3" width="7" height="7"></rect>
               <rect x="14" y="14" width="7" height="7"></rect>
               <rect x="3" y="14" width="7" height="7"></rect>
             </svg>
-            Empresa
+            Filtrar Empresas
           </button>
         </div>
 
@@ -437,25 +447,6 @@ export default component$(() => {
                             </span>
                           </td>
                           <td>{row.lastUpdate}</td>
-                          {/*
-                          <td>
-                            <div class={styles.actionCell}>
-                              <button class={styles.actionBtn}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                </svg>
-                              </button>
-                              <button class={styles.actionBtn}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ed5556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                  <polyline points="3 6 5 6 21 6"></polyline>
-                                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                  <line x1="10" y1="11" x2="10" y2="17"></line>
-                                  <line x1="14" y1="11" x2="14" y2="17"></line>
-                                </svg>
-                              </button>
-                            </div>
-                          </td> */}
                         </tr>
                       ))
                     )}
@@ -477,6 +468,20 @@ export default component$(() => {
           </div>
         </div>
       </div>
+
+      {/* RENDERIZANDO OS MODAIS */}
+      <CompanyFilterModal 
+        isOpen={isCompanyModalOpen.value} 
+        onClose$={() => isCompanyModalOpen.value = false} 
+        onApply$={() => { isCompanyModalOpen.value = false; }} 
+      />
+      
+      <DateFilterModal 
+        isOpen={isDateModalOpen.value} 
+        onClose$={() => isDateModalOpen.value = false} 
+        onApply$={() => { isDateModalOpen.value = false; }} 
+      />
+
     </div>
   );
 });
