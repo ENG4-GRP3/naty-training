@@ -37,6 +37,7 @@ export interface BusinessData {
   cnpj?: string;
   phone?: string | null;
   address?: string | null;
+  email?: string;
   situation?: string;
 }
 
@@ -51,6 +52,7 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
   const cnpj      = useSignal("");
   const phone     = useSignal("");
   const endereco  = useSignal("");
+  const email = useSignal("");
   //const responsavel = useSignal("");
   const situation = useSignal("ativo");
 
@@ -67,12 +69,15 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
       cnpj.value      = formatCNPJ(editingBusiness.cnpj ?? "");
       phone.value     = formatPhone(editingBusiness.phone ?? "");
       endereco.value  = editingBusiness.address ?? "";
+      email.value = editingBusiness.email ?? "";
+      //responsavel.value = editingBusiness.responsavel ?? "";
       situation.value = editingBusiness.situation ?? "ativo";
     } else {
       nome.value      = "";
       cnpj.value      = "";
       phone.value     = "";
       endereco.value  = "";
+      email.value     = "";
       //responsavel.value = "";
       situation.value = "ativo";
     }
@@ -94,6 +99,7 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
         name:      nome.value,
         cnpj:      cnpj.value.replace(/\D/g, ""), // Retorna apenas números para API (Sem formatação)
         phone:     phone.value.replace(/\D/g, ""), // Retorna apenas números para API (Sem formatação)
+        email:     email.value,
         address:   endereco.value,
         situation: situation.value,
       };
@@ -115,6 +121,7 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
 
       nome.value = "";
       cnpj.value = "";
+      email.value = "";
       endereco.value = "";
       phone.value = "";
       //responsavel.value = "";
@@ -247,6 +254,21 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
                     </button>
                   )}
                 </div>
+              </div>
+
+              {/* Email */}
+              <div class={styles.inputWrapper}>
+                <input type="text" placeholder="Email" class={styles.inputField}
+                  bind:value={email} disabled={isSaving.value} />
+                {email.value && (
+                  <button class={styles.clearBtn} onClick$={() => email.value = ""} disabled={isSaving.value}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="15" y1="9" x2="9" y2="15"></line>
+                      <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                  </button>
+                )}
               </div>
 
               {/* Endereço */}

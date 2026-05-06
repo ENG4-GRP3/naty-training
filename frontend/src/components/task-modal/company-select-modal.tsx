@@ -86,7 +86,7 @@ export default component$<CompanySelectModalProps>(({ isOpen, onClose$, onSelect
                     padding: "12px 16px", 
                     borderBottom: "1px solid #f1f5f9", 
                     cursor: "pointer",
-                    background: selectedCompany.value === c.name ? "#f0fdf4" : "white",
+                    background: selectedCompany.value === c.name ? "#705cf225" : "white",
                     transition: "background 0.2s"
                   }}
                 >

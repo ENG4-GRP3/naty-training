@@ -49,6 +49,7 @@ public class BusinessService {
         if (updatedData.getCnpj() != null) entity.setCnpj(updatedData.getCnpj());
         if (updatedData.getPhone() != null) entity.setPhone(updatedData.getPhone());
         if (updatedData.getAddress() != null) entity.setAddress(updatedData.getAddress());
+        if (updatedData.getEmail() != null) entity.setEmail(updatedData.getEmail());
         if (updatedData.getSituation() != null) entity.setSituation(updatedData.getSituation());
 
         return repository.save(entity);

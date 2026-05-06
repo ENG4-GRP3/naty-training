@@ -13,6 +13,7 @@ interface Business {
   cnpj: string;
   phone: string | null;
   address: string | null;
+  email: string;
   cep: string;
   situation: "ativo" | "pendente" | "concluido" | "desativado";
   createdAt: string;
@@ -57,7 +58,6 @@ export const formatPhoneDisplay = (phone: string | undefined | null) => {
 
 export default component$(() => {
   const isModalOpen = useSignal(false);
-  const isModalOpen2 = useSignal(false);
   const isNavbarCollapsed = useSignal(false);
 
   const deletingBusiness = useSignal<Business | null>(null);
@@ -249,7 +249,7 @@ export default component$(() => {
                 <tr>
                   <th>EMPRESA</th>
                   <th>CNPJ</th>
-                  <th>TELEFONE</th>
+                  <th>CONTATO</th>
                   <th>ENDEREÇO</th>
                   <th>SITUAÇÃO</th>
                   <th>AÇÕES</th>
@@ -283,7 +283,7 @@ export default component$(() => {
                         </div>
                       </td>
                       <td>{formatCNPJDisplay(business.cnpj)}</td>
-                      <td>{formatPhoneDisplay(business.phone ?? "—")}</td>
+                      <td>{formatPhoneDisplay(business.phone ?? "—")}<br/>{business.email ?? "Sem email"}</td>
                       <td>{business.address ?? "—"}</td>
                       <td>
                         <span class={`${styles.badge} ${styles[`badge_${business.situation}`]}`}>
