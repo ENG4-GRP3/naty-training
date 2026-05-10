@@ -1,0 +1,279 @@
+/* Layout */
+.layoutWrapper {
+  display: flex;
+  min-height: 100vh;
+  margin-left: 300px;
+  transition: margin-left 0.3s ease;
+}
+
+.collapsedLayout {
+  margin-left: 80px;
+}
+
+.profileContainer {
+  flex: 1;
+  background-color: #f4f7fe;
+  font-family: 'Poppins', sans-serif;
+  color: #2b3674;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  padding: 20px 30px;
+  background-color: white;
+}
+
+.headerTitle {
+  font-size: 20px;
+  font-weight: 500;
+  color: #2b3674;
+  margin: 0;
+}
+
+/* Content */
+.content {
+  flex: 1;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.errorMsg {
+  color: #c0392b;
+  background: #fff5f5;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.loadingState {
+  color: #a3aed0;
+  font-size: 14px;
+  padding: 14px 0;
+}
+
+/* Profile Grid */
+.profileGrid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Avatar Card */
+.avatarCard {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.avatarCircle {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #39DFB7 0%, #4ad2c2 100%);
+  color: white;
+  font-size: 32px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(57, 223, 183, 0.35);
+  margin-bottom: 6px;
+}
+
+.avatarName {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2b3674;
+  margin: 0;
+}
+
+.roleBadge {
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 14px;
+  border-radius: 12px;
+}
+
+.avatarDept {
+  font-size: 13px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.avatarSince {
+  font-size: 12px;
+  color: #a3aed0;
+  margin: 0;
+}
+
+/* Info Card */
+.infoCard {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  padding: 24px;
+}
+
+.infoCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.infoCardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2b3674;
+}
+
+.editBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 30px;
+  background: white;
+  color: #4a4a4a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.editBtn:hover {
+  background: #f8fafc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.editActions {
+  display: flex;
+  gap: 8px;
+}
+
+.saveBtn {
+  padding: 7px 18px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(90deg, #39DFB7 0%, #4ad2c2 100%);
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.saveBtn:hover {
+  opacity: 0.9;
+}
+
+.cancelBtn {
+  padding: 7px 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 30px;
+  background: white;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancelBtn:hover {
+  background: #f8fafc;
+}
+
+/* Info Grid */
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.infoField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a3b8;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.fieldValue {
+  font-size: 14px;
+  color: #2b3674;
+  font-weight: 500;
+}
+
+.fieldInput {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #2b3674;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.fieldInput:focus {
+  border-color: #39DFB7;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .profileGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .avatarCard {
+    flex-direction: row;
+    text-align: left;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .layoutWrapper {
+    margin-left: 0;
+  }
+
+  .collapsedLayout {
+    margin-left: 0;
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .content {
+    padding: 20px 16px;
+  }
+}
