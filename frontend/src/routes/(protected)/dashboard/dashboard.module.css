@@ -21,6 +21,18 @@
   overflow: hidden;
 }
 
+/* Adiciona uma linha divisória entre as colunas da tabela */
+
+.dataTable td:not(:last-child) {
+  border-right: 1px solid #e2e8f0; /* Cor da linha (pode alterar se quiser mais escura) */
+}
+
+/* Certifique-se de que a sua tabela já tenha a propriedade border-collapse para a linha ficar contínua */
+.dataTable {
+  border-collapse: collapse; 
+}
+
+
 /* Header */
 .header {
   display: flex;
@@ -133,7 +145,7 @@
   top: 0;
   z-index: 2;
   background: #ffffff;
-  color: #2b3674;
+  color: white;
   font-size: 11px;
   font-weight: 600;
   padding: 10px 0;
@@ -143,9 +155,10 @@
 .markerDay {
   display: block;
   font-size: 12px;
-  padding: 3px 3px;
-  border-radius: 20px;
-  border: 2px solid #2b3674;
+  padding: 5px 5px;
+  border-radius: 30px;
+  background-color: #3d8c21;
+  border: 2px solid #3d8c21;
 }
 
 .timelineCard {
@@ -296,31 +309,48 @@
 
 .tabs {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 20px;
   border-bottom: 1px solid #f1f5f9;
   padding-bottom: 15px;
+  flex-wrap: wrap;
 }
 
 .tabButton {
-  padding: 8px 24px;
-  border-radius: 8px;
+  padding: 7px 18px;
+  border-radius: 20px;
   font-size: 13px;
-  font-weight: 600;
-  color: #a3aed0;
-  background: none;
-  border: none;
+  font-weight: 500;
+  color: #4b5563;
+  background-color: white;
+  border: 1px solid #e2e8f0;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  white-space: nowrap;
 }
 
 .tabButton:hover {
-  color: #8b5cf6;
+  color: #3b82f6;
+  background-color: #e0f2fe;
+  border-color: #93c5fd;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
 }
 
 .activeTab {
-  color: #8b5cf6;
-  background: rgba(139, 92, 246, 0.1);
+  font-weight: 600;
+  color: var(--tab-color);
+  border-color: var(--tab-border-color);
+  background-color: var(--tab-bg-color);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+
+.activeTab:hover {
+  background-color: var(--tab-hover-bg-color);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  transform: translateY(-3px);
 }
 
 /* For other colors in tabs, they can be dynamically styled but for now we'll keep active purple or standard. Let's make "Todas" purple, "Agendadas" blue, etc. by adding more specific classes if needed. */
