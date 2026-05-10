@@ -1,255 +1,183 @@
-import { component$, useSignal, useVisibleTask$, $ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./profile.module.css";
 
-const API_URL = "http://localhost:8080";
-
-interface UserProfile {
+// 1. INTERFACE: O molde exato que o Backend vai te devolver no futuro
+interface User {
   id: string;
   name: string;
   email: string;
-  role: string;
-  department: string;
-  phone?: string;
+  cpf: string;
+  phone: string | null;
+  description: string | null;
+  active: "ativo" | "pendente" | "desativado";
   createdAt: string;
 }
 
-const formatDate = (raw: string | null) => {
-  if (!raw) return "";
-  const d = new Date(raw);
-  if (isNaN(d.getTime())) return raw;
-  return d.toLocaleDateString("pt-BR");
+// 2. MOCK: Dados temporários para você criar o visual da tela
+const MOCK_USER: User = {
+  id: "6969",
+  name: "Vinycius elias",
+  email: "usuario@teste.com.br",
+  cpf: "12345678901",
+  phone: "45999999999",
+  description: "NatyDev",
+  active: "ativo",
+  createdAt: new Date().toISOString(),
 };
 
-const getInitials = (name: string) => {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase();
+// 3. UTILITÁRIOS (Formatações visuais)
+export const formatCPFDisplay = (cpf?: string | null) => {
+  if (!cpf) return "Não informado";
+  const num = cpf.replace(/\D/g, "");
+  return num.length === 11 ? num.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : cpf;
 };
 
-const ROLE_COLORS: Record<string, string> = {
-  Analista: "#26c281",
-  Suporte: "#c9bd2f",
-  Administrador: "#c0392b",
-  Master: "#3b5cdc",
-  Comercial: "#3498db",
+export const formatPhoneDisplay = (phone?: string | null) => {
+  if (!phone) return "Não informado";
+  const num = phone.replace(/\D/g, "");
+  if (num.length === 11) return num.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+  if (num.length === 10) return num.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+  return phone;
 };
 
+const getInitials = (name: string) => name ? name.split(" ").slice(0, 2).map(n => n[0]).join("").toUpperCase() : "?";
+
+// 4. COMPONENTE PRINCIPAL
 export default component$(() => {
   const isNavbarCollapsed = useSignal(false);
-  const profile = useSignal<UserProfile | null>(null);
+  
+  // Estados que espelham o comportamento de uma API real
+  const profileUser = useSignal<User | null>(null);
   const isLoading = useSignal(true);
-  const errorMsg = useSignal("");
-  const isEditing = useSignal(false);
 
-  const editName = useSignal("");
-  const editPhone = useSignal("");
-
-  const fetchProfile = $(async () => {
-    isLoading.value = true;
-    errorMsg.value = "";
+  // ====================================================================
+  // INTEGRAÇÃO FUTURA COM BACKEND (Ponto de Manutenção)
+  // ====================================================================
+  useVisibleTask$(async () => {
+    
+    // 💡DESCOMENTE ESTE CÓDIGO:
+    /*
     try {
-      const token =
-        localStorage.getItem("accessToken") ??
-        sessionStorage.getItem("accessToken");
-      const res = await fetch(`${API_URL}/user/me`, {
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+      const token = localStorage.getItem("accessToken");
+      const response = await fetch("http://localhost:8080/user/me", { // Coloque a rota certa aqui
+        headers: { "Authorization": `Bearer ${token}` }
       });
-      if (!res.ok) throw new Error(`Erro ${res.status}`);
-      const data: UserProfile = await res.json();
-      profile.value = data;
-      editName.value = data.name;
-      editPhone.value = data.phone ?? "";
-    } catch (e: any) {
-      errorMsg.value = "Erro ao carregar perfil: " + e.message;
+      if (response.ok) {
+        profileUser.value = await response.json();
+      }
+    } catch (error) {
+      console.error("Erro ao buscar perfil:", error);
     } finally {
       isLoading.value = false;
     }
-  });
+    */
 
-  useVisibleTask$(async () => {
-    await fetchProfile();
-  });
+    // ⛔ REMOVA ESTE BLOCO QUANDO O BACKEND FUNCIONAR:
+    // Simula o tempo de resposta da internet (meio segundo) e carrega o mock
+    setTimeout(() => {
+      profileUser.value = MOCK_USER;
+      isLoading.value = false;
+    }, 500); 
 
-  const saveProfile = $(async () => {
-    if (!profile.value) return;
-    const token =
-      localStorage.getItem("accessToken") ??
-      sessionStorage.getItem("accessToken");
-    try {
-      const res = await fetch(`${API_URL}/user/${profile.value.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          name: editName.value,
-          phone: editPhone.value,
-        }),
-      });
-      if (!res.ok) throw new Error(`Erro ${res.status}`);
-      profile.value = { ...profile.value, name: editName.value, phone: editPhone.value };
-      isEditing.value = false;
-    } catch (e: any) {
-      errorMsg.value = "Erro ao salvar: " + e.message;
-    }
   });
-
-  const cancelEdit = $(() => {
-    if (!profile.value) return;
-    editName.value = profile.value.name;
-    editPhone.value = profile.value.phone ?? "";
-    isEditing.value = false;
-  });
-
-  const roleColor = profile.value
-    ? ROLE_COLORS[profile.value.role] ?? "#718096"
-    : "#718096";
+  // ====================================================================
 
   return (
-    <div
-      class={[
-        styles.layoutWrapper,
-        isNavbarCollapsed.value ? styles.collapsedLayout : "",
-      ]}
-    >
+    <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
       <Navbar
         isCollapsed={isNavbarCollapsed.value}
-        onToggle$={() =>
-          (isNavbarCollapsed.value = !isNavbarCollapsed.value)
-        }
+        onToggle$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
       />
 
       <div class={styles.profileContainer}>
-        <header class={styles.header}>
-          <h1 class={styles.headerTitle}>Meu Perfil</h1>
-        </header>
-
-        <main class={styles.content}>
-          {errorMsg.value && (
-            <p class={styles.errorMsg}>{errorMsg.value}</p>
-          )}
-
-          {isLoading.value ? (
-            <div class={styles.loadingState}>Carregando perfil...</div>
-          ) : profile.value ? (
-            <div class={styles.profileGrid}>
-              {/* Avatar Card */}
-              <div class={styles.avatarCard}>
-                <div class={styles.avatarCircle}>
-                  {getInitials(profile.value.name)}
+        {/* Lógica condicional: Carregando -> Sucesso -> Erro */}
+        {isLoading.value ? (
+          <div style={{ padding: '40px', textAlign: 'center' }}>Carregando seus dados...</div>
+        ) : profileUser.value ? (
+          <div class={styles.card}>
+            
+            {/* COLUNA ESQUERDA */}
+            <div class={styles.leftColumn}>
+              <div class={styles.avatar}>{getInitials(profileUser.value.name)}</div>
+              
+              <div class={styles.sectionTitle}>Cargo / Função</div>
+              <div class={styles.workBlock}>
+                <div class={styles.workTitle}>
+                  {profileUser.value.description || "Usuário do Sistema"}
+                  <span class={styles.badge}>Admin</span>
                 </div>
-                <h2 class={styles.avatarName}>{profile.value.name}</h2>
-                <span
-                  class={styles.roleBadge}
-                  style={{ background: ROLE_COLORS[profile.value.role] ?? "#718096" }}
-                >
-                  {profile.value.role || "—"}
-                </span>
-                <p class={styles.avatarDept}>{profile.value.department || "—"}</p>
-                <p class={styles.avatarSince}>
-                  Membro desde {formatDate(profile.value.createdAt)}
-                </p>
+                <div class={styles.workDesc}>CPF: {formatCPFDisplay(profileUser.value.cpf)}</div>
               </div>
 
-              {/* Info Card */}
-              <div class={styles.infoCard}>
-                <div class={styles.infoCardHeader}>
-                  <span class={styles.infoCardTitle}>Informações</span>
-                  {!isEditing.value ? (
-                    <button
-                      class={styles.editBtn}
-                      onClick$={() => (isEditing.value = true)}
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                      </svg>
-                      Editar
-                    </button>
-                  ) : (
-                    <div class={styles.editActions}>
-                      <button class={styles.saveBtn} onClick$={saveProfile}>Salvar</button>
-                      <button class={styles.cancelBtn} onClick$={cancelEdit}>Cancelar</button>
-                    </div>
-                  )}
-                </div>
-
-                <div class={styles.infoGrid}>
-                  <div class={styles.infoField}>
-                    <span class={styles.fieldLabel}>Nome</span>
-                    {isEditing.value ? (
-                      <input
-                        class={styles.fieldInput}
-                        value={editName.value}
-                        onInput$={(e) =>
-                          (editName.value = (e.target as HTMLInputElement).value)
-                        }
-                      />
-                    ) : (
-                      <span class={styles.fieldValue}>{profile.value.name}</span>
-                    )}
-                  </div>
-
-                  <div class={styles.infoField}>
-                    <span class={styles.fieldLabel}>E-mail</span>
-                    <span class={styles.fieldValue}>{profile.value.email}</span>
-                  </div>
-
-                  <div class={styles.infoField}>
-                    <span class={styles.fieldLabel}>Telefone</span>
-                    {isEditing.value ? (
-                      <input
-                        class={styles.fieldInput}
-                        value={editPhone.value}
-                        placeholder="(00) 00000-0000"
-                        onInput$={(e) =>
-                          (editPhone.value = (e.target as HTMLInputElement).value)
-                        }
-                      />
-                    ) : (
-                      <span class={styles.fieldValue}>
-                        {profile.value.phone || "—"}
-                      </span>
-                    )}
-                  </div>
-
-                  <div class={styles.infoField}>
-                    <span class={styles.fieldLabel}>Cargo</span>
-                    <span class={styles.fieldValue}>{profile.value.role || "—"}</span>
-                  </div>
-
-                  <div class={styles.infoField}>
-                    <span class={styles.fieldLabel}>Departamento</span>
-                    <span class={styles.fieldValue}>{profile.value.department || "—"}</span>
-                  </div>
-
-                  <div class={styles.infoField}>
-                    <span class={styles.fieldLabel}>Membro desde</span>
-                    <span class={styles.fieldValue}>{formatDate(profile.value.createdAt)}</span>
-                  </div>
-                </div>
+              <div class={styles.sectionTitle} style={{marginTop: '20px'}}>Status da Conta</div>
+              <div class={styles.workDesc} style={{ 
+                textTransform: 'capitalize', 
+                color: profileUser.value.active === 'ativo' ? '#27ae60' : '#e74c3c', 
+                fontWeight: '600' 
+              }}>
+                ● {profileUser.value.active}
               </div>
             </div>
-          ) : (
-            !errorMsg.value && (
-              <div class={styles.loadingState}>Nenhum perfil encontrado.</div>
-            )
-          )}
-        </main>
+
+            {/* COLUNA DIREITA */}
+            <div class={styles.rightColumn}>
+              <div class={styles.header}>
+                <div class={styles.nameRow}>
+                  <h1 class={styles.name}>{profileUser.value.name}</h1>
+                  <span class={styles.location}>📍 Brasil</span>
+                </div>
+                <p class={styles.role}>{profileUser.value.email}</p>
+                
+                <div class={styles.actions}>
+                  <button class={styles.btnPrimary}>Editar Perfil</button>
+                  <button class={styles.btnSecondary}>Configurações</button>
+                </div>
+              </div>
+
+              <div class={styles.tabs}>
+                <div class={`${styles.tab} ${styles.tabActive}`}>Visão Geral</div>
+              </div>
+
+              <div class={styles.sectionTitle}>Contatos</div>
+              <div class={styles.infoGrid}>
+                <div class={styles.infoRow}>
+                  <span class={styles.infoLabel}>Telefone:</span>
+                  <span class={styles.infoValue}>{formatPhoneDisplay(profileUser.value.phone)}</span>
+                </div>
+                <div class={styles.infoRow}>
+                  <span class={styles.infoLabel}>E-mail:</span>
+                  <span class={styles.infoValue}>{profileUser.value.email}</span>
+                </div>
+              </div>
+
+              <div class={styles.sectionTitle} style={{marginTop: '30px'}}>Informações da Conta</div>
+              <div class={styles.infoGrid}>
+                <div class={styles.infoRow}>
+                  <span class={styles.infoLabel}>ID da Conta:</span>
+                  <span class={`${styles.infoValue} ${styles.infoValueDark}`}>#{profileUser.value.id.substring(0,8)}</span>
+                </div>
+                <div class={styles.infoRow}>
+                  <span class={styles.infoLabel}>Data de Cadastro:</span>
+                  <span class={`${styles.infoValue} ${styles.infoValueDark}`}>
+                    {new Date(profileUser.value.createdAt).toLocaleDateString('pt-BR')}
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        ) : (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#e74c3c' }}>
+            Nenhum perfil encontrado.
+          </div>
+        )}
       </div>
     </div>
   );
 });
 
 export const head: DocumentHead = {
-  title: "NatyTraining - Perfil",
+  title: "Meu Perfil",
 };
