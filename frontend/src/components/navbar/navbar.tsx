@@ -30,11 +30,11 @@ const IconUsuarios = component$(() => (
 
 ));
 
-const IconSettings = component$(() => (
-  <svg width="24" height="24" viewBox="0 0 40 35" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="20" cy="17.5" r="8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="20" cy="17.5" r="2.5" fill="currentColor"/>
-    <path d="M20 9.5V4 M20 25.5v5.5 M28 17.5h5.5 M12 17.5H6.5 M25.66 11.84l3.89-3.89 M25.66 23.16l3.89 3.89 M14.34 11.84l-3.89-3.89 M14.34 23.16l-3.89 3.89" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+const IconLogout = component$(() => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/>
+    <line x1="21" y1="12" x2="9" y2="12"/>
   </svg>
 ));
 
@@ -119,9 +119,19 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = false, onToggle$ 
           <span class={styles["user-name"]}>{loggedUser.value}</span>
         </a>
 
-        <button class={styles["settings-btn"]} aria-label="Settings">
+        <button
+          class={styles["settings-btn"]}
+          aria-label="Logout"
+          onClick$={() => {
+            localStorage.removeItem("accessToken");
+            localStorage.removeItem("username");
+            sessionStorage.removeItem("accessToken");
+            sessionStorage.removeItem("username");
+            window.location.href = "/";
+          }}
+        >
           <span class={styles["settings-circle"]} />
-          <IconSettings />
+          <IconLogout />
         </button>
       </div>
     </nav>
