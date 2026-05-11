@@ -4,15 +4,8 @@ import { Navbar } from "../../../components/navbar/navbar";
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 import styles from "./usuarios.module.css";
 import AddUserModal from "../../../components/add-user-modal/add-user-modal";
+
 const API_URL = "http://localhost:8080";
-
-const MOCK_USERS: User[] = [  //testar
-  { id: "1", name: "Ana Silva", email: "ana@natytraining.com", cpf: "12345678901", phone: "45999991111", description: "Administrador", active: "ativo", createdAt: "" },
-  { id: "2", name: "Carlos Souza", email: "carlos@natytraining.com", cpf: "98765432100", phone: "45988882222", description: "Instrutor", active: "ativo", createdAt: "" },
-  { id: "3", name: "Maria Oliveira", email: "maria@natytraining.com", cpf: "11122233344", phone: null, description: "Cliente", active: "pendente", createdAt: "" },
-  { id: "4", name: "João Pedro", email: "joao@natytraining.com", cpf: "55566677788", phone: "45977773333", description: "Cliente", active: "desativado", createdAt: "" },
-]; //testar
-
 
 interface User {
   id: string;
@@ -83,7 +76,7 @@ export default component$(() => {
 
       if (!response.ok) throw new Error(`Erro ${response.status}`);
 
-      users.value = MOCK_USERS;  //testar//await response.json();
+      users.value = await response.json();
     } catch (e: any) {
       errorMsg.value = "Erro ao carregar usuários: " + e.message;
     } finally {
@@ -191,7 +184,10 @@ export default component$(() => {
                 value={search.value}
                 onInput$={(e) => (search.value = (e.target as HTMLInputElement).value)}
               />
-              <button class={styles.newButton} onClick$={() => (isModalOpen.value = true)}>
+              <button class={styles.newButton} onClick$={() => {
+                editingUser.value = null;
+                isModalOpen.value = true;
+              }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -332,11 +328,8 @@ export default component$(() => {
 
           <AddUserModal
             isOpen={isModalOpen.value}
-            onClose$={() => {
-              isModalOpen.value = false;
-              editingUser.value = null;
-            }}
-            editingUser={editingUser.value}
+            onClose$={() => (isModalOpen.value = false)}
+            editingUser={editingUser.value as any}
           />
 
           <ConfirmModal

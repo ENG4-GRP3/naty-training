@@ -214,8 +214,11 @@
 .tableContainer {
   background: white;
   border-radius: 12px;
-  padding: 20px;
+  padding: 0;           /* ← era padding: 20px */
+  padding-bottom: 20px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+  max-height: 50vh;
+  overflow-y: auto;
 }
 
 .dataTable {
@@ -231,6 +234,23 @@
   font-size: 13px;
   text-transform: uppercase;
   border-bottom: 1px solid #f1f5f9;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.dataTable th:first-child,
+.dataTable td:first-child {
+  padding-left: 20px;
+}
+
+.dataTable th:last-child,
+.dataTable td:last-child {
+  padding-right: 20px;
 }
 
 .dataTable td {
@@ -309,9 +329,7 @@
 }
 
 .badge_ativo      { background: #d1fae5; color: #065f46; }
-.badge_pendente   { background: #fef3c7; color: #92400e; }
-.badge_concluido  { background: #dbeafe; color: #1e40af; }
-.badge_desativado { background: #fee2e2; color: #991b1b; }
+.badge_inativo { background: #fee2e2; color: #991b1b; }
 
 .filterActive {
   opacity: 1 !important;

@@ -12,6 +12,8 @@ export interface UserData {
   id?: string;
   name?: string;
   password?: number;
+  email?: string;
+  phone?: string;
   active?: "ativo" | "inativo";
 }
 
@@ -24,6 +26,8 @@ export interface AddUserModalProps {
 export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser }) => {
   const name     = useSignal("");
   const password = useSignal("");
+  const email    = useSignal("");
+  const phone    = useSignal("");
   const active   = useSignal<"ativo" | "inativo">("ativo");
 
   const isSaving = useSignal(false);
@@ -36,10 +40,14 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
     if (editingUser?.id) {
       name.value     = editingUser.name ?? "";
       password.value = "";
+      email.value    = editingUser.email ?? "";
+      phone.value    = editingUser.phone ?? "";
       active.value   = editingUser.active ?? "ativo";
     } else {
       name.value     = "";
       password.value = "";
+      email.value    = "";
+      phone.value    = "";
       active.value   = "ativo";
     }
   });
@@ -65,6 +73,8 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
       const payload = {
         name:     name.value,
         password: passwordNum,
+        email:    email.value,
+        phone:    phone.value,
         active:   active.value,
       };
 
@@ -84,6 +94,8 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
 
       name.value     = "";
       password.value = "";
+      email.value    = "";
+      phone.value    = "";
       active.value   = "ativo";
 
       onClose$();
@@ -166,6 +178,31 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
                   bind:value={password} disabled={isSaving.value} />
                 {password.value && (
                   <button class={styles.clearBtn} onClick$={() => password.value = ""} disabled={isSaving.value}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="15" y1="9" x2="9" y2="15"></line>
+                      <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                  </button>
+                )}
+              </div>
+
+              <div class={styles.row}>
+                <input type="text" placeholder="Email" class={styles.inputField}
+                  bind:value={email} disabled={isSaving.value} />
+                {email.value && (
+                  <button class={styles.clearBtn} onClick$={() => email.value = ""} disabled={isSaving.value}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="15" y1="9" x2="9" y2="15"></line>
+                      <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                  </button>
+                )}
+                <input type="text" placeholder="Telefone" class={styles.inputField}
+                  bind:value={phone} disabled={isSaving.value} />
+                {phone.value && (
+                  <button class={styles.clearBtn} onClick$={() => phone.value = ""} disabled={isSaving.value}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"></circle>
                       <line x1="15" y1="9" x2="9" y2="15"></line>

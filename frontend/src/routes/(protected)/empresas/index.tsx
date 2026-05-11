@@ -245,7 +245,7 @@ export default component$(() => {
           {/* Tabela */}
           <div class={styles.tableContainer}>
             <table class={styles.companiesTable}>
-              <thead>
+              <thead class={styles.tableHeader}>
                 <tr>
                   <th>EMPRESA</th>
                   <th>CNPJ</th>
