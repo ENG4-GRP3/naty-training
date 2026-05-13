@@ -31,6 +31,12 @@ public class Business implements Serializable {
     @Column(name = "CNPJ", nullable = false, unique = true, length = 14, columnDefinition = "VARCHAR(14)")
     private String cnpj;
 
+    @Column(name = "phone")
+    private String phone;
+
+    @Column(name = "email", length = 150, columnDefinition = "VARCHAR(150)")
+    private String email;
+
     @Column(name = "CEP", unique = true, length = 200, columnDefinition = "VARCHAR(200)")
     private String cep;
 
@@ -47,11 +53,13 @@ public class Business implements Serializable {
     public Business() {
     }
 
-    public Business(UUID id, String name, String cnpj, String cep, String address, LocalDateTime createdAt,
-            String situation) {
+    public Business(UUID id, String name, String cnpj, String phone, String email, String cep, String address,
+            LocalDateTime createdAt, String situation) {
         this.id = id;
         this.name = name;
         this.cnpj = cnpj;
+        this.phone = phone;
+        this.email = email;
         this.cep = cep;
         this.address = address;
         this.createdAt = createdAt;
@@ -70,6 +78,8 @@ public class Business implements Serializable {
         result = prime * result + ((id == null) ? 0 : id.hashCode());
         result = prime * result + ((name == null) ? 0 : name.hashCode());
         result = prime * result + ((cnpj == null) ? 0 : cnpj.hashCode());
+        result = prime * result + ((phone == null) ? 0 : phone.hashCode());
+        result = prime * result + ((email == null) ? 0 : email.hashCode());
         result = prime * result + ((cep == null) ? 0 : cep.hashCode());
         result = prime * result + ((address == null) ? 0 : address.hashCode());
         result = prime * result + ((createdAt == null) ? 0 : createdAt.hashCode());
@@ -100,6 +110,16 @@ public class Business implements Serializable {
             if (other.cnpj != null)
                 return false;
         } else if (!cnpj.equals(other.cnpj))
+            return false;
+        if (phone == null) {
+            if (other.phone != null)
+                return false;
+        } else if (!phone.equals(other.phone))
+            return false;
+        if (email == null) {
+            if (other.email != null)
+                return false;
+        } else if (!email.equals(other.email))
             return false;
         if (cep == null) {
             if (other.cep != null)
@@ -152,6 +172,14 @@ public class Business implements Serializable {
         this.cnpj = cnpj;
     }
 
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
     public String getCep() {
         return cep;
     }
@@ -166,6 +194,14 @@ public class Business implements Serializable {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public LocalDateTime getCreatedAt() {

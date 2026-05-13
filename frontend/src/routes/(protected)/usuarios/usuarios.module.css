@@ -5,11 +5,21 @@
   transition: margin-left 0.3s ease;
 }
 
+.actionBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .collapsedLayout {
   margin-left: 80px;
 }
 
-.empresasContainer {
+.container {
   flex: 1;
   background-color: #f4f7fe;
   font-family: 'Poppins', sans-serif;
@@ -74,7 +84,7 @@
 }
 
 .headerTitle {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 500;
   color: #2b3674;
   margin: 0;
@@ -204,16 +214,19 @@
 .tableContainer {
   background: white;
   border-radius: 12px;
-  padding: 20px;
+  padding: 0;           /* ← era padding: 20px */
+  padding-bottom: 20px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+  max-height: 50vh;
+  overflow-y: auto;
 }
 
-.companiesTable {
+.dataTable {
   width: 100%;
   border-collapse: collapse;
 }
 
-.companiesTable th {
+.dataTable th {
   text-align: left;
   padding: 15px 10px;
   color: #4b5563;
@@ -221,16 +234,33 @@
   font-size: 13px;
   text-transform: uppercase;
   border-bottom: 1px solid #f1f5f9;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.companiesTable td {
+.dataTable th:first-child,
+.dataTable td:first-child {
+  padding-left: 20px;
+}
+
+.dataTable th:last-child,
+.dataTable td:last-child {
+  padding-right: 20px;
+}
+
+.dataTable td {
   padding: 15px 10px;
   color: #8f9bba;
   font-size: 14px;
   border-bottom: 1px solid #f1f5f9;
 }
 
-.companyCell {
+.cellWithIcon {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -238,7 +268,7 @@
   font-weight: 500;
 }
 
-.companyLogo {
+.circleIcon {
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -249,7 +279,7 @@
   overflow: hidden;
 }
 
-.companyLogo img {
+.circleIcon img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -289,8 +319,6 @@
 .actionIcon.edit:hover { color: #4baee8; }
 .actionIcon.delete:hover { color: #ed5556; }
 
-/* Cole essas classes no seu empresas.module.css */
-
 .badge {
   display: inline-block;
   padding: 2px 10px;
@@ -301,12 +329,11 @@
 }
 
 .badge_ativo      { background: #d1fae5; color: #065f46; }
-.badge_pendente   { background: #fef3c7; color: #92400e; }
-.badge_concluido  { background: #dbeafe; color: #1e40af; }
-.badge_desativado { background: #fee2e2; color: #991b1b; }
+.badge_inativo { background: #fee2e2; color: #991b1b; }
 
 .filterActive {
   opacity: 1 !important;
   font-weight: 700;
   outline: 2px solid currentColor;
 }
+

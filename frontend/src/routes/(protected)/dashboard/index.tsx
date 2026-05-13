@@ -1,32 +1,27 @@
 import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../components/navbar/navbar";
+import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./dashboard.module.css";
+// IMPORTANDO OS MODAIS
+import CompanyFilterModal from "../../../components/company-filter-modal/company-filter-modal";
+import DateFilterModal from "../../../components/date-filter-modal/date-filter-modal";
 
 const API_URL = "http://localhost:8080";
 
-// Interface para a Tabela Principal
-interface DashboardTableRow {
+// Interface unificada para a Timeline e para a Tabela
+interface DashboardTask {
   id: string;
+  name: string;
   company: string;
   user: string;
   department: string;
   status: string;
-  lastUpdate: string;
-}
-
-// Interface para a Timeline
-interface TimelineRow {
-  id: string;
-  date: string;
-  day: string;
-  title: string;
-  subtitle: string;
-  status: string;
   statusColor: string;
-  description: string;
+  lastUpdate: string;
+  dateLong: string;
+  day: string;
   time: string;
-  responsible: string;
+  description: string;
 }
 
 // Função auxiliar para definir a cor do status
@@ -41,13 +36,30 @@ const getStatusColor = (status: string) => {
   return "#718096"; // Pedir para alterar Enum(Cancelado)
 };
 
+// Função para obter uma versão mais clara/transparente da cor do status para o background
+const getStatusBgColor = (status: string) => {
+  const baseColor = getStatusColor(status);
+  // Usando hex com 10% de opacidade para um tom de fundo claro
+  return `${baseColor}1A`;
+};
+
+// Função para obter uma versão ligeiramente mais escura/transparente para o hover em abas ativas
+const getStatusHoverBgColor = (status: string) => {
+  const baseColor = getStatusColor(status);
+  // Usando hex com 15% de opacidade
+  return `${baseColor}26`;
+};
+
 export default component$(() => {
   const isNavbarCollapsed = useSignal(false);
   const activeTab = useSignal("Todas");
 
+  // ESTADOS PARA ABRIR/FECHAR OS MODAIS
+  const isCompanyModalOpen = useSignal(false);
+  const isDateModalOpen = useSignal(false);
+
   // Estados de Integração
-  const tableData = useSignal<DashboardTableRow[]>([]);
-  const tasksData = useSignal<TimelineRow[]>([]);
+  const tasksData = useSignal<DashboardTask[]>([]);
   const isLoading = useSignal(true);
   const errorMsg = useSignal("");
 
@@ -68,70 +80,30 @@ export default component$(() => {
 
       const taskJson = await taskRes.json();
 
-      // Mapeia para a Tabela Principal
-      tableData.value = taskJson.map((t: any) => {
-        // Formatação de Data
-        const rawDate = t.createdAt || t.created_at || new Date().toISOString();
-        const dateObj = new Date(rawDate);
-        const formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('pt-BR') : rawDate;
-
-        // Lógica à prova de balas para pegar Empresa, Usuário e Departamento
-        const companyName = t.business?.name || (typeof t.business === 'string' ? t.business : "Empresa não informada");
-
-        let usersName = "Não atribuído";
-        if (t.users && t.users.length > 0) usersName = t.users.map((u: any) => u.name).join(', ');
-        else if (t.responsible?.name) usersName = t.responsible.name;
-        else if (typeof t.responsible === 'string') usersName = t.responsible;
-
-        let deptsName = "Sem departamento";
-        if (t.departments && t.departments.length > 0) deptsName = t.departments.map((d: any) => d.name).join(', ');
-        else if (t.department?.name) deptsName = t.department.name;
-        else if (typeof t.department === 'string') deptsName = t.department;
-
-        return {
-          id: t.id_task || Math.random().toString(),
-          company: companyName,
-          user: usersName,
-          department: deptsName,
-          status: t.status,
-          lastUpdate: formattedDate
-        };
-      });
-
-      // Mapeia para a Timeline
+      // Mapeia uma única vez os dados para serem usados tanto na Tabela quanto na Timeline
       tasksData.value = taskJson.map((t: any) => {
-        const rawDate = t.createdAt || t.created_at || new Date().toISOString();
+        const rawDate = t.createdAt || new Date().toISOString();
         const dateObj = new Date(rawDate);
-
         const isValidDate = !isNaN(dateObj.getTime());
+
+        const shortDate = isValidDate ? dateObj.toLocaleDateString('pt-BR') : rawDate;
+        const longDate = isValidDate ? dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : rawDate;
         const day = isValidDate ? String(dateObj.getDate()).padStart(2, '0') : "00";
-        const formattedDate = isValidDate ? dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : rawDate;
         const time = isValidDate ? dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : "";
 
-        // Lógica à prova de balas
-        const companyName = t.business?.name || (typeof t.business === 'string' ? t.business : "Sem empresa");
-
-        let responsibles = "Não atribuído";
-        if (t.users && t.users.length > 0) responsibles = t.users.map((u: any) => u.name).join(', ');
-        else if (t.responsible?.name) responsibles = t.responsible.name;
-        else if (typeof t.responsible === 'string') responsibles = t.responsible;
-
-        let stepsDesc = "Sem etapas definidas";
-        if (t.steps && t.steps.length > 0) stepsDesc = t.steps.map((s: any) => s.name).join(' ➔ ');
-        else if (t.step?.name) stepsDesc = t.step.name;
-        else if (typeof t.step === 'string') stepsDesc = t.step;
-
         return {
-          id: t.id_task || Math.random().toString(),
-          date: formattedDate,
-          day: day,
-          title: t.name || "Task sem nome",
-          subtitle: companyName,
+          id: t.id || Math.random().toString(),
+          name: t.name || "Task sem nome",
+          company: t.business || "Empresa não informada",
+          user: t.responsible || "Não atribuído",
+          department: t.department || "Sem departamento",
           status: t.status || "Pendente",
           statusColor: getStatusColor(t.status),
-          description: stepsDesc,
+          lastUpdate: shortDate,
+          dateLong: longDate,
+          day: day,
           time: time,
-          responsible: responsibles
+          description: t.step || "",
         };
       });
 
@@ -143,23 +115,24 @@ export default component$(() => {
   });
 
   const filteredData = () => {
-    if (activeTab.value === "Todas") return tableData.value;
+    if (activeTab.value === "Todas") return tasksData.value;
 
     const statusMap: Record<string, string[]> = {
       'Agendadas': ['agendado'],
       'Pendentes': ['pendente'],
+      'Em treinamento': ['em treinamento'],
       'Treinadas': ['concluido'],
       'Canceladas': ['cancelado']
     };
 
     const targetStatuses = statusMap[activeTab.value] || [];
-    return tableData.value.filter(
+    return tasksData.value.filter(
       (row) => targetStatuses.includes(row.status?.toLowerCase())
     );
   };
 
   const countBySituation = (sits: string[]) =>
-    tableData.value.filter((d) => sits.includes(d.status?.toLowerCase())).length;
+    tasksData.value.filter((d) => sits.includes(d.status?.toLowerCase())).length;
 
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
@@ -184,20 +157,23 @@ export default component$(() => {
 
         {/* Filters */}
         <div class={styles.topFilters}>
-          <button class={styles.filterButton}>
+          {/* BOTÃO PARA ABRIR MODAL DE DATAS */}
+          <button class={styles.filterButton} onClick$={() => isDateModalOpen.value = true}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
             </svg>
-            Filtrar
+            Filtrar Datas
           </button>
-          <button class={styles.filterButton}>
+
+          {/* BOTÃO PARA ABRIR MODAL DE EMPRESAS */}
+          <button class={styles.filterButton} onClick$={() => isCompanyModalOpen.value = true}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7"></rect>
               <rect x="14" y="3" width="7" height="7"></rect>
               <rect x="14" y="14" width="7" height="7"></rect>
               <rect x="3" y="14" width="7" height="7"></rect>
             </svg>
-            Empresa
+            Filtrar Empresas
           </button>
         </div>
 
@@ -221,22 +197,51 @@ export default component$(() => {
                     <div class={styles.timelineCard}>
                       <div class={styles.cardHeader} style={{ background: item.statusColor }}>
                         <div class={styles.cardTitleArea}>
-                          <span class={styles.cardTitle}>{item.title}</span>
+                          <span class={styles.cardTitle}>{item.name}</span>
                           <span class={styles.cardSubtitle}>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style={{ marginRight: '4px' }}>
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
                             </svg>
-                            {item.subtitle}
+                            {item.company}
                           </span>
                         </div>
                         <span class={styles.statusBadge} style={{ color: item.statusColor }}>{item.status}</span>
                       </div>
                       <div class={styles.cardBody}>
-                        {item.description.split('\n').map((line, i) => (
-                          <p key={i} class={styles.cardText}>{line}</p>
-                        ))}
+                        {item.description
+                          ? item.description.split("|").filter(Boolean).map((piece, i) => {
+                            const idx = piece.indexOf("::");
+                            const done = piece.slice(0, idx) === "1";
+                            const name = idx === -1 ? piece : piece.slice(idx + 2);
+                            return (
+                              <p key={i} class={styles.cardText} style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                                <span style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  width: "16px",
+                                  height: "16px",
+                                  borderRadius: "4px",
+                                  border: done ? "none" : "1.5px solid #cbd5e0",
+                                  background: done ? "#5edb32" : "transparent",
+                                  flexShrink: 0,
+                                }}>
+                                  {done && (
+                                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                                      <path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                  )}
+                                </span>
+                                <span style={{ textDecoration: done ? "line-through" : "none", color: done ? "#94a3b8" : "#475569" }}>
+                                  {name}
+                                </span>
+                              </p>
+                            );
+                          })
+                          : <p class={styles.cardText} style={{ color: "#a3aed0" }}>Sem etapas definidas.</p>
+                        }
                       </div>
-                      {(item.time || item.responsible) && (
+                      {(item.time || item.user) && (
                         <div class={styles.cardFooter}>
                           <div class={styles.footerLeft}>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -245,13 +250,13 @@ export default component$(() => {
                               <line x1="8" y1="2" x2="8" y2="6"></line>
                               <line x1="3" y1="10" x2="21" y2="10"></line>
                             </svg>
-                            <span>Data: {item.date}</span>
+                            <span>Data: {item.dateLong}</span>
                             <br />
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                               <circle cx="12" cy="7" r="4"></circle>
                             </svg>
-                            <span>Responsável: {item.responsible}</span>
+                            <span>Responsável: {item.user}</span>
                           </div>
                           <div class={styles.footerRight}>
                             {item.time}
@@ -283,7 +288,7 @@ export default component$(() => {
                     </svg>
                   </div>
                   <span class={styles.kpiValue}>
-                    {isLoading.value ? "..." : countBySituation(['agendado', 'ativo'])}
+                    {isLoading.value ? "..." : countBySituation(['agendado'])}
                   </span>
                 </div>
               </div>
@@ -308,11 +313,11 @@ export default component$(() => {
 
               {/* Em treinamento */}
 
-              {/*
+
               <div class={styles.kpiCard}>
                 <div class={styles.kpiCardHeader}>Em treinamento</div>
                 <div class={styles.kpiCardBody}>
-                  <div class={styles.kpiIconWrapper} style={{ background: '#fca120' }}>
+                  <div class={styles.kpiIconWrapper} style={{ background: '#8b5cf6' }}>
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"></circle>
                       <line x1="12" y1="8" x2="12" y2="12"></line>
@@ -324,7 +329,7 @@ export default component$(() => {
                   </span>
                 </div>
               </div>
-              */}
+
 
               {/* Treinados */}
 
@@ -338,12 +343,12 @@ export default component$(() => {
                     </svg>
                   </div>
                   <span class={styles.kpiValue}>
-                    {isLoading.value ? "..." : countBySituation(['treinado', 'concluido'])}
+                    {isLoading.value ? "..." : countBySituation(['concluido'])}
                   </span>
                 </div>
               </div>
 
-              {/* Cancelados */}
+              {/* Cancelados 
 
               <div class={styles.kpiCard}>
                 <div class={styles.kpiCardHeader}>Cancelados</div>
@@ -360,19 +365,24 @@ export default component$(() => {
                   </span>
                 </div>
               </div>
+            </div> */}
+
             </div>
 
             {/* Table Area */}
+
             <div class={styles.tableSection}>
               <div class={styles.tabs}>
-                {['Todas', 'Agendadas', 'Pendentes', 'Treinadas', 'Canceladas'].map(tab => (
+                {['Todas', 'Agendadas', 'Pendentes', 'Em treinamento', 'Treinadas', 'Canceladas'].map(tab => (
                   <button
                     key={tab}
                     class={[styles.tabButton, activeTab.value === tab ? styles.activeTab : '']}
                     style={{
-                      // Chamando a função para definir a cor dinamicamente
-                      borderColor: activeTab.value === tab ? getStatusColor(tab) : 'transparent',
-                      color: activeTab.value === tab ? getStatusColor(tab) : '#333'
+                      // Definindo variáveis CSS para cores dinâmicas
+                      '--tab-color': getStatusColor(tab),
+                      '--tab-border-color': getStatusColor(tab),
+                      '--tab-bg-color': getStatusBgColor(tab),
+                      '--tab-hover-bg-color': getStatusHoverBgColor(tab),
                     }}
                     onClick$={() => activeTab.value = tab}
                   >
@@ -389,15 +399,15 @@ export default component$(() => {
                 <table class={styles.dataTable}>
                   <thead>
                     <tr>
+                      <th>TASK</th>
                       <th>EMPRESA</th>
                       <th>USUÁRIO</th>
                       <th>DEPARTAMENTO</th>
                       <th>SITUAÇÃO</th>
                       <th>ÚLTIMA ATUALIZAÇÃO</th>
-                      <th>AÇÕES</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody class={styles.tableTaskScroll}>
                     {isLoading.value ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
@@ -413,17 +423,8 @@ export default component$(() => {
                     ) : (
                       filteredData().map((row, idx) => (
                         <tr key={row.id || idx}>
-                          <td>
-                            <div class={styles.companyCell}>
-                              <div class={styles.companyLogo}>
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5edb32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                  <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-                                  <path d="M9 22v-4h6v4"></path>
-                                </svg>
-                              </div>
-                              {row.company}
-                            </div>
-                          </td>
+                          <td><strong>{row.name}</strong></td>
+                          <td>{row.company}</td>
                           <td>{row.user}</td>
                           <td>{row.department}</td>
                           <td>
@@ -438,24 +439,6 @@ export default component$(() => {
                             </span>
                           </td>
                           <td>{row.lastUpdate}</td>
-                          <td>
-                            <div class={styles.actionCell}>
-                              <button class={styles.actionBtn}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                </svg>
-                              </button>
-                              <button class={styles.actionBtn}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ed5556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                  <polyline points="3 6 5 6 21 6"></polyline>
-                                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                  <line x1="10" y1="11" x2="10" y2="17"></line>
-                                  <line x1="14" y1="11" x2="14" y2="17"></line>
-                                </svg>
-                              </button>
-                            </div>
-                          </td>
                         </tr>
                       ))
                     )}
@@ -477,6 +460,20 @@ export default component$(() => {
           </div>
         </div>
       </div>
+
+      {/* RENDERIZANDO OS MODAIS */}
+      <CompanyFilterModal
+        isOpen={isCompanyModalOpen.value}
+        onClose$={() => isCompanyModalOpen.value = false}
+        onApply$={() => { isCompanyModalOpen.value = false; }}
+      />
+
+      <DateFilterModal
+        isOpen={isDateModalOpen.value}
+        onClose$={() => isDateModalOpen.value = false}
+        onApply$={() => { isDateModalOpen.value = false; }}
+      />
+
     </div>
   );
 });

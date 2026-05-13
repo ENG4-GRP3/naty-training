@@ -1,13 +1,13 @@
 import { component$, useSignal, useVisibleTask$, $, type PropFunction } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../components/navbar/navbar";
+import { Navbar } from "../../../components/navbar/navbar";
 import TaskModal, {
   decodeEtapas,
   decodeFilas,
   encodeEtapas,
   type TaskPayload,
   type TaskStatus,
-} from "../../components/task-modal/task-modal";
+} from "../../../components/task-modal/task-modal";
 import styles from "./tarefas.module.css";
 
 const API_URL = "http://localhost:8080";
@@ -202,16 +202,6 @@ export default component$(() => {
       />
       <div class={styles.tarefasContainer}>
         <header class={styles.header}>
-          <div
-            class={styles.menuIcon}
-            onClick$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-          </div>
           <h1 class={styles.headerTitle}>Tarefas</h1>
         </header>
 
