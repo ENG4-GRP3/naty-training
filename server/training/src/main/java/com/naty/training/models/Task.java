@@ -12,6 +12,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -29,11 +31,12 @@ public class Task implements Serializable {
     @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
     private String name;
 
+    @ManyToOne
+    @JoinColumn(name = "id_business")
+    private Business business;
+
     @Column(name = "responsible")
     private String responsible;
-
-    @Column(name = "business", nullable = false)
-    private String business;
 
     @Column(name = "step", nullable = false)
     private String step;
@@ -81,11 +84,11 @@ public class Task implements Serializable {
         this.responsible = responsible;
     }
 
-    public String getBusiness() {
+    public Business getBusiness() {
         return business;
     }
 
-    public void setBusiness(String business) {
+    public void setBusiness(Business business) {
         this.business = business;
     }
 
@@ -129,7 +132,7 @@ public class Task implements Serializable {
         this.status = status;
     }
 
-    public Task(UUID id, String name, String responsible, String business, String step, String department,
+    public Task(UUID id, String name, String responsible, Business business, String step, String department,
             LocalDateTime createdAt, LocalDateTime completeAt, String status) {
         this.id = id;
         this.name = name;

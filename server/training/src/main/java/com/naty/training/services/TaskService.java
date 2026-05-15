@@ -27,6 +27,11 @@ public class TaskService {
         return repository.findAll();
     }
 
+    public List<Task> findByBusiness(UUID id) {
+        logger.info("Procurando todos as tarefas dessa empresa");
+        return repository.findByBusinessId(id);
+    }
+
     public Task findById(UUID id) {
         logger.info("Procurando a tarefa");
         return repository.findById(id)

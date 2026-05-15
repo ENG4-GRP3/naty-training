@@ -1,0 +1,1 @@
+INSERT INTO `task` VALUES (UUID_TO_BIN(UUID()),UUID_TO_BIN('df037f9f-2eaa-419d-a330-3150891f92f5'),'2026-04-04 11:03:56','2026-04-04 11:03:56','comercial','Reunião com comercial','Bayer','concluido','Concluido');

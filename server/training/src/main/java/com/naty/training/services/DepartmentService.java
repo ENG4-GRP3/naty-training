@@ -4,14 +4,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
 import com.naty.training.exception.BusinessException;
 import com.naty.training.exception.DepartmentNotFoundException;
 import com.naty.training.exception.infra.GlobalExceptionHandler;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
 import com.naty.training.models.Department;
 import com.naty.training.repository.DepartmentRepository;
 

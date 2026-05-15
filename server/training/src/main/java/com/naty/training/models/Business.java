@@ -2,15 +2,18 @@ package com.naty.training.models;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -27,6 +30,9 @@ public class Business implements Serializable {
 
     @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
     private String name;
+
+    @OneToMany(mappedBy = "business", fetch = FetchType.LAZY)
+    private List<Task> tasks;
 
     @Column(name = "CNPJ", nullable = false, unique = true, length = 14, columnDefinition = "VARCHAR(14)")
     private String cnpj;

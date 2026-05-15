@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
-import com.naty.training.exception.BusinessNotFoundException;
-import com.naty.training.exception.infra.GlobalExceptionHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.naty.training.exception.BusinessNotFoundException;
+import com.naty.training.exception.infra.GlobalExceptionHandler;
 import com.naty.training.models.Business;
 import com.naty.training.repository.BusinessRepository;
 
@@ -45,12 +45,18 @@ public class BusinessService {
                 .orElseThrow(() -> new BusinessNotFoundException(id));
 
         // Verifica se foi alterado...
-        if (updatedData.getName() != null) entity.setName(updatedData.getName());
-        if (updatedData.getCnpj() != null) entity.setCnpj(updatedData.getCnpj());
-        if (updatedData.getPhone() != null) entity.setPhone(updatedData.getPhone());
-        if (updatedData.getAddress() != null) entity.setAddress(updatedData.getAddress());
-        if (updatedData.getEmail() != null) entity.setEmail(updatedData.getEmail());
-        if (updatedData.getSituation() != null) entity.setSituation(updatedData.getSituation());
+        if (updatedData.getName() != null)
+            entity.setName(updatedData.getName());
+        if (updatedData.getCnpj() != null)
+            entity.setCnpj(updatedData.getCnpj());
+        if (updatedData.getPhone() != null)
+            entity.setPhone(updatedData.getPhone());
+        if (updatedData.getAddress() != null)
+            entity.setAddress(updatedData.getAddress());
+        if (updatedData.getEmail() != null)
+            entity.setEmail(updatedData.getEmail());
+        if (updatedData.getSituation() != null)
+            entity.setSituation(updatedData.getSituation());
 
         return repository.save(entity);
     }

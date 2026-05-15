@@ -28,6 +28,11 @@ public class TaskController {
         return service.findAll();
     }
 
+    @GetMapping("/filter/{id}")
+    public List<Task> findByBusiness(@PathVariable UUID id) {
+        return service.findByBusiness(id);
+    }
+
     @GetMapping("/{id}")
     public Task findById(@PathVariable UUID id) {
         return service.findById(id);

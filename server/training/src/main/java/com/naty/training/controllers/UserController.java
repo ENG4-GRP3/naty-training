@@ -17,7 +17,7 @@ import com.naty.training.models.User;
 import com.naty.training.services.UserService;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/person")
 public class UserController {
 
     @Autowired
