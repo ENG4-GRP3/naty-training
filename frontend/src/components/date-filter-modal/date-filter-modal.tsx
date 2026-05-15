@@ -78,21 +78,39 @@ export default component$<DateFilterModalProps>(({ isOpen, activeFilter, onClose
           <div class={styles.dateRow}>
             <div class={styles.inputWrapper}>
               <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", color: "#555" }}>De:</label>
-              <input 
-                type="date" 
+              <input
+                type="date"
                 class={styles.inputField}
-                bind:value={startDate} 
+                bind:value={startDate}
               />
             </div>
             <div class={styles.inputWrapper}>
               <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", color: "#555" }}>Até:</label>
-              <input 
-                type="date" 
+              <input
+                type="date"
                 class={styles.inputField}
-                bind:value={endDate} 
+                bind:value={endDate}
               />
             </div>
           </div>
+          {(startDate.value || endDate.value) && (
+            <button
+              class={styles.btnLimpar}
+              onClick$={() => {
+                startDate.value = "";
+                endDate.value = "";
+                onApply$("", "");
+                onClose$();
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class={styles.clearIcon}>
+                <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span class={styles.separator}>|</span>
+              Limpar filtro
+            </button>
+          )}
 
         </div>
       </div>

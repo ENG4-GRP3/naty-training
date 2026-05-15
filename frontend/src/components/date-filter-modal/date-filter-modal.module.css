@@ -54,6 +54,22 @@
 }
 
 .btnSalvar:hover { background: #f8f9fa; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+.btnLimpar {
+  margin-top: 20px;
+  display: flex; align-items: center; gap: 10px;
+  background: white; color: #c22626; border: 1px solid #e0e0e0;
+  padding: 10px 24px; border-radius: 30px;
+  font-size: 16px; font-weight: 500; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s ease;
+}
+
+.btnLimpar:hover { background: #f8f9fa; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+.clearIcon {
+  color: #c22626;
+}
+
 .saveIcon { color: #26c281; }
 .separator { color: #ccc; font-weight: 300; }
 

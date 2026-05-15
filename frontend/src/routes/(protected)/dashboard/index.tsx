@@ -63,6 +63,8 @@ export default component$(() => {
   const isLoading = useSignal(true);
   const errorMsg = useSignal("");
 
+  const dateFilter = useSignal<{ start: string; end: string } | null>(null);
+
   useVisibleTask$(async () => {
     try {
       const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
@@ -114,21 +116,40 @@ export default component$(() => {
     }
   });
 
+  // Atualize filteredData() para incluir o filtro de datas:
   const filteredData = () => {
-    if (activeTab.value === "Todas") return tasksData.value;
+    let data = tasksData.value;
 
-    const statusMap: Record<string, string[]> = {
-      'Agendadas': ['agendado'],
-      'Pendentes': ['pendente'],
-      'Em treinamento': ['em treinamento'],
-      'Treinadas': ['concluido'],
-      'Canceladas': ['cancelado']
-    };
+    // Filtro por aba/status
+    if (activeTab.value !== "Todas") {
+      const statusMap: Record<string, string[]> = {
+        'Agendadas': ['agendado'],
+        'Pendentes': ['pendente'],
+        'Em treinamento': ['em treinamento'],
+        'Treinadas': ['concluido'],
+        'Canceladas': ['cancelado'],
+      };
+      const targets = statusMap[activeTab.value] || [];
+      data = data.filter(row => targets.includes(row.status?.toLowerCase()));
+    }
 
-    const targetStatuses = statusMap[activeTab.value] || [];
-    return tasksData.value.filter(
-      (row) => targetStatuses.includes(row.status?.toLowerCase())
-    );
+    // Filtro por data
+    if (dateFilter.value?.start || dateFilter.value?.end) {
+      data = data.filter(row => {
+        // Converte dateLong (ex: "13 de maio de 2025") de volta para Date
+        const rowDate = new Date(row.lastUpdate.split("/").reverse().join("-"));
+        if (isNaN(rowDate.getTime())) return true;
+
+        const start = dateFilter.value?.start ? new Date(dateFilter.value.start) : null;
+        const end = dateFilter.value?.end ? new Date(dateFilter.value.end) : null;
+
+        if (start && rowDate < start) return false;
+        if (end && rowDate > end) return false;
+        return true;
+      });
+    }
+
+    return data;
   };
 
   const countBySituation = (sits: string[]) =>
@@ -158,11 +179,14 @@ export default component$(() => {
         {/* Filters */}
         <div class={styles.topFilters}>
           {/* BOTÃO PARA ABRIR MODAL DE DATAS */}
-          <button class={styles.filterButton} onClick$={() => isDateModalOpen.value = true}>
+          <button
+            class={[styles.filterButton, dateFilter.value ? styles.filterButtonActive : ""].join(" ")}
+            onClick$={() => isDateModalOpen.value = true}
+          >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
             </svg>
-            Filtrar Datas
+            Filtrar Datas {dateFilter.value ? "●" : ""}
           </button>
 
           {/* BOTÃO PARA ABRIR MODAL DE EMPRESAS */}
@@ -185,10 +209,10 @@ export default component$(() => {
             <div class={styles.timelineScroll}>
               {isLoading.value ? (
                 <div style={{ padding: "1rem", color: "#666" }}>Carregando tasks...</div>
-              ) : tasksData.value.length === 0 ? (
-                <div style={{ padding: "1rem", color: "#666" }}>Nenhuma task encontrada.</div>
+              ) : filteredData().length === 0 ? (
+                <div style={{ padding: "1rem", color: "#666" }}>Nenhuma task encontrada para este filtro.</div>
               ) : (
-                tasksData.value.map((item, index) => (
+                filteredData().map((item, index) => (
                   <div class={styles.timelineItem} key={item.id || index}>
                     <div class={styles.timelineLine}></div>
                     <div class={styles.timelineMarker}>
@@ -470,8 +494,12 @@ export default component$(() => {
 
       <DateFilterModal
         isOpen={isDateModalOpen.value}
+        activeFilter={dateFilter.value}
         onClose$={() => isDateModalOpen.value = false}
-        onApply$={() => { isDateModalOpen.value = false; }}
+        onApply$={(start, end) => {
+          dateFilter.value = start || end ? { start, end } : null;
+          isDateModalOpen.value = false;
+        }}
       />
 
     </div>

@@ -166,8 +166,17 @@
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-  min-height: 70vh;
+  height: 75vh;          /* altura fixa */
   padding-bottom: 14px;
+}
+
+.card {
+  flex-shrink: 0;  /* impede o card de encolher */
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .columnHeader {
@@ -206,6 +215,8 @@
   flex-direction: column;
   gap: 14px;
   padding: 0 14px;
+  overflow-y: auto;
+  flex: 1;
 }
 
 .placeholder {
