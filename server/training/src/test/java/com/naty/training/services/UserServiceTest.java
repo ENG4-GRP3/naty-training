@@ -40,7 +40,7 @@ public class UserServiceTest {
         testUser = new User();
         testUser.setId(testUuid);
         testUser.setName("Joabe");
-        testUser.setPassword(123456);
+        testUser.setPassword("123456");
         testUser.setActive("ativo");
     }
 
@@ -48,7 +48,7 @@ public class UserServiceTest {
     public void testCreateUserSuccess() {
         User newUser = new User();
         newUser.setName("Joao");
-        newUser.setPassword(654321);
+        newUser.setPassword("654321");
         newUser.setActive("ativo");
 
         when(repository.save(any(User.class))).thenReturn(newUser);
@@ -57,7 +57,7 @@ public class UserServiceTest {
 
         assertNotNull(createdUser);
         assertEquals("Joao", createdUser.getName());
-        assertEquals(654321, createdUser.getPassword());
+        assertEquals("654321", createdUser.getPassword());
         assertEquals("ativo", createdUser.getActive());
     }
 
@@ -87,7 +87,7 @@ public class UserServiceTest {
         User user2 = new User();
         user2.setId(UUID.randomUUID());
         user2.setName("Henrique");
-        user2.setPassword(111111);
+        user2.setPassword("111111");
         user2.setActive("ativo");
 
         List<User> userList = Arrays.asList(testUser, user2);
@@ -155,7 +155,7 @@ public class UserServiceTest {
         User userWithPassword = new User();
         userWithPassword.setId(testUuid);
         userWithPassword.setName("Pedro");
-        userWithPassword.setPassword(999999);
+        userWithPassword.setPassword("999999");
         userWithPassword.setActive("ativo");
 
         when(repository.save(any(User.class))).thenReturn(userWithPassword);
@@ -163,7 +163,7 @@ public class UserServiceTest {
         User createdUser = service.createUser(userWithPassword);
 
         assertNotNull(createdUser);
-        assertEquals(999999, createdUser.getPassword());
+        assertEquals("999999", createdUser.getPassword());
         verify(repository, times(1)).save(any(User.class));
     }
 
@@ -172,7 +172,7 @@ public class UserServiceTest {
     public void testCreateUserNameNotNull() {
         User userWithName = new User();
         userWithName.setName("Vinycius");
-        userWithName.setPassword(555555);
+        userWithName.setPassword("555555");
         userWithName.setActive("ativo");
 
         when(repository.save(any(User.class))).thenReturn(userWithName);
