@@ -28,7 +28,7 @@ public class Task implements Serializable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
     @ManyToOne
@@ -44,15 +44,15 @@ public class Task implements Serializable {
     @Column(name = "department", nullable = false)
     private String department;
 
-    @Column(name = "createdAt", nullable = false, updatable = false, columnDefinition = "DATETIME")
+    @Column(name = "createdAt", nullable = false, updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    @Column(name = "completeAt", columnDefinition = "DATETIME")
+    @Column(name = "completeAt")
     @UpdateTimestamp
     private LocalDateTime completeAt;
 
-    @Column(name = "status", nullable = false, columnDefinition = "ENUM('pendente', 'agendado', 'em treinamento', 'concluido')")
+    @Column(name = "status", nullable = false, length = 20)
     private String status;
 
     @PrePersist

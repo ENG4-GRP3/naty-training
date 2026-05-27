@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "person")
+@Table(name = "\"person\"")
 public class User implements Serializable {
 
     private static final long serialVersionUID = 1;
@@ -21,19 +21,19 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "password", nullable = false, length = 20, columnDefinition = "VARCHAR(20)")
-    private int password;
+    @Column(name = "password", nullable = false, length = 20)
+    private String password;
 
-    @Column(name = "active", nullable = false, columnDefinition = "ENUM('ativo', 'inativo')")
+    @Column(name = "active", nullable = false, length = 10)
     private String active;
 
     public User() {
     }
 
-    public User(UUID id, String name, int password, String active) {
+    public User(UUID id, String name, String password, String active) {
         this.id = id;
         this.name = name;
         this.password = password;
@@ -56,11 +56,11 @@ public class User implements Serializable {
         this.name = name;
     }
 
-    public int getPassword() {
+    public String getPassword() {
         return password;
     }
 
-    public void setPassword(int password) {
+    public void setPassword(String password) {
         this.password = password;
     }
 
@@ -78,7 +78,7 @@ public class User implements Serializable {
         int result = 1;
         result = prime * result + ((id == null) ? 0 : id.hashCode());
         result = prime * result + ((name == null) ? 0 : name.hashCode());
-        result = prime * result + password;
+        result = prime * result + ((password == null) ? 0 : password.hashCode());
         result = prime * result + ((active == null) ? 0 : active.hashCode());
         return result;
     }
@@ -102,7 +102,10 @@ public class User implements Serializable {
                 return false;
         } else if (!name.equals(other.name))
             return false;
-        if (password != other.password)
+        if (password == null) {
+            if (other.password != null)
+                return false;
+        } else if (!password.equals(other.password))
             return false;
         if (active == null) {
             if (other.active != null)

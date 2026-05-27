@@ -34,8 +34,8 @@ services:
       - ./server/training/src:/app/src
       - maven-cache:/root/.m2
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/naty_training?useTimeZone=true&serverTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false
-      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/naty_training
+      - SPRING_DATASOURCE_USERNAME=naty
       - SPRING_DATASOURCE_PASSWORD=admin
       - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:5005
     depends_on:
@@ -45,17 +45,18 @@ services:
       - naty-network
 
   db:
-    image: mysql:8.0
+    image: postgres:16-alpine
     container_name: naty-db
     ports:
-      - "3307:3306"
+      - "5433:5432"
     environment:
-      - MYSQL_DATABASE=naty_training
-      - MYSQL_ROOT_PASSWORD=admin
+      - POSTGRES_DB=naty_training
+      - POSTGRES_USER=naty
+      - POSTGRES_PASSWORD=admin
     volumes:
-      - db-data:/var/lib/mysql
+      - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-padmin"]
+      test: ["CMD-SHELL", "pg_isready -U naty -d naty_training"]
       interval: 10s
       timeout: 5s
       retries: 5

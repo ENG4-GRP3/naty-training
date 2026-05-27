@@ -1,4 +1,3 @@
-ALTER TABLE `task`
-MODIFY COLUMN status 
-ENUM('pendente', 'agendado', 'em treinamento', 'concluido', 'cancelado') 
-NOT NULL;
+ALTER TABLE task DROP CONSTRAINT ck_task_status;
+ALTER TABLE task ADD CONSTRAINT ck_task_status
+  CHECK (status IN ('pendente','agendado','em treinamento','concluido','cancelado'));

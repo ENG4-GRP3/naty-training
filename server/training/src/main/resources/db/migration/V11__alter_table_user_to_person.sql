@@ -1,2 +1,1 @@
-ALTER TABLE `user`
-RENAME TO `person`;
+ALTER TABLE "user" RENAME TO person;

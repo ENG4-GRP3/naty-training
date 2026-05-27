@@ -21,10 +21,10 @@ public class Step implements Serializable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "situation", nullable = false, columnDefinition = "ENUM('pendente', 'concluido')")
+    @Column(name = "situation", nullable = false, length = 20)
     private String situation;
 
     public UUID getId() {

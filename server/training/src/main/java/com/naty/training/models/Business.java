@@ -28,32 +28,32 @@ public class Business implements Serializable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "name", nullable = false, length = 100, columnDefinition = "VARCHAR(100)")
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
     @OneToMany(mappedBy = "business", fetch = FetchType.LAZY)
     private List<Task> tasks;
 
-    @Column(name = "CNPJ", nullable = false, unique = true, length = 14, columnDefinition = "VARCHAR(14)")
+    @Column(name = "CNPJ", nullable = false, unique = true, length = 14)
     private String cnpj;
 
     @Column(name = "phone")
     private String phone;
 
-    @Column(name = "email", length = 150, columnDefinition = "VARCHAR(150)")
+    @Column(name = "email", length = 150)
     private String email;
 
-    @Column(name = "CEP", unique = true, length = 200, columnDefinition = "VARCHAR(200)")
+    @Column(name = "CEP", unique = true, length = 200)
     private String cep;
 
     @Column(name = "address")
     private String address;
 
-    @Column(name = "createdAt", nullable = false, updatable = false, columnDefinition = "DATETIME")
+    @Column(name = "createdAt", nullable = false, updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    @Column(name = "situation", nullable = false, columnDefinition = "ENUM('ativo', 'pendente', 'concluido', 'desativado')")
+    @Column(name = "situation", nullable = false, length = 20)
     private String situation;
 
     public Business() {
