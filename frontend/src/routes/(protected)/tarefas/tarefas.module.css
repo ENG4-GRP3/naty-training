@@ -244,6 +244,22 @@
   opacity: 0.95;
 }
 
+.card[draggable="true"] {
+  cursor: grab;
+}
+
+.cardDragging {
+  opacity: 0.45;
+  transform: scale(0.98) rotate(-1deg);
+  cursor: grabbing;
+}
+
+.columnDragOver {
+  border: 1px dashed #39DFB7;
+  background: linear-gradient(180deg, #f0fdfa 0%, #e6fffa 100%);
+  box-shadow: 0 4px 18px rgba(57, 223, 183, 0.25);
+}
+
 .cardHeader {
   background: linear-gradient(135deg, #6f5cf2 0%, #8b6cff 100%);
   color: white;

@@ -20,6 +20,7 @@ export interface TaskPayload {
   id?: string;
   name: string;
   responsible: string;
+  businessId: string;
   business: string;
   step: string;
   department: string;
@@ -72,6 +73,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
   const taskName = useSignal("");
   const responsible = useSignal("");
   const business = useSignal("");
+  const businessId = useSignal("");
   const newEtapa = useSignal("");
   const newDataDescription = useSignal("");
   const newDataDate = useSignal("");
@@ -97,6 +99,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       taskName.value = initialTask.name ?? "";
       responsible.value = initialTask.responsible ?? "";
       business.value = initialTask.business ?? "";
+      businessId.value = initialTask.businessId ?? "";
       etapas.value = decodeEtapas(initialTask.step);
       const filas = decodeFilas(initialTask.department);
       selectedFilas.value = filas.length ? filas : [...DEFAULT_FILAS.slice(0, 4)];
@@ -106,6 +109,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       taskName.value = "";
       responsible.value = "";
       business.value = "";
+      businessId.value = "";
       etapas.value = [];
       datas.value = [];
       selectedFilas.value = [...DEFAULT_FILAS.slice(0, 4)];
@@ -175,7 +179,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       return;
     }
 
-    if (!business.value.trim()) {
+    if (!businessId.value.trim()) {
       errorMsg.value = "Selecione uma empresa para a tarefa.";
       return;
     }
@@ -207,7 +211,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       const payload = {
         name: taskName.value.trim(),
         responsible: responsible.value.trim(),
-        business: business.value.trim(),
+        businessId: businessId.value,
         step: encodeEtapas(etapas.value),
         department: encodeFilas(selectedFilas.value),
         status,
@@ -473,7 +477,8 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       <CompanySelectModal
         isOpen={isCompanyModalOpen.value}
         onClose$={() => isCompanyModalOpen.value = false}
-        onSelect$={(selectedBusinessName) => {
+        onSelect$={(selectedBusinessId, selectedBusinessName) => {
+          businessId.value = selectedBusinessId;
           business.value = selectedBusinessName;
           isCompanyModalOpen.value = false;
         }}

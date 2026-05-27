@@ -11,14 +11,14 @@ interface Business {
 export interface CompanySelectModalProps {
   isOpen: boolean;
   onClose$: PropFunction<() => void>;
-  onSelect$: PropFunction<(companyName: string) => void>;
+  onSelect$: PropFunction<(companyId: string, companyName: string) => void>;
 }
 
 export default component$<CompanySelectModalProps>(({ isOpen, onClose$, onSelect$ }) => {
   const companies = useSignal<Business[]>([]);
   const isLoading = useSignal(false);
   const search = useSignal("");
-  const selectedCompany = useSignal<string>("");
+  const selectedCompanyId = useSignal<string>("");
 
   useVisibleTask$(async ({ track }) => {
     track(() => isOpen);
@@ -44,8 +44,9 @@ export default component$<CompanySelectModalProps>(({ isOpen, onClose$, onSelect
   });
 
   const handleConfirm = $(() => {
-    if (selectedCompany.value) {
-      onSelect$(selectedCompany.value);
+    const company = companies.value.find((c) => c.id === selectedCompanyId.value);
+    if (company) {
+      onSelect$(company.id, company.name);
     }
   });
 
@@ -79,18 +80,18 @@ export default component$<CompanySelectModalProps>(({ isOpen, onClose$, onSelect
               <div style={{ padding: "20px", textAlign: "center", color: "#64748b" }}>Nenhuma empresa encontrada.</div>
             ) : (
               filteredCompanies.map(c => (
-                <div 
+                <div
                   key={c.id}
-                  onClick$={() => selectedCompany.value = c.name}
-                  style={{ 
-                    padding: "12px 16px", 
-                    borderBottom: "1px solid #f1f5f9", 
+                  onClick$={() => selectedCompanyId.value = c.id}
+                  style={{
+                    padding: "12px 16px",
+                    borderBottom: "1px solid #f1f5f9",
                     cursor: "pointer",
-                    background: selectedCompany.value === c.name ? "#705cf225" : "white",
+                    background: selectedCompanyId.value === c.id ? "#705cf225" : "white",
                     transition: "background 0.2s"
                   }}
                 >
-                  <div style={{ color: "#1e293b", fontWeight: selectedCompany.value === c.name ? "600" : "500" }}>{c.name}</div>
+                  <div style={{ color: "#1e293b", fontWeight: selectedCompanyId.value === c.id ? "600" : "500" }}>{c.name}</div>
                   <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "4px" }}>CNPJ: {c.cnpj}</div>
                 </div>
               ))
@@ -100,7 +101,7 @@ export default component$<CompanySelectModalProps>(({ isOpen, onClose$, onSelect
 
         <div style={{ padding: "16px", borderTop: "1px solid #e2e8f0", display: "flex", justifyContent: "flex-end", gap: "10px", background: "#f8fafc" }}>
           <button onClick$={onClose$} style={{ padding: "8px 16px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "white", color: "#475569", cursor: "pointer", fontWeight: "500", fontFamily: "inherit" }}>Cancelar</button>
-          <button onClick$={handleConfirm} disabled={!selectedCompany.value} style={{ padding: "8px 16px", borderRadius: "6px", border: "none", background: "#26c281", color: "white", cursor: selectedCompany.value ? "pointer" : "not-allowed", fontWeight: "500", fontFamily: "inherit", opacity: selectedCompany.value ? 1 : 0.6 }}>Confirmar Seleção</button>
+          <button onClick$={handleConfirm} disabled={!selectedCompanyId.value} style={{ padding: "8px 16px", borderRadius: "6px", border: "none", background: "#26c281", color: "white", cursor: selectedCompanyId.value ? "pointer" : "not-allowed", fontWeight: "500", fontFamily: "inherit", opacity: selectedCompanyId.value ? 1 : 0.6 }}>Confirmar Seleção</button>
         </div>
       </div>
     </div>

@@ -38,6 +38,7 @@ interface TaskRow {
   id: string;
   name: string;
   responsible: string;
+  businessId: string;
   business: string;
   step: string;
   department: string;
@@ -63,6 +64,9 @@ export default component$(() => {
   const isLoading = useSignal(true);
   const errorMsg = useSignal("");
   const search = useSignal("");
+
+  const draggedTaskId = useSignal<string>("");
+  const dragOverColumn = useSignal<string>("");
 
   const fetchTasks = $(async () => {
     isLoading.value = true;
@@ -94,7 +98,7 @@ export default component$(() => {
     const payload = {
       name: task.name,
       responsible: task.responsible,
-      business: task.business,
+      businessId: task.businessId,
       step: task.step,
       department: task.department,
       status: task.status,
@@ -116,6 +120,19 @@ export default component$(() => {
     const next = STATUS_FLOW[idx + 1];
     const updated = { ...task, status: next };
     tasks.value = tasks.value.map((t) => (t.id === task.id ? updated : t));
+    try {
+      await persistTask(updated);
+    } catch (e: any) {
+      errorMsg.value = e.message;
+      await fetchTasks();
+    }
+  });
+
+  const moveTask = $(async (taskId: string, newStatus: TaskStatus) => {
+    const task = tasks.value.find((t) => t.id === taskId);
+    if (!task || task.status === newStatus) return;
+    const updated = { ...task, status: newStatus };
+    tasks.value = tasks.value.map((t) => (t.id === taskId ? updated : t));
     try {
       await persistTask(updated);
     } catch (e: any) {
@@ -170,6 +187,7 @@ export default component$(() => {
       id: task.id,
       name: task.name,
       responsible: task.responsible || "",
+      businessId: task.businessId || "",
       business: task.business || "",
       step: task.step || "",
       department: task.department || "",
@@ -260,7 +278,30 @@ export default component$(() => {
           {!showCancelled.value ? (
             <div class={styles.kanbanBoard}>
               {COLUMNS.map((col) => (
-                <div class={styles.kanbanColumn} key={col.key}>
+                <div
+                  class={[
+                    styles.kanbanColumn,
+                    dragOverColumn.value === col.key ? styles.columnDragOver : "",
+                  ]}
+                  key={col.key}
+                  preventdefault:dragover
+                  onDragOver$={() => {
+                    if (draggedTaskId.value) dragOverColumn.value = col.key;
+                  }}
+                  onDragLeave$={(e) => {
+                    const related = e.relatedTarget as Node | null;
+                    if (!related || !(e.currentTarget as HTMLElement).contains(related)) {
+                      if (dragOverColumn.value === col.key) dragOverColumn.value = "";
+                    }
+                  }}
+                  preventdefault:drop
+                  onDrop$={() => {
+                    const id = draggedTaskId.value;
+                    dragOverColumn.value = "";
+                    draggedTaskId.value = "";
+                    if (id) moveTask(id, col.key);
+                  }}
+                >
                   <div class={styles.columnHeader}>
                     <span class={styles.columnTitle}>{col.label}</span>
                   </div>
@@ -274,6 +315,13 @@ export default component$(() => {
                         <TaskCard
                           key={task.id}
                           task={task}
+                          draggable={true}
+                          isDragging={draggedTaskId.value === task.id}
+                          onDragStart$={() => (draggedTaskId.value = task.id)}
+                          onDragEnd$={() => {
+                            draggedTaskId.value = "";
+                            dragOverColumn.value = "";
+                          }}
                           onEdit$={() => openEditModal(task)}
                           onAdvance$={() => advanceStatus(task)}
                           onCancel$={() => cancelTask(task.id)}
@@ -325,13 +373,17 @@ export default component$(() => {
 
 interface TaskCardProps {
   task: TaskRow;
+  isDragging?: boolean;
+  draggable?: boolean;
+  onDragStart$?: PropFunction<() => void>;
+  onDragEnd$?: PropFunction<() => void>;
   onEdit$: PropFunction<() => void>;
   onAdvance$: PropFunction<() => void>;
   onCancel$: PropFunction<() => void>;
   onToggleEtapa$: PropFunction<(idx: number) => void>;
 }
 
-const TaskCard = component$<TaskCardProps>(({ task, onEdit$, onAdvance$, onCancel$, onToggleEtapa$ }) => {
+const TaskCard = component$<TaskCardProps>(({ task, isDragging, draggable, onDragStart$, onDragEnd$, onEdit$, onAdvance$, onCancel$, onToggleEtapa$ }) => {
   const expanded = useSignal(false);
   const filas = decodeFilas(task.department);
   const etapas = decodeEtapas(task.step);
@@ -340,7 +392,12 @@ const TaskCard = component$<TaskCardProps>(({ task, onEdit$, onAdvance$, onCance
   const dateStr = formatDate(task.completeAt || task.createdAt);
 
   return (
-    <div class={[styles.card, isDone ? styles.cardDone : ""]}>
+    <div
+      class={[styles.card, isDone ? styles.cardDone : "", isDragging ? styles.cardDragging : ""]}
+      draggable={draggable ?? false}
+      onDragStart$={onDragStart$}
+      onDragEnd$={onDragEnd$}
+    >
       <div class={styles.cardHeader}>
         <div class={styles.cardHeaderLeft}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
