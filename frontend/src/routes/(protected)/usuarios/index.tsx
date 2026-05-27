@@ -67,7 +67,7 @@ export default component$(() => {
   useVisibleTask$(async () => {
     try {
       const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const response = await fetch(`${API_URL}/user`, {
+      const response = await fetch(`${API_URL}/person`, {
         headers: {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
