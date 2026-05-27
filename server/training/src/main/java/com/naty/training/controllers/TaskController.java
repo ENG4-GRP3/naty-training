@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.naty.training.models.Task;
+import com.naty.training.dto.TaskRequest;
+import com.naty.training.dto.TaskResponse;
 import com.naty.training.services.TaskService;
 
 @RestController
@@ -24,28 +25,28 @@ public class TaskController {
     private TaskService service;
 
     @GetMapping
-    public List<Task> findAll() {
-        return service.findAll();
+    public List<TaskResponse> findAll() {
+        return service.findAll().stream().map(TaskResponse::from).toList();
     }
 
     @GetMapping("/filter/{id}")
-    public List<Task> findByBusiness(@PathVariable UUID id) {
-        return service.findByBusiness(id);
+    public List<TaskResponse> findByBusiness(@PathVariable UUID id) {
+        return service.findByBusiness(id).stream().map(TaskResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    public Task findById(@PathVariable UUID id) {
-        return service.findById(id);
+    public TaskResponse findById(@PathVariable UUID id) {
+        return TaskResponse.from(service.findById(id));
     }
 
     @PostMapping
-    public Task createTask(@RequestBody Task task) {
-        return service.createTask(task);
+    public TaskResponse createTask(@RequestBody TaskRequest request) {
+        return TaskResponse.from(service.createTask(request));
     }
 
     @PutMapping("/{id}")
-    public Task updateTask(@PathVariable UUID id, @RequestBody Task task) {
-        return service.updateTask(id, task);
+    public TaskResponse updateTask(@PathVariable UUID id, @RequestBody TaskRequest request) {
+        return TaskResponse.from(service.updateTask(id, request));
     }
 
     @DeleteMapping("/{id}")

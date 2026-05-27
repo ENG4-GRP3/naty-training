@@ -4,12 +4,16 @@ import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import com.naty.training.dto.TaskRequest;
+import com.naty.training.exception.BusinessNotFoundException;
 import com.naty.training.exception.TaskNotFoundException;
 import com.naty.training.exception.infra.GlobalExceptionHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.naty.training.models.Business;
 import com.naty.training.models.Task;
+import com.naty.training.repository.BusinessRepository;
 import com.naty.training.repository.TaskRepository;
 
 @Service
@@ -17,6 +21,9 @@ public class TaskService {
 
     @Autowired
     private TaskRepository repository;
+
+    @Autowired
+    private BusinessRepository businessRepository;
 
     Logger logger = Logger.getLogger(TaskService.class.getName());
 
@@ -38,26 +45,40 @@ public class TaskService {
                 .orElseThrow(() -> new TaskNotFoundException(id));
     }
 
-    public Task createTask(Task task) {
+    public Task createTask(TaskRequest request) {
         logger.info("Criando a tarefa");
+        Task task = new Task();
+        applyRequest(task, request);
         return repository.save(task);
     }
 
-    public Task updateTask(UUID id, Task task) {
+    public Task updateTask(UUID id, TaskRequest request) {
         var entity = repository.findById(id)
                 .orElseThrow(() -> new TaskNotFoundException(id));
 
-        entity.setName(task.getName());
-        entity.setResponsible(task.getResponsible());
-        entity.setBusiness(task.getBusiness());
-        entity.setStep(task.getStep());
-        entity.setDepartment(task.getDepartment());
-        entity.setStatus(task.getStatus());
-        if (task.getCompleteAt() != null) {
-            entity.setCompleteAt(task.getCompleteAt());
+        applyRequest(entity, request);
+        if (request.completeAt() != null) {
+            entity.setCompleteAt(request.completeAt());
         }
 
         return repository.save(entity);
+    }
+
+    private void applyRequest(Task task, TaskRequest request) {
+        task.setName(request.name());
+        task.setResponsible(request.responsible());
+        task.setStep(request.step());
+        task.setDepartment(request.department());
+        task.setStatus(request.status());
+        task.setBusiness(resolveBusiness(request.businessId()));
+    }
+
+    private Business resolveBusiness(UUID businessId) {
+        if (businessId == null) {
+            return null;
+        }
+        return businessRepository.findById(businessId)
+                .orElseThrow(() -> new BusinessNotFoundException(businessId));
     }
 
     public void deleteTask(UUID id) {

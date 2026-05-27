@@ -1,8 +1,11 @@
 package com.naty.training.services;
 
+import com.naty.training.dto.TaskRequest;
+import com.naty.training.exception.BusinessNotFoundException;
 import com.naty.training.exception.TaskNotFoundException;
 import com.naty.training.models.Business;
 import com.naty.training.models.Task;
+import com.naty.training.repository.BusinessRepository;
 import com.naty.training.repository.TaskRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +29,9 @@ public class TaskServiceTest {
 
     @Mock
     private TaskRepository repository;
+
+    @Mock
+    private BusinessRepository businessRepository;
 
     @InjectMocks
     private TaskService service;
@@ -60,6 +66,8 @@ public class TaskServiceTest {
 
     @Test
     public void testCreateTaskSuccess() {
+        TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null);
+
         Task newTask = new Task();
         newTask.setName("New Task");
         newTask.setResponsible("Joabe");
@@ -68,13 +76,23 @@ public class TaskServiceTest {
         newTask.setDepartment("HR");
         newTask.setStatus("pendente");
 
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
         when(repository.save(any(Task.class))).thenReturn(newTask);
 
-        Task createdTask = service.createTask(newTask);
+        Task createdTask = service.createTask(request);
 
         assertNotNull(createdTask);
         assertEquals("New Task", createdTask.getName());
         assertEquals("Joabe", createdTask.getResponsible());
+    }
+
+    @Test
+    public void testCreateTaskBusinessNotFound() {
+        TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null);
+
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.empty());
+
+        assertThrows(BusinessNotFoundException.class, () -> service.createTask(request));
     }
 
     @Test
@@ -161,16 +179,11 @@ public class TaskServiceTest {
 
     @Test
     public void testUpdateTaskSuccess() {
-        Task updatedData = new Task();
-        updatedData.setName("Updated Task");
-        updatedData.setResponsible("Henrique");
-        updatedData.setBusiness(testBusiness);
-        updatedData.setStep("Step 2");
-        updatedData.setDepartment("Updated Department");
-        updatedData.setStatus("concluido");
-        updatedData.setCompleteAt(LocalDateTime.now());
+        TaskRequest updatedData = new TaskRequest("Updated Task", "Henrique", businessUuid, "Step 2",
+                "Updated Department", "concluido", LocalDateTime.now());
 
         when(repository.findById(testUuid)).thenReturn(Optional.of(testTask));
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
         when(repository.save(any(Task.class))).thenReturn(testTask);
 
         Task result = service.updateTask(testUuid, updatedData);
@@ -182,8 +195,7 @@ public class TaskServiceTest {
     @Test
     public void testUpdateTaskNotFound() {
         UUID nonExistentId = UUID.randomUUID();
-        Task updatedData = new Task();
-        updatedData.setName("Updated Task");
+        TaskRequest updatedData = new TaskRequest("Updated Task", null, businessUuid, null, null, null, null);
 
         when(repository.findById(nonExistentId)).thenReturn(Optional.empty());
 
@@ -213,16 +225,11 @@ public class TaskServiceTest {
     @Test
     public void testUpdateTaskWithCompleteAtTimestamp() {
         LocalDateTime completeTime = LocalDateTime.now();
-        Task updatedData = new Task();
-        updatedData.setName("Completed Task");
-        updatedData.setResponsible("Vinycius");
-        updatedData.setBusiness(testBusiness);
-        updatedData.setStep("Step 1");
-        updatedData.setDepartment("Department 1");
-        updatedData.setStatus("concluido");
-        updatedData.setCompleteAt(completeTime);
+        TaskRequest updatedData = new TaskRequest("Completed Task", "Vinycius", businessUuid, "Step 1",
+                "Department 1", "concluido", completeTime);
 
         when(repository.findById(testUuid)).thenReturn(Optional.of(testTask));
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
         when(repository.save(any(Task.class))).thenReturn(testTask);
 
         Task result = service.updateTask(testUuid, updatedData);
