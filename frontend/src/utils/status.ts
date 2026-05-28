@@ -1,4 +1,4 @@
-// Mapeamento centralizado de status → cor
+// Mapeamento de status(Cores)
 const STATUS_COLOR_MAP: Array<{ match: string; color: string }> = [
   { match: "todas",          color: "#0800ff" },
   { match: "concluido",      color: "#5edb32" },
@@ -9,6 +9,8 @@ const STATUS_COLOR_MAP: Array<{ match: string; color: string }> = [
   { match: "pendente",       color: "#fca120" },
   { match: "cancelado",      color: "#fc202b" },
   { match: "canceladas",     color: "#fc202b" },
+  { match: "desativado",     color: "#ed5556" },
+  { match: "ativo",          color: "#5edb32" },
 ];
 
 export const getStatusColor = (status: string): string => {
@@ -16,10 +18,10 @@ export const getStatusColor = (status: string): string => {
   return STATUS_COLOR_MAP.find((entry) => s.includes(entry.match))?.color ?? "#718096";
 };
 
-// 10% de opacidade — usado no background das abas ativas
+// 10% de opacidade 
 export const getStatusBgColor = (status: string): string =>
   `${getStatusColor(status)}1A`;
 
-// 15% de opacidade — usado no hover das abas ativas
+// 15% de opacidade
 export const getStatusHoverBgColor = (status: string): string =>
   `${getStatusColor(status)}26`;

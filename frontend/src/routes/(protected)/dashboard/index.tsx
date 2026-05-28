@@ -1,15 +1,15 @@
-import { component$, useSignal, useVisibleTask$, useComputed$ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, useComputed$, $ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./dashboard.module.css";
-import CompanyFilterModal from "../../../components/company-filter-modal/company-filter-modal";
+import CompanyFilterModal, { type Company } from "../../../components/company-filter-modal/company-filter-modal";
 import DateFilterModal from "../../../components/date-filter-modal/date-filter-modal";
 import { KpiIcon } from "../../../components/Icons/kpiIcon";
 import { getStatusColor, getStatusBgColor, getStatusHoverBgColor } from "../../../utils/status";
 import { KPI_CONFIG, TABLE_TABS, TAB_STATUS_MAP } from "../../../utils/kpiConfig";
 
 const API_URL = "http://localhost:8080";
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 15;
 
 export interface DashboardTask {
   id: string;
@@ -56,11 +56,16 @@ export default component$(() => {
   const tasksData          = useSignal<DashboardTask[]>([]);
   const isLoading          = useSignal(true);
   const errorMsg           = useSignal("");
-  const dateFilter         = useSignal<{ start: string; end: string } | null>(null);
-  const currentPage        = useSignal(1);
+  
+  // Signals para os filtros
+  const dateFilter          = useSignal<{ start: string; end: string } | null>(null);
+  const activeCompanyFilter = useSignal<Company | null>(null); // Guardará a empresa selecionada
+  const currentPage         = useSignal(1);
 
-  // ─── Fetch ────────────────────────────────────────────────────────────────
-  useVisibleTask$(async () => {
+  // ─── Fetch Lógica Centralizada ────────────────────────────────────────────
+  const fetchTasksData = $(async (company: Company | null) => {
+    isLoading.value = true;
+    errorMsg.value = "";
     try {
       const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
       const headers: HeadersInit = {
@@ -68,7 +73,12 @@ export default component$(() => {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       };
 
-      const res = await fetch(`${API_URL}/task`, { headers });
+      // endpoint baseado na existência do filtro
+      const endpoint = company 
+        ? `${API_URL}/task/filter/${company.id}` 
+        : `${API_URL}/task`;
+
+      const res = await fetch(endpoint, { headers });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       tasksData.value = (await res.json()).map(mapTask);
@@ -77,6 +87,11 @@ export default component$(() => {
     } finally {
       isLoading.value = false;
     }
+  });
+
+  // Carregamento inicial da página
+  useVisibleTask$(async () => {
+    await fetchTasksData(activeCompanyFilter.value);
   });
 
   // ─── Derived data ─────────────────────────────────────────────────────────
@@ -150,17 +165,20 @@ export default component$(() => {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
             </svg>
-            Filtrar Datas {dateFilter.value ? "●" : ""}
+            {dateFilter.value ? (<> Filtrar Datas:{" "} <strong>{dateFilter.value.start}</strong> ➝ <strong>{dateFilter.value.end}</strong> </>) : "Filtrar Datas"}
           </button>
 
-          <button class={styles.filterButton} onClick$={() => (isCompanyModalOpen.value = true)}>
+          <button 
+            class={[styles.filterButton, activeCompanyFilter.value ? styles.filterButtonActive : ""].join(" ")} 
+            onClick$={() => (isCompanyModalOpen.value = true)}
+          >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3"  y="3"  width="7" height="7" />
               <rect x="14" y="3"  width="7" height="7" />
               <rect x="14" y="14" width="7" height="7" />
               <rect x="3"  y="14" width="7" height="7" />
             </svg>
-            Filtrar Empresas
+            {activeCompanyFilter.value ? (<>Empresa:{" "} <strong>{activeCompanyFilter.value.name}</strong></>) : "Filtrar Empresa"}
           </button>
         </div>
 
@@ -256,7 +274,7 @@ export default component$(() => {
           {/* Right Column */}
           <div class={styles.rightColumn}>
 
-            {/* ── KPIs (gerados a partir de KPI_CONFIG) ─────────────────── */}
+            {/* ── KPIs ─────────────────── */}
             <div class={styles.kpiGrid}>
               {KPI_CONFIG.map((kpi) => (
                 <div class={styles.kpiCard} key={kpi.label}>
@@ -288,7 +306,7 @@ export default component$(() => {
                     }}
                     onClick$={() => {
                       activeTab.value  = tab;
-                      currentPage.value = 1; // volta para a primeira página ao trocar de aba
+                      currentPage.value = 1;
                     }}
                   >
                     {tab}
@@ -364,8 +382,14 @@ export default component$(() => {
       {/* ── Modais ──────────────────────────────────────────────────────────── */}
       <CompanyFilterModal
         isOpen={isCompanyModalOpen.value}
+        activeFilter={activeCompanyFilter.value}
         onClose$={() => (isCompanyModalOpen.value = false)}
-        onApply$={() => { isCompanyModalOpen.value = false; }}
+        onApply$={async (selectedCompany) => { 
+          isCompanyModalOpen.value = false;
+          activeCompanyFilter.value = selectedCompany;
+          currentPage.value = 1; // Volta para a primeira página ao aplicar o filtro
+          await fetchTasksData(selectedCompany); // Aciona o novo fetch com o ID da empresa ou null
+        }}
       />
       <DateFilterModal
         isOpen={isDateModalOpen.value}

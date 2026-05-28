@@ -44,7 +44,7 @@ export const KpiIcon = component$<Props>(({ icon }) => {
       </svg>
     );
   }
-
+  
   // "alert" e "training" compartilham o mesmo ícone
   return (
     <svg {...base}>

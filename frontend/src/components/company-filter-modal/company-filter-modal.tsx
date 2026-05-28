@@ -10,26 +10,24 @@ export interface Company {
 
 export interface CompanyFilterModalProps {
   isOpen: boolean;
-  activeFilters?: Company[]; // Deixei opcional para não quebrar sua Dashboard
+  activeFilter?: Company | null; 
   onClose$: PropFunction<() => void>;
-  onApply$: PropFunction<(selectedCompanies: Company[]) => void>;
+  onApply$: PropFunction<(selectedCompany: Company | null) => void>; 
 }
 
-export default component$<CompanyFilterModalProps>(({ isOpen, activeFilters = [], onClose$, onApply$ }) => {
-  const selectedCompanies = useSignal<Company[]>([]);
+export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = null, onClose$, onApply$ }) => {
+  const selectedCompany = useSignal<Company | null>(null); 
   const companies = useSignal<Company[]>([]);
   const isLoading = useSignal(true);
   const errorMsg = useSignal("");
 
-  // Sincroniza o estado interno se houver algum filtro ativo passado pela prop
   useTask$(({ track }) => {
     track(() => isOpen);
     if (isOpen) {
-      selectedCompanies.value = [...activeFilters];
+      selectedCompany.value = activeFilter;
     }
   });
 
-  // Busca as empresas da API (Igual à sua página de Empresas)
   useVisibleTask$(async () => {
     try {
       const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
@@ -44,7 +42,6 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilters = []
 
       const data = await response.json();
       
-      // Mapeia para o formato que o modal precisa (apenas ID e Nome)
       companies.value = data.map((b: any) => ({
         id: b.id,
         name: b.name
@@ -58,16 +55,15 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilters = []
   });
 
   const toggleCompany = $((company: Company) => {
-    const isSelected = selectedCompanies.value.some(c => c.id === company.id);
-    if (isSelected) {
-      selectedCompanies.value = selectedCompanies.value.filter(c => c.id !== company.id);
+    if (selectedCompany.value?.id === company.id) {
+      selectedCompany.value = null;
     } else {
-      selectedCompanies.value = [...selectedCompanies.value, company];
+      selectedCompany.value = company;
     }
   });
 
   const handleApply = $(() => {
-    onApply$(selectedCompanies.value);
+    onApply$(selectedCompany.value);
     onClose$();
   });
 
@@ -83,7 +79,7 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilters = []
                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
               </svg>
             </div>
-            <h2 class={styles.title}>Filtrar Empresas</h2>
+            <h2 class={styles.title}>Filtrar Empresa</h2>
           </div>
           <div class={styles.headerRight}>
             <button class={styles.btnSalvar} onClick$={handleApply}>
@@ -103,7 +99,7 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilters = []
         </div>
 
         <div class={styles.formSection}>
-          <h3 class={styles.sectionTitle}>Selecione as empresas</h3>
+          <h3 class={styles.sectionTitle}>Selecione a empresa</h3>
           
           {errorMsg.value && (
             <div style={{ color: "red", marginBottom: "1rem", fontSize: "0.9rem" }}>
@@ -120,9 +116,10 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilters = []
               companies.value.map((company) => (
                 <label key={company.id} class={styles.checkboxItem}>
                   <input 
-                    type="checkbox" 
+                    type="radio"
+                    name="companySelection"
                     class={styles.checkboxInput}
-                    checked={selectedCompanies.value.some(c => c.id === company.id)}
+                    checked={selectedCompany.value?.id === company.id}
                     onChange$={() => toggleCompany(company)}
                   />
                   <span class={styles.checkboxLabel}>{company.name}</span>
@@ -130,6 +127,26 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilters = []
               ))
             )}
           </div>
+
+          {/* NOVO: Botão de limpar filtro (aparece apenas se houver empresa selecionada) */}
+          {selectedCompany.value && (
+            <button
+              class={styles.btnLimpar}
+              onClick$={() => {
+                selectedCompany.value = null; // Reseta o estado interno
+                onApply$(null);               // Passa null para o pai (Dashboard) disparar a busca completa
+                onClose$();                   // Fecha o modal
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class={styles.clearIcon}>
+                <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span class={styles.separator}>|</span>
+              Limpar filtro
+            </button>
+          )}
+
         </div>
       </div>
     </div>
