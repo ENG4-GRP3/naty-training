@@ -1,18 +1,11 @@
+/* ═══════════════════════════════════════════════════════
+   BASE LAYOUT
+═══════════════════════════════════════════════════════ */
 .layoutWrapper {
   display: flex;
   min-height: 100vh;
   margin-left: 300px;
   transition: margin-left 0.3s ease;
-}
-
-.actionBtn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .collapsedLayout {
@@ -28,6 +21,9 @@
   flex-direction: column;
 }
 
+/* ═══════════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════════ */
 .header {
   display: flex;
   align-items: center;
@@ -47,10 +43,16 @@
   margin: 0;
 }
 
+/* ═══════════════════════════════════════════════════════
+   CONTENT
+═══════════════════════════════════════════════════════ */
 .content {
   padding: 30px;
 }
 
+/* ═══════════════════════════════════════════════════════
+   KPI CARDS
+═══════════════════════════════════════════════════════ */
 .kpiCards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -66,13 +68,13 @@
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.kpiCardBlue { background: #4baee8; }
+.kpiCardBlue   { background: #4baee8; }
 .kpiCardOrange { background: #fca120; }
-.kpiCardGreen { background: #5edb32; }
-.kpiCardRed { background: #ed5556; }
+.kpiCardGreen  { background: #5edb32; }
+.kpiCardRed    { background: #ed5556; }
 
 .kpiTitle {
   font-size: 14px;
@@ -91,7 +93,7 @@
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.4);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -109,6 +111,9 @@
   line-height: 1;
 }
 
+/* ═══════════════════════════════════════════════════════
+   TOOLBAR
+═══════════════════════════════════════════════════════ */
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -130,7 +135,7 @@
   font-size: 14px;
   background: white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23a3aed0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center;
   width: 250px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
 .newButton {
@@ -145,7 +150,7 @@
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
 .toolbarRight {
@@ -158,23 +163,25 @@
   border-radius: 20px;
   font-size: 13px;
   font-weight: 600;
-  color: white;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
+  transition: all 0.2s ease;
+  background: transparent;
+  color: #718096;
 }
 
-.filterAll { background: #4baee8; }
-.filterAtiva { background: #5edb32; }
-.filterInativa { background: #ed5556; }
-.filterPendente { background: #fca120; }
+.filterActive {
+  font-weight: 700;
+}
 
-
+/* ═══════════════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════════════ */
 .tableContainer {
   background: white;
   border-radius: 12px;
-  padding: 0px;
   padding-bottom: 20px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
   max-height: 50vh;
   overflow-y: auto;
 }
@@ -195,7 +202,6 @@
   position: sticky;
   top: 0;
   z-index: 1;
-
   background-color: rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
@@ -210,12 +216,12 @@
 
 .companiesTable th:first-child,
 .companiesTable td:first-child {
-  padding-left: 20px; /* ← respira na borda esquerda */
+  padding-left: 20px;
 }
 
 .companiesTable th:last-child,
 .companiesTable td:last-child {
-  padding-right: 20px; /* ← respira na borda direita */
+  padding-right: 20px;
 }
 
 .companyCell {
@@ -243,40 +249,9 @@
   object-fit: cover;
 }
 
-.statusPill {
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-block;
-  color: white;
-}
-
-.statusPendente {
-  background: #fca120;
-  box-shadow: 0 2px 8px rgba(252,161,32,0.4);
-}
-
-.statusAtiva {
-  background: #5edb32;
-  box-shadow: 0 2px 8px rgba(94,219,50,0.4);
-}
-
-.actionCell {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.actionIcon {
-  cursor: pointer;
-  color: #8f9bba;
-  transition: color 0.2s;
-}
-
-.actionIcon.edit:hover { color: #4baee8; }
-.actionIcon.delete:hover { color: #ed5556; }
-
+/* ═══════════════════════════════════════════════════════
+   BADGES DE SITUAÇÃO
+═══════════════════════════════════════════════════════ */
 .badge {
   display: inline-block;
   padding: 2px 10px;
@@ -291,12 +266,37 @@
 .badge_concluido  { background: #dbeafe; color: #1e40af; }
 .badge_desativado { background: #fee2e2; color: #991b1b; }
 
-.filterActive {
-  opacity: 1 !important;
-  font-weight: 700;
-  outline: 2px solid currentColor;
+/* ═══════════════════════════════════════════════════════
+   AÇÕES
+═══════════════════════════════════════════════════════ */
+.actionCell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
 
+.actionBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.actionIcon {
+  cursor: pointer;
+  color: #8f9bba;
+  transition: color 0.2s;
+}
+
+.actionIcon.edit:hover   { color: #4baee8; }
+.actionIcon.delete:hover { color: #ed5556; }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════ */
 @media (max-width: 1024px) {
   .kpiCards {
     grid-template-columns: repeat(2, 1fr);
@@ -304,26 +304,29 @@
 }
 
 @media (max-width: 768px) {
-  .layoutWrapper {
-    margin-left: 0;
-  }
+  .layoutWrapper,
   .collapsedLayout {
     margin-left: 0;
   }
+
   .kpiCards {
     grid-template-columns: 1fr;
   }
+
   .toolbar {
     flex-direction: column;
     align-items: stretch;
     gap: 15px;
   }
+
   .searchInput {
     width: 100%;
   }
+
   .toolbarRight {
     flex-wrap: wrap;
   }
+
   .menuIcon {
     width: 36px;
     height: 36px;
@@ -336,6 +339,6 @@
     background: white;
     color: #a3aed0;
     cursor: pointer;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
   }
 }

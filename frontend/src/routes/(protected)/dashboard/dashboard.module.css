@@ -1,4 +1,6 @@
-/* Base Layout */
+/* ═══════════════════════════════════════════════════════
+   BASE LAYOUT
+═══════════════════════════════════════════════════════ */
 .layoutWrapper {
   display: flex;
   height: 100vh;
@@ -21,19 +23,9 @@
   overflow: hidden;
 }
 
-/* Adiciona uma linha divisória entre as colunas da tabela */
-
-.dataTable td:not(:last-child) {
-  border-right: 1px solid #e2e8f0; /* Cor da linha (pode alterar se quiser mais escura) */
-}
-
-/* Certifique-se de que a sua tabela já tenha a propriedade border-collapse para a linha ficar contínua */
-.dataTable {
-  border-collapse: collapse; 
-}
-
-
-/* Header */
+/* ═══════════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════════ */
 .header {
   display: flex;
   background-color: white;
@@ -57,7 +49,9 @@
   margin: 0;
 }
 
-/* Filters */
+/* ═══════════════════════════════════════════════════════
+   FILTERS
+═══════════════════════════════════════════════════════ */
 .topFilters {
   margin-top: 20px;
   display: flex;
@@ -77,15 +71,17 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: background 0.2s;
 }
 
 .filterButton:hover {
   background: #f8fafc;
 }
 
-/* Main Grid Layout */
+/* ═══════════════════════════════════════════════════════
+   CONTENT GRID
+═══════════════════════════════════════════════════════ */
 .contentGrid {
   display: flex;
   flex: 1;
@@ -94,13 +90,15 @@
   overflow: hidden;
 }
 
-/* Left Column: Timeline */
+/* ═══════════════════════════════════════════════════════
+   TIMELINE
+═══════════════════════════════════════════════════════ */
 .timelineContainer {
   flex: 0 0 320px;
   background: white;
   border-radius: 16px;
   padding: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -114,7 +112,6 @@
   flex: 1;
 }
 
-/* Timeline Item styling */
 .timelineItem {
   position: relative;
   padding-left: 45px;
@@ -131,7 +128,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background-color: #5edb32; /* default color, adjust as needed */
+  background-color: #5edb32;
   z-index: 1;
 }
 
@@ -155,7 +152,7 @@
 .markerDay {
   display: block;
   font-size: 12px;
-  padding: 5px 5px;
+  padding: 5px;
   border-radius: 30px;
   background-color: #3d8c21;
   border: 2px solid #3d8c21;
@@ -164,7 +161,7 @@
 .timelineCard {
   background: white;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   border: 1px solid #f1f5f9;
 }
@@ -212,6 +209,7 @@
 .cardText {
   margin: 0 0 5px 0;
 }
+
 .cardText:last-child {
   margin-bottom: 0;
 }
@@ -230,6 +228,7 @@
   flex-direction: column;
   gap: 4px;
 }
+
 .footerLeft span {
   display: flex;
   align-items: center;
@@ -240,8 +239,9 @@
   font-weight: 500;
 }
 
-
-/* Right Column */
+/* ═══════════════════════════════════════════════════════
+   RIGHT COLUMN
+═══════════════════════════════════════════════════════ */
 .rightColumn {
   flex: 1;
   display: flex;
@@ -250,7 +250,9 @@
   overflow: hidden;
 }
 
-/* KPIs Grid */
+/* ═══════════════════════════════════════════════════════
+   KPI CARDS
+═══════════════════════════════════════════════════════ */
 .kpiGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -261,7 +263,7 @@
   background: white;
   border-radius: 12px;
   padding: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -286,7 +288,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .kpiValue {
@@ -295,13 +297,14 @@
   color: #2b3674;
 }
 
-/* Table Area */
+/* ═══════════════════════════════════════════════════════
+   TABLE SECTION
+═══════════════════════════════════════════════════════ */
 .tableSection {
   background: white;
   border-radius: 16px;
-  padding: 0;              /* ← era padding: 25px */
   padding-bottom: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -313,7 +316,7 @@
   gap: 8px;
   margin-bottom: 20px;
   border-bottom: 1px solid #f1f5f9;
-  padding: 25px 25px 15px; /* ← substitui o padding que saiu do tableSection */
+  padding: 25px 25px 15px;
   flex-wrap: wrap;
 }
 
@@ -327,7 +330,7 @@
   border: 1px solid #e2e8f0;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   white-space: nowrap;
 }
 
@@ -335,7 +338,7 @@
   color: #3b82f6;
   background-color: #e0f2fe;
   border-color: #93c5fd;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   transform: translateY(-2px);
 }
 
@@ -344,17 +347,15 @@
   color: var(--tab-color);
   border-color: var(--tab-border-color);
   background-color: var(--tab-bg-color);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   transform: translateY(-2px);
 }
 
 .activeTab:hover {
   background-color: var(--tab-hover-bg-color);
-  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
   transform: translateY(-3px);
 }
-
-/* For other colors in tabs, they can be dynamically styled but for now we'll keep active purple or standard. Let's make "Todas" purple, "Agendadas" blue, etc. by adding more specific classes if needed. */
 
 .tableWrapper {
   overflow-x: auto;
@@ -362,6 +363,9 @@
   flex: 1;
 }
 
+/* ═══════════════════════════════════════════════════════
+   DATA TABLE
+═══════════════════════════════════════════════════════ */
 .dataTable {
   width: 100%;
   border-collapse: collapse;
@@ -377,13 +381,11 @@
   position: sticky;
   top: 0;
   z-index: 1;
-
   background-color: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
-/* ✅ Respiro nas bordas laterais */
 .dataTable th:first-child,
 .dataTable td:first-child {
   padding-left: 25px;
@@ -402,17 +404,8 @@
   vertical-align: middle;
 }
 
-.companyCell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 500;
-}
-
-.companyLogo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.dataTable td:not(:last-child) {
+  border-right: 1px solid #e2e8f0;
 }
 
 .statusPill {
@@ -425,24 +418,9 @@
   border: 1px solid rgba(82, 82, 82, 0.1);
 }
 
-.actionCell {
-  display: flex;
-  gap: 10px;
-}
-
-.actionBtn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: background 0.2s;
-}
-.actionBtn:hover {
-  background: #f8fafc;
-}
-
-/* Pagination */
+/* ═══════════════════════════════════════════════════════
+   PAGINATION
+═══════════════════════════════════════════════════════ */
 .pagination {
   display: flex;
   justify-content: center;
@@ -450,9 +428,11 @@
   gap: 8px;
   margin-top: 20px;
   padding: 0 25px;
+  flex-wrap: wrap;
 }
 
-.pageBtn, .pageBtnActive {
+.pageBtn,
+.pageBtnActive {
   width: 32px;
   height: 32px;
   border-radius: 6px;
@@ -469,86 +449,68 @@
   background: transparent;
   color: #475569;
 }
+
 .pageBtn:hover {
   background: #f1f5f9;
 }
 
 .pageBtnActive {
-  background: #dbeafe; /* Light blue */
+  background: #dbeafe;
   color: #3b82f6;
 }
 
-.pageEllipsis {
-  color: #475569;
-}
-
-/* Largura da barra de rolagem */
-.timelineScroll::-webkit-scrollbar {
-  width: 6px;
-}
-
-/* Fundo da barra (o trilho) */
-.timelineScroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* A "pega" do scroll (a parte que você arrasta) */
-.timelineScroll::-webkit-scrollbar-thumb {
-  background-color: #dbdbdbbd; /* Cor cinza clara */
-  border-radius: 20px;       /* Deixa o scroll arredondado */
-  /*border: 2px solid #f7fafc;  Espaçamento interno */
-}
-
-/* Efeito ao passar o mouse */
-.timelineScroll::-webkit-scrollbar-thumb:hover {
-  background-color: #a5a5a5bd; /* Cor um pouco mais escura */
-}
-
+/* ═══════════════════════════════════════════════════════
+   SCROLLBARS CUSTOMIZADOS
+═══════════════════════════════════════════════════════ */
+.timelineScroll::-webkit-scrollbar,
 .tableWrapper::-webkit-scrollbar {
   width: 6px;
 }
 
-/* Fundo da barra (o trilho) */
+.timelineScroll::-webkit-scrollbar-track,
 .tableWrapper::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* A "pega" do scroll (a parte que você arrasta) */
+.timelineScroll::-webkit-scrollbar-thumb,
 .tableWrapper::-webkit-scrollbar-thumb {
-  background-color: #dbdbdbbd; /* Cor cinza clara */
-  border-radius: 20px;       /* Deixa o scroll arredondado */
-  /*border: 2px solid #f7fafc;  Espaçamento interno */
+  background-color: #dbdbdbbd;
+  border-radius: 20px;
 }
 
-/* Efeito ao passar o mouse */
+.timelineScroll::-webkit-scrollbar-thumb:hover,
 .tableWrapper::-webkit-scrollbar-thumb:hover {
-  background-color: #a5a5a5bd; /* Cor um pouco mais escura */
+  background-color: #a5a5a5bd;
 }
 
-/* Media Queries */
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════ */
 @media (max-width: 1200px) {
   .contentGrid {
     flex-direction: column;
   }
+
   .timelineContainer {
     flex: none;
     height: 400px;
   }
+
   .kpiGrid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 768px) {
-  .layoutWrapper {
-    margin-left: 0;
-  }
+  .layoutWrapper,
   .collapsedLayout {
     margin-left: 0;
   }
+
   .kpiGrid {
     grid-template-columns: 1fr;
   }
+
   .menuIcon {
     display: flex;
     width: 36px;
@@ -561,8 +523,9 @@
     background: white;
     color: #a3aed0;
     cursor: pointer;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
   }
+
   .tabs {
     flex-wrap: wrap;
   }
