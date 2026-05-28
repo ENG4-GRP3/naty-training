@@ -250,6 +250,31 @@
   box-shadow: 0 0 0 2px rgba(57, 223, 183, 0.2);
 }
 
+.textSelect{
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 3px dashed #eaeaea;
+  background: white;
+  font-size: 14px;
+  color: #b5b5b5;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+}
+
+.textSelect::placeholder {
+  color: #b5b5b5;
+  font-weight: 400;
+}
+
+.textSelect:hover {
+  color: rgb(149, 149, 149);
+  background: rgb(245, 245, 245);
+  cursor: pointer;
+}
+
 .itemList {
   display: flex;
   flex-direction: column;

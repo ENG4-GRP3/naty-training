@@ -15,75 +15,76 @@
 
 .modal {
   background: white;
-  width: 90%; max-width: 600px;
+  width: 90%; max-width: 480px;
   border-radius: 20px;
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
-  padding: 30px;
-  display: flex; flex-direction: column; gap: 30px;
-  animation: slideUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 24px;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(32px) scale(0.97); }
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .header {
   display: flex; justify-content: space-between; align-items: center;
   border-bottom: 2px solid #f1f1f1;
-  padding-bottom: 30px; margin-bottom: -10px;
+  padding-bottom: 20px; margin-bottom: 0;
 }
 
 .headerLeft, .headerRight { display: flex; align-items: center; gap: 15px; }
 
 .iconWrapper {
-  width: 50px; height: 50px;
+  width: 40px; height: 40px;
   background: linear-gradient(135deg, #4ad2c2 0%, #7b61ff 100%);
-  border-radius: 12px;
+  border-radius: 10px;
   display: flex; justify-content: center; align-items: center;
 }
 
-.title { font-size: 26px; font-weight: 500; color: #4a4a4a; margin: 0; }
+.title { font-size: 20px; font-weight: 500; color: #4a4a4a; margin: 0; }
 
 .btnSalvar {
   display: flex; align-items: center; gap: 10px;
   background: white; color: #26c281; border: 1px solid #e0e0e0;
-  padding: 10px 24px; border-radius: 30px;
-  font-size: 18px; font-weight: 500; cursor: pointer;
+  padding: 8px 20px; border-radius: 30px;
+  font-size: 15px; font-weight: 500; cursor: pointer;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s ease;
 }
 
 .btnSalvar:hover { background: #f8f9fa; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
 
 .btnLimpar {
-  margin-top: 20px;
-  display: flex; align-items: center; gap: 10px;
-  background: white; color: #c22626; border: 1px solid #e0e0e0;
-  padding: 10px 24px; border-radius: 30px;
-  font-size: 16px; font-weight: 500; cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s ease;
+  margin-top: 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: transparent; color: #888; border: 1px solid transparent;
+  padding: 8px 16px; border-radius: 12px;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.btnLimpar:hover { background: #f8f9fa; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.btnLimpar:hover { color: #e74c3c; background: rgba(231, 76, 60, 0.08); transform: translateY(-2px); }
+.btnLimpar:active { transform: translateY(0) scale(0.97); }
 
 .clearIcon {
-  color: #c22626;
+  color: inherit;
 }
 
 .saveIcon { color: #26c281; }
 .separator { color: #ccc; font-weight: 300; }
 
 .btnClose {
-  width: 44px; height: 44px;
-  border-radius: 50%; border: 2px solid #e74c3c;
+  width: 36px; height: 36px;
+  border-radius: 50%; border: 1.5px solid #e74c3c;
   background: white; color: #e74c3c;
   display: flex; justify-content: center; align-items: center;
-  cursor: pointer; transition: all 0.2s ease;
+  cursor: pointer; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.btnClose:hover { background: #fff5f5; }
+.btnClose:hover { background: #e74c3c; color: white; transform: rotate(90deg); }
 
 .formSection {
-  background: #fbfbfb; border-radius: 20px; padding: 30px;
+  background: #fbfbfb; border-radius: 16px; padding: 24px;
   box-shadow: inset 0 2px 10px rgba(0,0,0,0.02), 0 4px 15px rgba(0,0,0,0.05);
   border: 1px solid #f1f1f1;
 }
@@ -93,7 +94,7 @@
 /* Específico do Filtro de Datas (Inputs de Período) */
 .dateRow {
   display: flex;
-  gap: 20px;
+  gap: 12px;
 }
 
 .inputWrapper { 
@@ -103,11 +104,11 @@
 
 .inputField {
   width: 100%; 
-  padding: 18px 20px;
-  border-radius: 12px; 
+  padding: 12px 16px;
+  border-radius: 10px; 
   border: 1px solid #eaeaea;
   background: white; 
-  font-size: 16px; 
+  font-size: 15px; 
   color: #333;
   outline: none; 
   box-sizing: border-box; 
