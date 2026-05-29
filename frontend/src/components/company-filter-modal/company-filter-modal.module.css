@@ -58,13 +58,22 @@
 .separator { color: #ccc; font-weight: 300; }
 
 .btnClose {
-  width: 36px; height: 36px;
-  border-radius: 50%; border: 1.5px solid #e74c3c;
-  background: white; color: #e74c3c;
-  display: flex; justify-content: center; align-items: center;
-  cursor: pointer; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #e74c3c;
+  background: white;
+  color: #e74c3c;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
-.btnClose:hover { background: #e74c3c; color: white; transform: rotate(90deg); }
+
+.btnClose:hover {
+  background: #fff5f5;
+}
 
 .formSection {
   background: #fbfbfb; border-radius: 16px; padding: 24px;
@@ -94,6 +103,10 @@
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.2s;
+
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .checkboxItem:hover {
@@ -106,6 +119,8 @@
   height: 18px;
   accent-color: #26c281;
   cursor: pointer;
+  appearance: auto;
+  -webkit-appearance: auto;
 }
 
 .checkboxLabel {
@@ -130,4 +145,13 @@
 
 .clearIcon {
   color: inherit;
+}
+
+.checkboxItem:active {
+  background: #f2fcf9 !important;
+}
+
+.checkboxItem:has(input:checked) {
+  border-color: #26c281;
+  background: #f2fcf9;
 }

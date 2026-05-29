@@ -33,44 +33,58 @@ export const TaskCard = component$<TaskCardProps>(({
 }) => {
   const expanded = useSignal(false);
 
-  const filas   = decodeFilas(task.department);
-  const etapas  = decodeEtapas(task.step);
-  const isDone  = task.status === "concluido";
-  const isLast  = task.status === STATUS_FLOW[STATUS_FLOW.length - 1];
-  const dateStr = formatDate(task.completeAt || task.createdAt);
+  const filas       = decodeFilas(task.department);
+  const etapas      = decodeEtapas(task.step);
+  const isDone      = task.status === "concluido";
+  const isCancelled = task.status === "cancelado";
+  const isLast      = task.status === STATUS_FLOW[STATUS_FLOW.length - 1];
+  const dateStr     = formatDate(task.completeAt || task.createdAt);
 
   return (
     <div
       class={[
         styles.card,
         isDone      ? styles.cardDone      : "",
+        isCancelled ? styles.cardCancelled : "",
         isDragging  ? styles.cardDragging  : "",
       ]}
-      draggable={draggable ?? false}
-      onDragStart$={onDragStart$}
-      onDragEnd$={onDragEnd$}
+      draggable={!isCancelled && (draggable ?? false)}
+      onDragStart$={!isCancelled ? onDragStart$ : undefined}
+      onDragEnd$={!isCancelled ? onDragEnd$ : undefined}
     >
       {/* ── Cabeçalho ─────────────────────────────────────────────────────── */}
-      <div class={styles.cardHeader}>
+      <div class={[styles.cardHeader, isCancelled ? styles.cardHeaderCancelled : ""]}>
         <div class={styles.cardHeaderLeft}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 11l3 3L22 4" />
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-          </svg>
-          <span class={styles.cardTitle}>{task.name || "Sem nome"}</span>
-          <button class={styles.cardEditBtn} onClick$={onEdit$} aria-label="Editar">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+          {isCancelled ? (
+            /* Ícone de X para canceladas */
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="15" y1="9" x2="9" y2="15" />
+              <line x1="9" y1="9" x2="15" y2="15" />
             </svg>
-          </button>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          )}
+          <span class={styles.cardTitle}>{task.name || "Sem nome"}</span>
+          {!isCancelled && (
+            <button class={styles.cardEditBtn} onClick$={onEdit$} aria-label="Editar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+              </svg>
+            </button>
+          )}
         </div>
 
         <div class={styles.cardHeaderRight}>
-          {isDone && <span class={styles.doneBadge}>Concluída</span>}
-          {!isLast && (
+          {isCancelled && <span class={styles.cancelledBadge}>Cancelada</span>}
+          {isDone && !isCancelled && <span class={styles.doneBadge}>Concluída</span>}
+          {!isLast && !isCancelled && (
             <button class={styles.advanceBtn} onClick$={onAdvance$} aria-label="Avançar">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="white" stroke="none">
+              <svg width="12" height="13" viewBox="0 0 24 24" fill="white" stroke="none">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
             </button>
@@ -88,7 +102,11 @@ export const TaskCard = component$<TaskCardProps>(({
                 <span
                   key={fila}
                   class={styles.filaBadge}
-                  style={{ background: FILA_COLORS[fila] || "#718096" }}
+                  style={{
+                    background: isCancelled
+                      ? "#9e9e9e"
+                      : (FILA_COLORS[fila] || "#718096"),
+                  }}
                 >
                   {fila}
                 </span>
@@ -106,7 +124,8 @@ export const TaskCard = component$<TaskCardProps>(({
                   <input
                     type="checkbox"
                     checked={etapa.done}
-                    onChange$={() => onToggleEtapa$(idx)}
+                    disabled={isCancelled}
+                    onChange$={() => !isCancelled && onToggleEtapa$(idx)}
                   />
                   <span class={etapa.done ? styles.etapaDone : ""}>{etapa.name}</span>
                 </label>
@@ -116,16 +135,39 @@ export const TaskCard = component$<TaskCardProps>(({
         )}
 
         {expanded.value && (
-          <div class={styles.expandedDetails}>
+          <div class={[styles.expandedDetails, styles.expandedAnimate]}>
             {task.responsible && (
               <div><strong>Responsável:</strong> {task.responsible}</div>
             )}
             {task.business && (
               <div><strong>Empresa:</strong> {task.business}</div>
             )}
-            <button class={styles.linkBtn} onClick$={onCancel$}>
-              Remover tarefa
-            </button>
+
+            {isCancelled ? (
+              /* Botões especiais para canceladas */
+              <div class={styles.cancelledActions}>
+                <button class={styles.restoreBtn} onClick$={onAdvance$}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1 4 1 10 7 10" />
+                    <path d="M3.51 15a9 9 0 1 0 .49-3.54" />
+                  </svg>
+                  Restaurar para pendente
+                </button>
+                <button class={styles.deleteBtn} onClick$={onCancel$}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6M14 11v6" />
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                  </svg>
+                  Excluir permanentemente
+                </button>
+              </div>
+            ) : (
+              <button class={styles.linkBtn} onClick$={onCancel$}>
+                Cancelar tarefa
+              </button>
+            )}
           </div>
         )}
 

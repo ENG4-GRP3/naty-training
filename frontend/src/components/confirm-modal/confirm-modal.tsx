@@ -5,6 +5,7 @@ interface ConfirmModalProps {
   isOpen: boolean;
   title: string;
   message: string;
+  confirmLabel?: string;
   onConfirm$: PropFunction<() => void>;
   onCancel$: PropFunction<() => void>;
 }
@@ -20,7 +21,7 @@ export const ConfirmModal = component$<ConfirmModalProps>((props) => {
             Cancelar
           </button>
           <button class={styles.btnConfirm} onClick$={props.onConfirm$}>
-            Sim, excluir
+            {props.confirmLabel ?? "Confirmar"}
           </button>
         </div>
       </div>

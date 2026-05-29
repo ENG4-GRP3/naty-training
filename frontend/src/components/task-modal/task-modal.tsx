@@ -14,7 +14,7 @@ const FILA_COLORS: Record<string, string> = {
   Comercial: "#3498db",
 };
 
-export type TaskStatus = "pendente" | "agendado" | "em treinamento" | "concluido";
+export type TaskStatus = "pendente" | "agendado" | "em treinamento" | "concluido" | "cancelado";
 
 export interface TaskPayload {
   id?: string;

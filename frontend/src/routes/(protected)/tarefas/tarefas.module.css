@@ -60,59 +60,78 @@
 /* Toolbar */
 .toolbar {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.toolbarGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f5f6fa;
+  border: 1px solid #ebebeb;
+  border-radius: 10px;
+  padding: 5px 8px;
 }
 
 .searchWrapper {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 30px;
-  padding: 8px 18px;
-  color: #a3aed0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+  gap: 6px;
+  padding: 0 4px;
+  color: #999;
 }
 
 .searchInput {
   border: none;
-  outline: none;
   background: transparent;
-  font-size: 14px;
-  color: #2b3674;
+  outline: none;
+  font-size: 13px;
+  color: #444;
+  width: 250px;
   font-family: inherit;
-  width: 160px;
+}
+
+.searchInput::placeholder { color: #bbb; }
+
+.toolbarSep {
+  color: #ddd;
+  font-weight: 300;
+  font-size: 13px;
 }
 
 .toolbarBtn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 18px;
-  border: 1px solid #e2e8f0;
-  border-radius: 30px;
+  gap: 5px;
   background: white;
-  color: #4a4a4a;
-  font-family: inherit;
-  font-size: 14px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 13px;
   font-weight: 500;
+  color: #555;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .toolbarBtn:hover {
-  background: #f8fafc;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+  background: #f0f0f0;
+  border-color: #d0d0d0;
 }
 
 .toolbarBtnActive {
-  border-color: #e74c3c;
-  color: #e74c3c;
-  background: #fff5f5;
+  background: #edfaf4;
+  border-color: #26c281;
+  color: #26c281;
+}
+
+.toolbarBtnActiveCancelado {
+  background: #faeded;
+  border-color: #c22626;
+  color: #c22626;
 }
 
 .toolbarIconBtn {
@@ -171,6 +190,8 @@
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;  /* impede o card de encolher */
   background: white;
   border-radius: 14px;
@@ -315,7 +336,7 @@
   border: none;
   color: white;
   cursor: pointer;
-  padding: 4px 6px;
+  padding: 2px 3px;
   border-radius: 4px;
   display: inline-flex;
   align-items: center;
@@ -341,6 +362,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex: 1;
 }
 
 .cardSection {
@@ -453,6 +475,7 @@
   color: #64748b;
   font-size: 12px;
   border-top: 1px solid #eef2f7;
+  margin-top: auto;
 }
 
 .footerLeft {
@@ -471,6 +494,19 @@
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(95vh - 180px);
+  scrollbar-width: thin;
+}
+
+.cancelledView::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cancelledView::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
 }
 
 .cancelledTitle {
@@ -484,6 +520,85 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 14px;
+  align-items: flex-start;
+}
+
+/* Card cancelado */
+.cardCancelled {
+  opacity: 0.85;
+  border: 1px solid #e74c3c44;
+}
+
+.cardHeaderCancelled {
+  background: #c0392b !important;
+}
+
+.cancelledBadge {
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 99px;
+  letter-spacing: 0.5px;
+}
+
+/* Botões da área de canceladas */
+.cancelledActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.restoreBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #26c281;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+}
+
+.restoreBtn:hover {
+  text-decoration: underline;
+}
+
+.deleteBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #e74c3c;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+}
+
+.deleteBtn:hover {
+  text-decoration: underline;
+}
+
+/* Animação do expand */
+@keyframes expandDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.expandedAnimate {
+  animation: expandDown 0.2s ease forwards;
 }
 
 @media (max-width: 1280px) {

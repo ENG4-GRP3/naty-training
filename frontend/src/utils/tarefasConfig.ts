@@ -27,6 +27,7 @@ export const STATUS_FLOW: TaskStatus[] = [
   "agendado",
   "em treinamento",
   "concluido",
+  "cancelado",
 ];
 
 export const COLUMNS: Column[] = [

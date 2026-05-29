@@ -128,14 +128,14 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = nul
             )}
           </div>
 
-          {/* NOVO: Botão de limpar filtro (aparece apenas se houver empresa selecionada) */}
+          {/*Botão de limpar filtro (aparece apenas se houver empresa selecionada) */}
           {selectedCompany.value && (
             <button
               class={styles.btnLimpar}
               onClick$={() => {
-                selectedCompany.value = null; // Reseta o estado interno
-                onApply$(null);               // Passa null para o pai (Dashboard) disparar a busca completa
-                onClose$();                   // Fecha o modal
+                selectedCompany.value = null; 
+                onApply$(null);               
+                onClose$();                   
               }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class={styles.clearIcon}>
