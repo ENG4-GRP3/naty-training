@@ -1,12 +1,14 @@
-import { component$, useSignal, useVisibleTask$, useComputed$, $ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, useComputed$, $, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../../components/navbar/navbar";
+// import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./dashboard.module.css";
 import CompanyFilterModal, { type Company } from "../../../components/company-filter-modal/company-filter-modal";
 import DateFilterModal from "../../../components/date-filter-modal/date-filter-modal";
-import { KpiIcon } from "../../../components/Icons/kpiIcon";
+import { KpiIcon } from "../../../components/Icons/KpiIcon";
 import { getStatusColor, getStatusBgColor, getStatusHoverBgColor } from "../../../utils/status";
 import { KPI_CONFIG, TABLE_TABS, TAB_STATUS_MAP } from "../../../utils/kpiConfig";
+
+import { NavbarContext } from "../../../context/navbar-context";
 
 const API_URL = "http://localhost:8080";
 const PAGE_SIZE = 15;
@@ -49,7 +51,7 @@ const mapTask = (t: any): DashboardTask => {
 };
 
 export default component$(() => {
-  const isNavbarCollapsed  = useSignal(false);
+  const isNavbarCollapsed = useContext(NavbarContext);
   const activeTab          = useSignal<string>("Todas");
   const isCompanyModalOpen = useSignal(false);
   const isDateModalOpen    = useSignal(false);
@@ -133,10 +135,6 @@ export default component$(() => {
 
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
-      <Navbar
-        isCollapsed={isNavbarCollapsed.value}
-        onToggle$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
-      />
 
       <div class={styles.mainContainer}>
         {/* ── Header ────────────────────────────────────────────────────── */}

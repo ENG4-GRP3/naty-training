@@ -1,6 +1,6 @@
-import { component$, useSignal, useVisibleTask$, $ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, $, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../../components/navbar/navbar";
+// import { Navbar } from "../../../components/navbar/navbar";
 import TaskModal, {
   decodeEtapas,
   encodeEtapas,
@@ -15,10 +15,12 @@ import DateFilterModal from "../../../components/date-filter-modal/date-filter-m
 import CompanyFilterModal, { type Company } from "../../../components/company-filter-modal/company-filter-modal";
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 
+import { NavbarContext } from "../../../context/navbar-context";
+
 const API_URL = "http://localhost:8080";
 
 export default component$(() => {
-  const isNavbarCollapsed = useSignal(false);
+  const isNavbarCollapsed = useContext(NavbarContext);
   const isModalOpen = useSignal(false);
   const editingTask = useSignal<TaskPayload | null>(null);
   const showCancelled = useSignal(false);
@@ -222,10 +224,6 @@ export default component$(() => {
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
-      <Navbar
-        isCollapsed={isNavbarCollapsed.value}
-        onToggle$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
-      />
 
       <div class={styles.tarefasContainer}>
         {/* ── Header ──────────────────────────────────────────────────────── */}

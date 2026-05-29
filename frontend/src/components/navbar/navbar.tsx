@@ -56,7 +56,7 @@ export interface NavbarProps {
   onToggle$?: PropFunction<() => void>;
 }
 
-export const Navbar = component$<NavbarProps>(({ isCollapsed = false, onToggle$ }) => {
+export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }) => {
   const loggedUser = useSignal("Usuário");
 
   // Lê o username salvo no login

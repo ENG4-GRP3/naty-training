@@ -1,3 +1,6 @@
+/* ==========================================================================
+   LAYOUT & CONTAINERS
+   ========================================================================== */
 .layoutWrapper {
   display: flex;
   min-height: 100vh;
@@ -57,7 +60,9 @@
   gap: 18px;
 }
 
-/* Toolbar */
+/* ==========================================================================
+   TOOLBAR (Filtros e Ações)
+   ========================================================================== */
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -69,10 +74,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #f5f6fa;
-  border: 1px solid #ebebeb;
-  border-radius: 10px;
-  padding: 5px 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
 
 .searchWrapper {
@@ -87,16 +93,16 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: 13px;
+  font-size: 14px;
   color: #444;
-  width: 250px;
+  width: 280px;
   font-family: inherit;
 }
 
 .searchInput::placeholder { color: #bbb; }
 
 .toolbarSep {
-  color: #ddd;
+  color: #ccc;
   font-weight: 300;
   font-size: 13px;
 }
@@ -106,10 +112,10 @@
   align-items: center;
   gap: 5px;
   background: white;
-  border: 1px solid #e8e8e8;
-  border-radius: 8px;
-  padding: 5px 12px;
-  font-size: 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 14px;
   font-weight: 500;
   color: #555;
   cursor: pointer;
@@ -154,11 +160,6 @@
   color: #4a4a4a;
 }
 
-.toolbarSep {
-  color: #ccc;
-  font-weight: 300;
-}
-
 .errorMsg {
   color: #c0392b;
   background: #fff5f5;
@@ -169,7 +170,9 @@
   font-size: 14px;
 }
 
-/* Kanban Board */
+/* ==========================================================================
+   KANBAN BOARD & COLUMNS
+   ========================================================================== */
 .kanbanBoard {
   display: grid;
   grid-template-columns: repeat(4, minmax(260px, 1fr));
@@ -187,17 +190,6 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
   height: 75vh;          /* altura fixa */
   padding-bottom: 14px;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;  /* impede o card de encolher */
-  background: white;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .columnHeader {
@@ -247,8 +239,13 @@
   padding: 14px 0;
 }
 
-/* Card */
+/* ==========================================================================
+   TASK CARD
+   ========================================================================== */
 .card {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
   background: white;
   border-radius: 14px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
@@ -488,7 +485,9 @@
   font-weight: 500;
 }
 
-/* Cancelled view */
+/* ==========================================================================
+   CANCELLED VIEW
+   ========================================================================== */
 .cancelledView {
   background: white;
   border-radius: 16px;
@@ -523,7 +522,7 @@
   align-items: flex-start;
 }
 
-/* Card cancelado */
+/* Modified Cancelled Card */
 .cardCancelled {
   opacity: 0.85;
   border: 1px solid #e74c3c44;
@@ -543,7 +542,7 @@
   letter-spacing: 0.5px;
 }
 
-/* Botões da área de canceladas */
+/* Cancelled Actions */
 .cancelledActions {
   display: flex;
   flex-direction: column;
@@ -585,7 +584,9 @@
   text-decoration: underline;
 }
 
-/* Animação do expand */
+/* ==========================================================================
+   ANIMATIONS & MEDIA QUERIES
+   ========================================================================== */
 @keyframes expandDown {
   from {
     opacity: 0;

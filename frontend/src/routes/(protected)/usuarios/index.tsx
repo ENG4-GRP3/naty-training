@@ -1,9 +1,11 @@
-import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { Navbar } from "../../../components/navbar/navbar";
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 import styles from "./usuarios.module.css";
 import AddUserModal from "../../../components/add-user-modal/add-user-modal";
+
+import { NavbarContext } from "../../../context/navbar-context";
 
 const API_URL = "http://localhost:8080";
 
@@ -51,7 +53,7 @@ export const formatPhoneDisplay = (phone: string | undefined | null) => {
 
 export default component$(() => {
   const isModalOpen = useSignal(false);
-  const isNavbarCollapsed = useSignal(false);
+  const isNavbarCollapsed = useContext(NavbarContext);
 
   const deletingUser = useSignal<User | null>(null);
   const isConfirmOpen = useSignal(false);
@@ -105,10 +107,6 @@ export default component$(() => {
 
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
-      <Navbar
-        isCollapsed={isNavbarCollapsed.value}
-        onToggle$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
-      />
       <div class={styles.container}>
         <header class={styles.header}>
           <div

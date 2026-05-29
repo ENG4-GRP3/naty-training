@@ -1,7 +1,7 @@
-import { component$, useSignal, useVisibleTask$, useComputed$, $ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, useComputed$, $, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import AddCompanyModal from "../../../components/add-company-modal/add-company-modal";
-import { Navbar } from "../../../components/navbar/navbar";
+// import { Navbar } from "../../../components/navbar/navbar";
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 import styles from "./empresas.module.css";
 import { EmpresaKpiIcon } from "../../../components/Icons/EmpresaKpiIcon";
@@ -11,6 +11,8 @@ import { EMPRESA_KPI_CONFIG, FILTER_OPTIONS } from "../../../utils/empresaConfig
 import type { Business } from "../../../utils/types";
 import type { FilterOption } from "../../../utils/empresaConfig";
 
+import { NavbarContext } from "../../../context/navbar-context";
+
 const API_URL = "http://localhost:8080";
 
 /** Capitaliza a primeira letra de uma string */
@@ -18,7 +20,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default component$(() => {
   const isModalOpen        = useSignal(false);
-  const isNavbarCollapsed  = useSignal(false);
+  const isNavbarCollapsed = useContext(NavbarContext);
   const isConfirmOpen      = useSignal(false);
   const businesses         = useSignal<Business[]>([]);
   const editingBusiness    = useSignal<Business | null>(null);
@@ -84,10 +86,6 @@ export default component$(() => {
 
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
-      <Navbar
-        isCollapsed={isNavbarCollapsed.value}
-        onToggle$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
-      />
 
       <div class={styles.empresasContainer}>
         {/* ── Header ────────────────────────────────────────────────────── */}

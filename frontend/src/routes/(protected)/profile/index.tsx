@@ -1,7 +1,9 @@
-import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../../components/navbar/navbar";
+// import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./profile.module.css";
+
+import { NavbarContext } from "../../../context/navbar-context";
 
 // 1. INTERFACE: O molde exato que o Backend vai te devolver no futuro
 interface User {
@@ -35,7 +37,7 @@ const getInitials = (name: string) =>
 
 // 4. COMPONENTE PRINCIPAL
 export default component$(() => {
-  const isNavbarCollapsed = useSignal(false);
+  const isNavbarCollapsed = useContext(NavbarContext);
 
   const profileUser = useSignal<User | null>(null);
   const isLoading = useSignal(true);
@@ -84,10 +86,6 @@ export default component$(() => {
 
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
-      <Navbar
-        isCollapsed={isNavbarCollapsed.value}
-        onToggle$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
-      />
 
       <div class={styles.profileContainer}>
         {isLoading.value ? (
