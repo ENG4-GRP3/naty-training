@@ -82,7 +82,7 @@ export const TaskCard = component$<TaskCardProps>(({
         <div class={styles.cardHeaderRight}>
           {isCancelled && <span class={styles.cancelledBadge}>Cancelada</span>}
           {isDone && !isCancelled && <span class={styles.doneBadge}>Concluída</span>}
-          {!isLast && !isCancelled && (
+          {!isLast && !isCancelled && !isDone && (
             <button class={styles.advanceBtn} onClick$={onAdvance$} aria-label="Avançar">
               <svg width="12" height="13" viewBox="0 0 24 24" fill="white" stroke="none">
                 <polygon points="5 3 19 12 5 21 5 3" />

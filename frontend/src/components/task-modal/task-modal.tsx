@@ -184,10 +184,10 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       return;
     }
 
-    if (datas.value.length === 0) {
-      errorMsg.value = "Adicione pelo menos uma data.";
-      return;
-    }
+    //if (datas.value.length === 0) {
+    //  errorMsg.value = "Adicione pelo menos uma data.";
+    //  return;
+    //}
 
     if (selectedFilas.value.length === 0) {
       errorMsg.value = "Selecione pelo menos uma fila.";
@@ -201,12 +201,14 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
 
       const allDone = etapas.value.length > 0 && etapas.value.every((e) => e.done);
-      const status: TaskStatus =
-        initialTask?.status && !allDone
-          ? initialTask.status
-          : allDone
-            ? "concluido"
-            : initialTask?.status ?? "pendente";
+
+      const defaultStatus: TaskStatus = datas.value.length > 0 ? "agendado" : "pendente";
+
+      const status: TaskStatus = allDone
+        ? "concluido"
+        : initialTask?.status && initialTask.status !== "pendente" && initialTask.status !== "agendado"
+          ? initialTask.status  // preserva status mais avançado (em treinamento, etc.)
+          : defaultStatus;
 
       const payload = {
         name: taskName.value.trim(),
@@ -313,8 +315,8 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
                 </span>
                 */}
               </label>
-              <div 
-                class={styles.textSelect} 
+              <div
+                class={styles.textSelect}
                 style={{ display: "flex", alignItems: "center", minHeight: "38px" }}
                 onClick$={() => { if (!isSaving.value) isCompanyModalOpen.value = true; }}
               >

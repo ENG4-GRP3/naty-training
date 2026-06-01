@@ -14,6 +14,7 @@ import styles from "./tarefas.module.css";
 import DateFilterModal from "../../../components/date-filter-modal/date-filter-modal";
 import CompanyFilterModal, { type Company } from "../../../components/company-filter-modal/company-filter-modal";
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
+import ScheduleTaskModal from "../../../components/schedule-task-modal/schedule-task-modal";
 
 import { NavbarContext } from "../../../context/navbar-context";
 
@@ -44,6 +45,9 @@ export default component$(() => {
   const confirmModalMessage = useSignal("");
   const confirmTaskId = useSignal("");
   const confirmType = useSignal<"cancel" | "delete" | "">("");
+
+  const scheduleModalOpen = useSignal(false);
+  const schedulingTaskId = useSignal<string>("");
 
   // ─── Fetch ──────────────────────────────────────────────────────────────────
   const fetchTasks = $(async () => {
@@ -330,7 +334,14 @@ export default component$(() => {
                     const id = draggedTaskId.value;
                     dragOverColumn.value = "";
                     draggedTaskId.value = "";
-                    if (id) moveTask(id, col.key);
+                    if (!id) return;
+
+                    if (col.key === "agendado") {
+                      schedulingTaskId.value = id;
+                      scheduleModalOpen.value = true;
+                    } else {
+                      moveTask(id, col.key);
+                    }
                   }}
                 >
                   <div class={styles.columnHeader}>
@@ -415,6 +426,22 @@ export default component$(() => {
         onClose$={() => (isCompanyFilterOpen.value = false)}
         onApply$={(company) => {
           companyFilter.value = company;
+        }}
+      />
+
+      <ScheduleTaskModal
+        isOpen={scheduleModalOpen.value}
+        taskName={tasks.value.find(t => t.id === schedulingTaskId.value)?.name}
+        onClose$={() => {
+          scheduleModalOpen.value = false;
+          schedulingTaskId.value = "";
+        }}
+        onConfirm$={async (_date, _description) => {
+          // Por enquanto só move — o campo de data você adiciona depois no backend
+          scheduleModalOpen.value = false;
+          const id = schedulingTaskId.value;
+          schedulingTaskId.value = "";
+          if (id) await moveTask(id, "agendado");
         }}
       />
 
