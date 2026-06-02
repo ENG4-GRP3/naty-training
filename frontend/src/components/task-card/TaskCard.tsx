@@ -1,9 +1,5 @@
 import { component$, useSignal, type PropFunction } from "@builder.io/qwik";
-import {
-  decodeEtapas,
-  decodeFilas,
-  type TaskStatus,
-} from "../task-modal/task-modal";
+import { decodeEtapas, decodeFilas } from "../task-modal/task-modal";
 import type { TaskRow } from "../../utils/tarefasConfig";
 import { FILA_COLORS, STATUS_FLOW, formatDate } from "../../utils/tarefasConfig";
 import styles from "../../routes/(protected)/tarefas/tarefas.module.css";
@@ -33,30 +29,29 @@ export const TaskCard = component$<TaskCardProps>(({
 }) => {
   const expanded = useSignal(false);
 
-  const filas       = decodeFilas(task.department);
-  const etapas      = decodeEtapas(task.step);
-  const isDone      = task.status === "concluido";
+  const filas = decodeFilas(task.department);
+  const etapas = decodeEtapas(task.step);
+  const isDone = task.status === "concluido";
   const isCancelled = task.status === "cancelado";
-  const isLast      = task.status === STATUS_FLOW[STATUS_FLOW.length - 1];
-  const dateStr     = formatDate(task.completeAt || task.createdAt);
+  const isLast = task.status === STATUS_FLOW[STATUS_FLOW.length - 1];
+  const dateStr = formatDate(task.completeAt || "Sem data");
+  const dateCr = formatDate(task.createdAt || "Sem data");
 
   return (
     <div
       class={[
         styles.card,
-        isDone      ? styles.cardDone      : "",
+        isDone ? styles.cardDone : "",
         isCancelled ? styles.cardCancelled : "",
-        isDragging  ? styles.cardDragging  : "",
+        isDragging ? styles.cardDragging : "",
       ]}
       draggable={!isCancelled && (draggable ?? false)}
       onDragStart$={!isCancelled ? onDragStart$ : undefined}
       onDragEnd$={!isCancelled ? onDragEnd$ : undefined}
     >
-      {/* ── Cabeçalho ─────────────────────────────────────────────────────── */}
       <div class={[styles.cardHeader, isCancelled ? styles.cardHeaderCancelled : ""]}>
         <div class={styles.cardHeaderLeft}>
           {isCancelled ? (
-            /* Ícone de X para canceladas */
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10" />
               <line x1="15" y1="9" x2="9" y2="15" />
@@ -92,7 +87,6 @@ export const TaskCard = component$<TaskCardProps>(({
         </div>
       </div>
 
-      {/* ── Corpo ─────────────────────────────────────────────────────────── */}
       <div class={styles.cardBody}>
         {filas.length > 0 && (
           <div class={styles.cardSection}>
@@ -102,11 +96,7 @@ export const TaskCard = component$<TaskCardProps>(({
                 <span
                   key={fila}
                   class={styles.filaBadge}
-                  style={{
-                    background: isCancelled
-                      ? "#9e9e9e"
-                      : (FILA_COLORS[fila] || "#718096"),
-                  }}
+                  style={{ background: isCancelled ? "#9e9e9e" : (FILA_COLORS[fila] || "#718096") }}
                 >
                   {fila}
                 </span>
@@ -142,9 +132,11 @@ export const TaskCard = component$<TaskCardProps>(({
             {task.business && (
               <div><strong>Empresa:</strong> {task.business}</div>
             )}
+            {task.createdAt && (
+              <div><strong>Criado em:</strong> {dateCr}</div>
+            )}
 
             {isCancelled ? (
-              /* Botões especiais para canceladas */
               <div class={styles.cancelledActions}>
                 <button class={styles.restoreBtn} onClick$={onAdvance$}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -171,15 +163,11 @@ export const TaskCard = component$<TaskCardProps>(({
           </div>
         )}
 
-        <button
-          class={styles.expandBtn}
-          onClick$={() => (expanded.value = !expanded.value)}
-        >
+        <button class={styles.expandBtn} onClick$={() => (expanded.value = !expanded.value)}>
           {expanded.value ? "Ver menos ▲" : "Ver mais ▾"}
         </button>
       </div>
 
-      {/* ── Rodapé ────────────────────────────────────────────────────────── */}
       <div class={styles.cardFooter}>
         <div class={styles.footerLeft}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

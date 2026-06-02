@@ -1,21 +1,13 @@
-import { component$, useSignal, useVisibleTask$, $, useContext } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, $, useContext, useComputed$ } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-// import { Navbar } from "../../../components/navbar/navbar";
-import TaskModal, {
-  decodeEtapas,
-  encodeEtapas,
-  type TaskPayload,
-  type TaskStatus,
-} from "../../../components/task-modal/task-modal";
+import TaskModal, { decodeEtapas, encodeEtapas, type TaskPayload, type TaskStatus } from "../../../components/task-modal/task-modal";
 import { TaskCard } from "../../../components/task-card/TaskCard";
-import { COLUMNS, STATUS_FLOW } from "../../../utils/tarefasConfig";
-import type { TaskRow } from "../../../utils/tarefasConfig";
+import { COLUMNS, STATUS_FLOW, type TaskRow } from "../../../utils/tarefasConfig";
 import styles from "./tarefas.module.css";
 import DateFilterModal from "../../../components/date-filter-modal/date-filter-modal";
 import CompanyFilterModal, { type Company } from "../../../components/company-filter-modal/company-filter-modal";
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 import ScheduleTaskModal from "../../../components/schedule-task-modal/schedule-task-modal";
-
 import { NavbarContext } from "../../../context/navbar-context";
 
 const API_URL = "http://localhost:8080";
@@ -39,7 +31,6 @@ export default component$(() => {
   const dateFilter = useSignal<{ start: string; end: string } | null>(null);
   const companyFilter = useSignal<Company | null>(null);
 
-  // Controle do ConfirmModal
   const confirmModalOpen = useSignal(false);
   const confirmModalTitle = useSignal("");
   const confirmModalMessage = useSignal("");
@@ -49,7 +40,6 @@ export default component$(() => {
   const scheduleModalOpen = useSignal(false);
   const schedulingTaskId = useSignal<string>("");
 
-  // ─── Fetch ──────────────────────────────────────────────────────────────────
   const fetchTasks = $(async () => {
     isLoading.value = true;
     errorMsg.value = "";
@@ -72,7 +62,6 @@ export default component$(() => {
 
   useVisibleTask$(async () => { await fetchTasks(); });
 
-  // ─── Persist ────────────────────────────────────────────────────────────────
   const persistTask = $(async (task: TaskRow) => {
     const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
     const res = await fetch(`${API_URL}/task/${task.id}`, {
@@ -88,12 +77,12 @@ export default component$(() => {
         step: task.step,
         department: task.department,
         status: task.status,
+        completeAt: task.completeAt ?? null,
       }),
     });
     if (!res.ok) throw new Error(`Erro ao atualizar: ${res.status}`);
   });
 
-  // ─── Handlers ───────────────────────────────────────────────────────────────
   const openConfirm = $((type: "cancel" | "delete", taskId: string, title: string, message: string) => {
     confirmType.value = type;
     confirmTaskId.value = taskId;
@@ -102,7 +91,6 @@ export default component$(() => {
     confirmModalOpen.value = true;
   });
 
-  // Avançar Status
   const advanceStatus = $(async (task: TaskRow) => {
     const idx = STATUS_FLOW.indexOf(task.status as TaskStatus);
     if (idx === -1 || idx >= STATUS_FLOW.length - 1) return;
@@ -153,17 +141,6 @@ export default component$(() => {
     }
   });
 
-  // Cancelar Tarefa
-  const cancelTask = $((taskId: string) => {
-    openConfirm("cancel", taskId, "Cancelar tarefa", "Tem certeza que deseja cancelar esta tarefa?");
-  });
-
-  // Deletar Tarefa
-  const deleteTask = $((taskId: string) => {
-    openConfirm("delete", taskId, "Excluir tarefa", "Excluir permanentemente esta tarefa? Esta ação não pode ser desfeita.");
-  });
-
-  // Restaura para "pendente"
   const restoreTask = $(async (taskId: string) => {
     const task = tasks.value.find((t) => t.id === taskId);
     if (!task) return;
@@ -192,53 +169,45 @@ export default component$(() => {
       step: task.step || "",
       department: task.department || "",
       status: (task.status as TaskStatus) || "pendente",
+      complete_at: task.completeAt ?? null,
     };
     isModalOpen.value = true;
   });
 
-  // ─── Derivados ──────────────────────────────────────────────────────────────
-  const filtered = () => {
+  // OTIMIZAÇÃO: Computar e agrupar as tarefas filtradas uma única vez
+  const groupedTasks = useComputed$(() => {
     const q = search.value.toLowerCase();
-    return tasks.value.filter((t) => {
-      // Filtro de texto
-      if (q && !(
-        t.name?.toLowerCase().includes(q) ||
-        t.business?.toLowerCase().includes(q) ||
-        t.responsible?.toLowerCase().includes(q)
-      )) return false;
+    const result: Record<string, TaskRow[]> = { cancelado: [] };
+    
+    COLUMNS.forEach(col => { result[col.key] = []; });
 
-      // Filtro de empresa
-      if (companyFilter.value && t.businessId !== companyFilter.value.id) return false;
-
-      // Filtro de data (createdAt)
+    tasks.value.forEach((t) => {
+      if (q && !(t.name?.toLowerCase().includes(q) || t.business?.toLowerCase().includes(q) || t.responsible?.toLowerCase().includes(q))) return;
+      if (companyFilter.value && t.businessId !== companyFilter.value.id) return;
       if (dateFilter.value?.start || dateFilter.value?.end) {
-        const taskDate = (t.createdAt || "").slice(0, 10); // "YYYY-MM-DD"
-        if (dateFilter.value.start && taskDate < dateFilter.value.start) return false;
-        if (dateFilter.value.end && taskDate > dateFilter.value.end) return false;
+        const taskDate = (t.createdAt || "").slice(0, 10);
+        if (dateFilter.value.start && taskDate < dateFilter.value.start) return;
+        if (dateFilter.value.end && taskDate > dateFilter.value.end) return;
       }
-
-      return true;
+      
+      const status = t.status || "pendente";
+      if (result[status]) {
+        result[status].push(t);
+      }
     });
-  };
 
+    return result;
+  });
 
-  const tasksByColumn = (status: TaskStatus) => filtered().filter((t) => t.status === status);
-  const cancelledTasks = () => filtered().filter((t) => t.status === "cancelado");
-
-  // ─── Render ─────────────────────────────────────────────────────────────────
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
-
       <div class={styles.tarefasContainer}>
-        {/* ── Header ──────────────────────────────────────────────────────── */}
         <header class={styles.header}>
           <h1 class={styles.headerTitle}>Tarefas</h1>
         </header>
 
         <main class={styles.content}>
-          {/* ── Toolbar ─────────────────────────────────────────────────── */}
           <div class={styles.toolbar}>
-            {/* ── Filtros ─────────────────────────────────── */}
             <div class={styles.toolbarGroup}>
               <div class={styles.searchWrapper}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -281,7 +250,6 @@ export default component$(() => {
               </button>
             </div>
 
-            {/* ── Ações ───────────────────────────────────── */}
             <div class={styles.toolbarGroup}>
               <button class={styles.toolbarBtn} onClick$={openCreateModal}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -307,92 +275,86 @@ export default component$(() => {
             </div>
           </div>
 
-          {errorMsg.value && (
-            <p class={styles.errorMsg}>{errorMsg.value}</p>
-          )}
+          {errorMsg.value && <p class={styles.errorMsg}>{errorMsg.value}</p>}
 
-          {/* ── Kanban ──────────────────────────────────────────────────── */}
           {!showCancelled.value ? (
             <div class={styles.kanbanBoard}>
-              {COLUMNS.map((col) => (
-                <div
-                  key={col.key}
-                  class={[
-                    styles.kanbanColumn,
-                    dragOverColumn.value === col.key ? styles.columnDragOver : "",
-                  ]}
-                  preventdefault:dragover
-                  onDragOver$={() => { if (draggedTaskId.value) dragOverColumn.value = col.key; }}
-                  onDragLeave$={(e) => {
-                    const related = e.relatedTarget as Node | null;
-                    if (!related || !(e.currentTarget as HTMLElement).contains(related)) {
-                      if (dragOverColumn.value === col.key) dragOverColumn.value = "";
-                    }
-                  }}
-                  preventdefault:drop
-                  onDrop$={() => {
-                    const id = draggedTaskId.value;
-                    dragOverColumn.value = "";
-                    draggedTaskId.value = "";
-                    if (!id) return;
+              {COLUMNS.map((col) => {
+                const columnTasks = groupedTasks.value[col.key] || [];
+                return (
+                  <div
+                    key={col.key}
+                    class={[styles.kanbanColumn, dragOverColumn.value === col.key ? styles.columnDragOver : ""]}
+                    preventdefault:dragover
+                    onDragOver$={() => { if (draggedTaskId.value) dragOverColumn.value = col.key; }}
+                    onDragLeave$={(e) => {
+                      const related = e.relatedTarget as Node | null;
+                      if (!related || !(e.currentTarget as HTMLElement).contains(related)) {
+                        if (dragOverColumn.value === col.key) dragOverColumn.value = "";
+                      }
+                    }}
+                    preventdefault:drop
+                    onDrop$={() => {
+                      const id = draggedTaskId.value;
+                      dragOverColumn.value = "";
+                      draggedTaskId.value = "";
+                      if (!id) return;
 
-                    if (col.key === "agendado") {
-                      schedulingTaskId.value = id;
-                      scheduleModalOpen.value = true;
-                    } else {
-                      moveTask(id, col.key);
-                    }
-                  }}
-                >
-                  <div class={styles.columnHeader}>
-                    <span class={styles.columnTitle}>{col.label}</span>
-                  </div>
+                      if (col.key === "agendado") {
+                        schedulingTaskId.value = id;
+                        scheduleModalOpen.value = true;
+                      } else {
+                        moveTask(id, col.key);
+                      }
+                    }}
+                  >
+                    <div class={styles.columnHeader}>
+                      <span class={styles.columnTitle}>{col.label}</span>
+                    </div>
 
-                  <div class={styles.columnBody}>
-                    {isLoading.value ? (
-                      <div class={styles.placeholder}>Carregando...</div>
-                    ) : tasksByColumn(col.key).length === 0 ? (
-                      <div class={styles.placeholder}></div>
-                    ) : (
-                      tasksByColumn(col.key).map((task) => (
-                        <TaskCard
-                          key={task.id}
-                          task={task}
-                          draggable={true}
-                          isDragging={draggedTaskId.value === task.id}
-                          onDragStart$={() => (draggedTaskId.value = task.id)}
-                          onDragEnd$={() => {
-                            draggedTaskId.value = "";
-                            dragOverColumn.value = "";
-                          }}
-                          onEdit$={() => openEditModal(task)}
-                          onAdvance$={() => advanceStatus(task)}
-                          onCancel$={() => cancelTask(task.id)}
-                          onToggleEtapa$={(idx: number) => toggleEtapa(task.id, idx)}
-                        />
-                      ))
-                    )}
+                    <div class={styles.columnBody}>
+                      {isLoading.value ? (
+                        <div class={styles.placeholder}>Carregando...</div>
+                      ) : columnTasks.length === 0 ? (
+                        <div class={styles.placeholder}></div>
+                      ) : (
+                        columnTasks.map((task) => (
+                          <TaskCard
+                            key={task.id}
+                            task={task}
+                            draggable={true}
+                            isDragging={draggedTaskId.value === task.id}
+                            onDragStart$={() => (draggedTaskId.value = task.id)}
+                            onDragEnd$={() => {
+                              draggedTaskId.value = "";
+                              dragOverColumn.value = "";
+                            }}
+                            onEdit$={() => openEditModal(task)}
+                            onAdvance$={() => advanceStatus(task)}
+                            onCancel$={() => openConfirm("cancel", task.id, "Cancelar tarefa", "Tem certeza que deseja cancelar esta tarefa?")}
+                            onToggleEtapa$={(idx: number) => toggleEtapa(task.id, idx)}
+                          />
+                        ))
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
-            /* ── Canceladas ─────────────────────────────────────────────── */
             <div class={styles.cancelledView}>
               <h2 class={styles.cancelledTitle}>Tarefas canceladas</h2>
-              {cancelledTasks().length === 0 ? (
-                <p class={styles.placeholder}>
-                  Nenhuma tarefa cancelada. (Tarefas excluídas não ficam armazenadas.)
-                </p>
+              {groupedTasks.value["cancelado"].length === 0 ? (
+                <p class={styles.placeholder}>Nenhuma tarefa cancelada.</p>
               ) : (
                 <div class={styles.cancelledList}>
-                  {cancelledTasks().map((task) => (
+                  {groupedTasks.value["cancelado"].map((task) => (
                     <TaskCard
                       key={task.id}
                       task={task}
                       onEdit$={() => openEditModal(task)}
                       onAdvance$={() => restoreTask(task.id)}
-                      onCancel$={() => deleteTask(task.id)}
+                      onCancel$={() => openConfirm("delete", task.id, "Excluir tarefa", "Excluir permanentemente esta tarefa?")}
                       onToggleEtapa$={(idx: number) => toggleEtapa(task.id, idx)}
                     />
                   ))}
@@ -403,7 +365,6 @@ export default component$(() => {
         </main>
       </div>
 
-      {/* ── Modal ─────────────────────────────────────────────────────────── */}
       <TaskModal
         isOpen={isModalOpen.value}
         onClose$={() => (isModalOpen.value = false)}
@@ -436,12 +397,25 @@ export default component$(() => {
           scheduleModalOpen.value = false;
           schedulingTaskId.value = "";
         }}
-        onConfirm$={async (_date, _description) => {
-          // Por enquanto só move — o campo de data você adiciona depois no backend
+        onConfirm$={async (date) => {
           scheduleModalOpen.value = false;
           const id = schedulingTaskId.value;
           schedulingTaskId.value = "";
-          if (id) await moveTask(id, "agendado");
+          if (!id) return;
+
+          const task = tasks.value.find((t) => t.id === id);
+          if (!task) return;
+
+          const completeAt = date ? `${date}T00:00:00` : null;
+          const updated = { ...task, status: "agendado" as TaskStatus, completeAt };
+          tasks.value = tasks.value.map((t) => (t.id === id ? updated : t));
+
+          try {
+            await persistTask(updated);
+          } catch (e: any) {
+            errorMsg.value = e.message;
+            await fetchTasks();
+          }
         }}
       />
 

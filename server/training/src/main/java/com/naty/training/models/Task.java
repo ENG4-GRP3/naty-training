@@ -49,7 +49,7 @@ public class Task implements Serializable {
     private LocalDateTime createdAt;
 
     @Column(name = "completeAt")
-    @UpdateTimestamp
+    // @UpdateTimestamp
     private LocalDateTime completeAt;
 
     @Column(name = "status", nullable = false, length = 20)

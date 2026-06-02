@@ -71,6 +71,7 @@ public class TaskService {
         task.setDepartment(request.department());
         task.setStatus(request.status());
         task.setBusiness(resolveBusiness(request.businessId()));
+        task.setCompleteAt(request.completeAt());
     }
 
     private Business resolveBusiness(UUID businessId) {
