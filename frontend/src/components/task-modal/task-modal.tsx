@@ -25,6 +25,7 @@ export interface TaskPayload {
   step: string;
   department: string;
   status: TaskStatus;
+  complete_at?: string | null;
 }
 
 export interface TaskModalProps {
@@ -37,11 +38,6 @@ export interface TaskModalProps {
 interface Etapa {
   name: string;
   done: boolean;
-}
-
-interface DataItem {
-  date: string;
-  description: string;
 }
 
 export const encodeEtapas = (etapas: Etapa[]): string =>
@@ -63,10 +59,7 @@ export const encodeFilas = (filas: string[]): string => filas.join(",");
 
 export const decodeFilas = (raw: string | null | undefined): string[] => {
   if (!raw) return [];
-  return raw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  return raw.split(",").map((s) => s.trim()).filter(Boolean);
 };
 
 export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initialTask }) => {
@@ -75,20 +68,17 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
   const business = useSignal("");
   const businessId = useSignal("");
   const newEtapa = useSignal("");
-  const newDataDescription = useSignal("");
-  const newDataDate = useSignal("");
   const newFilaName = useSignal("");
+  const scheduleDate = useSignal("");
 
   const isCompanyModalOpen = useSignal(false);
   const etapas = useSignal<Etapa[]>([]);
-  const datas = useSignal<DataItem[]>([]);
   const availableFilas = useSignal<string[]>([...DEFAULT_FILAS]);
   const selectedFilas = useSignal<string[]>([]);
 
   const isSaving = useSignal(false);
   const errorMsg = useSignal("");
 
-  // Reset form when modal opens / initialTask changes
   useTask$(({ track }) => {
     track(() => isOpen);
     track(() => initialTask?.id);
@@ -101,24 +91,24 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       business.value = initialTask.business ?? "";
       businessId.value = initialTask.businessId ?? "";
       etapas.value = decodeEtapas(initialTask.step);
+      scheduleDate.value = initialTask.complete_at ? initialTask.complete_at.slice(0, 10) : "";
+      
       const filas = decodeFilas(initialTask.department);
       selectedFilas.value = filas.length ? filas : [...DEFAULT_FILAS.slice(0, 4)];
-      const merged = Array.from(new Set([...DEFAULT_FILAS, ...filas]));
-      availableFilas.value = merged;
+      availableFilas.value = Array.from(new Set([...DEFAULT_FILAS, ...filas]));
     } else {
       taskName.value = "";
       responsible.value = "";
       business.value = "";
       businessId.value = "";
       etapas.value = [];
-      datas.value = [];
+      scheduleDate.value = "";
       selectedFilas.value = [...DEFAULT_FILAS.slice(0, 4)];
       availableFilas.value = [...DEFAULT_FILAS];
     }
+
     errorMsg.value = "";
     newEtapa.value = "";
-    newDataDescription.value = "";
-    newDataDate.value = "";
     newFilaName.value = "";
   });
 
@@ -137,76 +127,38 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
     etapas.value = etapas.value.filter((_, i) => i !== idx);
   });
 
-  const addData: QRL<() => void> = $(() => {
-    const desc = newDataDescription.value.trim();
-    const date = newDataDate.value.trim();
-    if (!desc || !date) return;
-    datas.value = [...datas.value, { date, description: desc }];
-    newDataDescription.value = "";
-    newDataDate.value = "";
-  });
-
-  const removeData: QRL<(idx: number) => void> = $((idx: number) => {
-    datas.value = datas.value.filter((_, i) => i !== idx);
-  });
-
   const toggleFila: QRL<(name: string) => void> = $((name: string) => {
     selectedFilas.value = selectedFilas.value.includes(name)
       ? selectedFilas.value.filter((f) => f !== name)
       : [...selectedFilas.value, name];
   });
 
-  const removeFila: QRL<(name: string) => void> = $((name: string) => {
-    availableFilas.value = availableFilas.value.filter((f) => f !== name);
-    selectedFilas.value = selectedFilas.value.filter((f) => f !== name);
-  });
-
   const addFila: QRL<() => void> = $(() => {
     const v = newFilaName.value.trim();
     if (!v) return;
-    if (!availableFilas.value.includes(v)) {
-      availableFilas.value = [...availableFilas.value, v];
-    }
-    if (!selectedFilas.value.includes(v)) {
-      selectedFilas.value = [...selectedFilas.value, v];
-    }
+    if (!availableFilas.value.includes(v)) availableFilas.value = [...availableFilas.value, v];
+    if (!selectedFilas.value.includes(v)) selectedFilas.value = [...selectedFilas.value, v];
     newFilaName.value = "";
   });
 
   const handleSave = $(async () => {
-    if (!taskName.value.trim()) {
-      errorMsg.value = "Informe o nome da tarefa.";
-      return;
-    }
-
-    if (!businessId.value.trim()) {
-      errorMsg.value = "Selecione uma empresa para a tarefa.";
-      return;
-    }
-
-    if (datas.value.length === 0) {
-      errorMsg.value = "Adicione pelo menos uma data.";
-      return;
-    }
-
-    if (selectedFilas.value.length === 0) {
-      errorMsg.value = "Selecione pelo menos uma fila.";
-      return;
-    }
+    if (!taskName.value.trim()) return (errorMsg.value = "Informe o nome da tarefa.");
+    if (!businessId.value.trim()) return (errorMsg.value = "Selecione uma empresa para a tarefa.");
+    if (selectedFilas.value.length === 0) return (errorMsg.value = "Selecione pelo menos uma fila.");
 
     isSaving.value = true;
     errorMsg.value = "";
 
     try {
       const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-
       const allDone = etapas.value.length > 0 && etapas.value.every((e) => e.done);
-      const status: TaskStatus =
-        initialTask?.status && !allDone
+      const defaultStatus: TaskStatus = scheduleDate.value ? "agendado" : "pendente";
+
+      const status: TaskStatus = allDone
+        ? "concluido"
+        : initialTask?.status && !["pendente", "agendado"].includes(initialTask.status)
           ? initialTask.status
-          : allDone
-            ? "concluido"
-            : initialTask?.status ?? "pendente";
+          : defaultStatus;
 
       const payload = {
         name: taskName.value.trim(),
@@ -215,6 +167,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
         step: encodeEtapas(etapas.value),
         department: encodeFilas(selectedFilas.value),
         status,
+        completeAt: scheduleDate.value ? `${scheduleDate.value}T00:00:00` : null,
       };
 
       const isEdit = Boolean(initialTask?.id);
@@ -243,7 +196,6 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
   return (
     <div class={styles.overlay}>
       <div class={styles.modal}>
-        {/* Header */}
         <div class={styles.header}>
           <div class={styles.headerLeft}>
             <div class={styles.iconWrapper}>
@@ -273,73 +225,40 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
           </div>
         </div>
 
-        {/* Title banner */}
         <div class={styles.titleBanner}>
-          <input
-            class={styles.titleInput}
-            type="text"
-            placeholder="Nome da tarefa"
-            bind:value={taskName}
-            disabled={isSaving.value}
-          />
+          <input class={styles.titleInput} type="text" placeholder="Nome da tarefa" bind:value={taskName} disabled={isSaving.value} />
         </div>
 
         {errorMsg.value && <div class={styles.errorMsg}>{errorMsg.value}</div>}
 
-        {/* Body */}
         <div class={styles.body}>
-          {/* Left column */}
           <div class={styles.leftCol}>
             <div class={styles.fieldGroup}>
               <label class={styles.fieldLabel}>Responsável</label>
-              <input
-                class={styles.textInput}
-                type="text"
-                placeholder="Nome do responsável"
-                bind:value={responsible}
-                disabled={isSaving.value}
-              />
+              <input class={styles.textInput} type="text" placeholder="Nome do responsável" bind:value={responsible} disabled={isSaving.value} />
             </div>
 
             <div class={styles.fieldGroup}>
-              <label class={styles.fieldLabel}>
-                Empresa
-                {/*
-                <span class={styles.editIcon} onClick$={() => { if (!isSaving.value) isCompanyModalOpen.value = true; }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                  </svg>
-                </span>
-                */}
-              </label>
-              <div 
-                class={styles.textSelect} 
-                style={{ display: "flex", alignItems: "center", minHeight: "38px" }}
-                onClick$={() => { if (!isSaving.value) isCompanyModalOpen.value = true; }}
-              >
+              <label class={styles.fieldLabel}>Empresa</label>
+              <div class={styles.textSelect} style={{ display: "flex", alignItems: "center", minHeight: "38px" }} onClick$={() => { if (!isSaving.value) isCompanyModalOpen.value = true; }}>
                 {business.value || <span>Selecione uma empresa...</span>}
               </div>
             </div>
 
             <div class={styles.fieldGroup}>
+              <label class={styles.fieldLabel}>Data de Agendamento</label>
+              <input class={styles.dateInput} type="date" bind:value={scheduleDate} disabled={isSaving.value} />
+            </div>
+
+            <div class={styles.fieldGroup}>
               <label class={styles.fieldLabel}>Etapas</label>
               <div class={styles.itemList} style={{ maxHeight: "70px", overflowY: "auto", paddingRight: "8px" }}>
-                {etapas.value.length === 0 && (
-                  <div class={styles.emptyHint}>Nenhuma etapa adicionada.</div>
-                )}
+                {etapas.value.length === 0 && <div class={styles.emptyHint}>Nenhuma etapa adicionada.</div>}
                 {etapas.value.map((e, idx) => (
                   <div class={styles.listRow} key={idx}>
                     <label class={styles.checkRow}>
-                      <input
-                        type="checkbox"
-                        checked={e.done}
-                        onChange$={() => toggleEtapa(idx)}
-                        disabled={isSaving.value}
-                      />
-                      <span class={e.done ? styles.checkedText : ""}>
-                        {idx + 1}. {e.name}
-                      </span>
+                      <input type="checkbox" checked={e.done} onChange$={() => toggleEtapa(idx)} disabled={isSaving.value} />
+                      <span class={e.done ? styles.checkedText : ""}>{idx + 1}. {e.name}</span>
                     </label>
                     <button class={styles.removeBtn} onClick$={() => removeEtapa(idx)} disabled={isSaving.value} aria-label="Remover">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -358,11 +277,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
                   placeholder="Nome da Etapa"
                   bind:value={newEtapa}
                   disabled={isSaving.value}
-                  onKeyDown$={(e) => {
-                    if ((e as KeyboardEvent).key === "Enter") {
-                      addEtapa();
-                    }
-                  }}
+                  onKeyDown$={(e) => { if ((e as KeyboardEvent).key === "Enter") addEtapa(); }}
                 />
                 <button class={styles.addBtn} onClick$={addEtapa} disabled={isSaving.value}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -374,79 +289,23 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
                 </button>
               </div>
             </div>
-
-            <div class={styles.fieldGroup}>
-              <label class={styles.fieldLabel}>Datas</label>
-              <div class={styles.itemList} style={{ maxHeight: "70px", overflowY: "auto", paddingRight: "8px" }}>
-                {datas.value.length === 0 && (
-                  <div class={styles.emptyHint}>Nenhuma data adicionada.</div>
-                )}
-                {datas.value.map((d, idx) => (
-                  <div class={styles.listRow} key={idx}>
-                    <span>
-                      {d.date} - {d.description}
-                    </span>
-                    <button class={styles.removeBtn} onClick$={() => removeData(idx)} disabled={isSaving.value} aria-label="Remover">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="15" y1="9" x2="9" y2="15"></line>
-                        <line x1="9" y1="9" x2="15" y2="15"></line>
-                      </svg>
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <div class={styles.addRow}>
-                <input
-                  class={styles.textInput}
-                  type="text"
-                  placeholder="Nome da Data"
-                  bind:value={newDataDescription}
-                  disabled={isSaving.value}
-                />
-                <input
-                  class={styles.dateInput}
-                  type="date"
-                  bind:value={newDataDate}
-                  disabled={isSaving.value}
-                />
-                <button class={styles.addBtn} onClick$={addData} disabled={isSaving.value}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                  </svg>
-                  <span class={styles.separator}>|</span>
-                  <span>Adicionar</span>
-                </button>
-              </div>
-            </div>
           </div>
 
-          {/* Right column - Filas */}
           <div class={styles.rightCol}>
             <h3 class={styles.colTitle}>Cadastro de FILAS</h3>
-
             <div class={styles.subGroup}>
               <label class={styles.fieldLabel}>Disponíveis</label>
               <div class={styles.filasList} style={{ maxHeight: "250px", overflowY: "auto", paddingRight: "8px" }}>
                 {availableFilas.value.map((fila) => (
                   <div class={styles.filaRow} key={fila}>
                     <label class={styles.checkRow}>
-                      <input
-                        type="checkbox"
-                        checked={selectedFilas.value.includes(fila)}
-                        onChange$={() => toggleFila(fila)}
-                        disabled={isSaving.value}
-                      />
-                      <span style={{ color: FILA_COLORS[fila] || "#2b3674", fontWeight: 500 }}>
-                        {fila}
-                      </span>
+                      <input type="checkbox" checked={selectedFilas.value.includes(fila)} onChange$={() => toggleFila(fila)} disabled={isSaving.value} />
+                      <span style={{ color: FILA_COLORS[fila] || "#2b3674", fontWeight: 500 }}>{fila}</span>
                     </label>
                   </div>
                 ))}
               </div>
             </div>
-
             <div class={styles.subGroup}>
               <label class={styles.fieldLabel}>Adicionar</label>
               <div class={styles.addRow}>
@@ -456,11 +315,7 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
                   placeholder="Nome"
                   bind:value={newFilaName}
                   disabled={isSaving.value}
-                  onKeyDown$={(e) => {
-                    if ((e as KeyboardEvent).key === "Enter") {
-                      addFila();
-                    }
-                  }}
+                  onKeyDown$={(e) => { if ((e as KeyboardEvent).key === "Enter") addFila(); }}
                 />
                 <button class={styles.addBtn} onClick$={addFila} disabled={isSaving.value}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -476,7 +331,6 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
         </div>
       </div>
 
-      {/* Modal de Seleção de Empresa */}
       <CompanySelectModal
         isOpen={isCompanyModalOpen.value}
         onClose$={() => isCompanyModalOpen.value = false}

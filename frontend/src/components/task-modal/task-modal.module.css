@@ -15,8 +15,6 @@
   padding: 20px;
 }
 
-
-
 .modal {
   background: white;
   width: 95%;
@@ -250,7 +248,18 @@
   box-shadow: 0 0 0 2px rgba(57, 223, 183, 0.2);
 }
 
-.textSelect{
+/* Data de Agendamento sozinha no fieldGroup — tamanho compacto */
+.fieldGroup .dateInput {
+  flex: none;
+  width: 100%;
+}
+
+/* Data dentro do addRow (junto com outros inputs/botão) */
+.addRow .dateInput {
+  flex: 0 0 150px;
+}
+
+.textSelect {
   flex: 1;
   padding: 10px 12px;
   border-radius: 8px;
@@ -349,10 +358,6 @@
   align-items: center;
 }
 
-.dateInput {
-  flex: 0 0 150px;
-}
-
 .addBtn {
   display: flex;
   align-items: center;
@@ -420,7 +425,11 @@
     flex-wrap: wrap;
   }
 
-  .dateInput {
+  .addRow .dateInput {
     flex: 1 1 100%;
+  }
+
+  .fieldGroup .dateInput {
+    width: 100%;
   }
 }
