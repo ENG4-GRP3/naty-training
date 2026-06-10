@@ -50,6 +50,41 @@ const mapTask = (t: any): DashboardTask => {
   };
 };
 
+/** Um evento da linha do tempo (trilha de auditoria) vindo de GET /history. */
+export interface AuditEvent {
+  id: string;
+  taskName: string;
+  business: string;
+  actor: string;
+  action: string;
+  description: string;
+  status: string;
+  statusColor: string;
+  day: string;
+  time: string;
+  dateLong: string;
+}
+
+/** Mapeia o payload de AuditEventResponse para AuditEvent. */
+const mapEvent = (e: any): AuditEvent => {
+  const dateObj = new Date(e.at);
+  const valid = !isNaN(dateObj.getTime());
+
+  return {
+    id:          String(e.rev ?? Math.random()),
+    taskName:    e.taskName || "Tarefa",
+    business:    e.business || "Empresa não informada",
+    actor:       e.actor || "system",
+    action:      e.action || "UPDATED",
+    description: e.description || "",
+    status:      e.status || "pendente",
+    statusColor: getStatusColor(e.status),
+    day:         valid ? String(dateObj.getDate()).padStart(2, "0") : "00",
+    time:        valid ? dateObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "",
+    dateLong:    valid ? dateObj.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : "",
+  };
+};
+
 export default component$(() => {
   const isNavbarCollapsed = useContext(NavbarContext);
   const activeTab          = useSignal<string>("Todas");
@@ -58,6 +93,11 @@ export default component$(() => {
   const tasksData          = useSignal<DashboardTask[]>([]);
   const isLoading          = useSignal(true);
   const errorMsg           = useSignal("");
+
+  // Linha do tempo / trilha de auditoria (GET /history)
+  const historyData        = useSignal<AuditEvent[]>([]);
+  const isHistoryLoading   = useSignal(true);
+  const historyError       = useSignal("");
   
   // Signals para os filtros
   const dateFilter          = useSignal<{ start: string; end: string } | null>(null);
@@ -91,9 +131,40 @@ export default component$(() => {
     }
   });
 
+  // ─── Fetch da linha do tempo (auditoria) ──────────────────────────────────
+  const fetchHistory = $(async (company: Company | null, dates: { start: string; end: string } | null) => {
+    isHistoryLoading.value = true;
+    historyError.value = "";
+    try {
+      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
+      const headers: HeadersInit = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+
+      const params = new URLSearchParams();
+      if (company) params.set("businessId", company.id);
+      if (dates?.start) params.set("from", dates.start);
+      if (dates?.end) params.set("to", dates.end);
+      params.set("size", "100");
+
+      const res = await fetch(`${API_URL}/history?${params.toString()}`, { headers });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      historyData.value = (await res.json()).map(mapEvent);
+    } catch (e: any) {
+      historyError.value = "Erro ao carregar histórico: " + e.message;
+    } finally {
+      isHistoryLoading.value = false;
+    }
+  });
+
   // Carregamento inicial da página
   useVisibleTask$(async () => {
-    await fetchTasksData(activeCompanyFilter.value);
+    await Promise.all([
+      fetchTasksData(activeCompanyFilter.value),
+      fetchHistory(activeCompanyFilter.value, dateFilter.value),
+    ]);
   });
 
   // ─── Derived data ─────────────────────────────────────────────────────────
@@ -183,16 +254,18 @@ export default component$(() => {
         {/* ── Content ───────────────────────────────────────────────────── */}
         <div class={styles.contentGrid}>
 
-          {/* Timeline */}
+          {/* Timeline — trilha de auditoria (linha do tempo de implantação) */}
           <div class={styles.timelineContainer}>
             <div class={styles.timelineScroll}>
-              {isLoading.value ? (
-                <div style={{ padding: "1rem", color: "#666" }}>Carregando tasks...</div>
-              ) : filteredData.value.length === 0 ? (
-                <div style={{ padding: "1rem", color: "#666" }}>Nenhuma task encontrada para este filtro.</div>
+              {isHistoryLoading.value ? (
+                <div style={{ padding: "1rem", color: "#666" }}>Carregando histórico...</div>
+              ) : historyError.value ? (
+                <div style={{ padding: "1rem", color: "red" }}>{historyError.value}</div>
+              ) : historyData.value.length === 0 ? (
+                <div style={{ padding: "1rem", color: "#666" }}>Nenhum evento encontrado para este filtro.</div>
               ) : (
-                filteredData.value.map((item, index) => (
-                  <div class={styles.timelineItem} key={item.id || index}>
+                historyData.value.map((item) => (
+                  <div class={styles.timelineItem} key={item.id}>
                     <div class={styles.timelineLine} />
                     <div class={styles.timelineMarker}>
                       <span class={styles.markerDay}>{item.day}</span>
@@ -200,12 +273,12 @@ export default component$(() => {
                     <div class={styles.timelineCard}>
                       <div class={styles.cardHeader} style={{ background: item.statusColor }}>
                         <div class={styles.cardTitleArea}>
-                          <span class={styles.cardTitle}>{item.name}</span>
+                          <span class={styles.cardTitle}>{item.taskName}</span>
                           <span class={styles.cardSubtitle}>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style={{ marginRight: "4px" }}>
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
                             </svg>
-                            {item.company}
+                            {item.business}
                           </span>
                         </div>
                         <span class={styles.statusBadge} style={{ color: item.statusColor }}>
@@ -214,54 +287,28 @@ export default component$(() => {
                       </div>
 
                       <div class={styles.cardBody}>
-                        {item.description
-                          ? item.description.split("|").filter(Boolean).map((piece, i) => {
-                              const idx  = piece.indexOf("::");
-                              const done = piece.slice(0, idx) === "1";
-                              const name = idx === -1 ? piece : piece.slice(idx + 2);
-                              return (
-                                <p key={i} class={styles.cardText} style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                                  <span style={{
-                                    display: "inline-flex", alignItems: "center", justifyContent: "center",
-                                    width: "16px", height: "16px", borderRadius: "4px", flexShrink: 0,
-                                    border:     done ? "none"        : "1.5px solid #cbd5e0",
-                                    background: done ? "#5edb32"     : "transparent",
-                                  }}>
-                                    {done && (
-                                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                                        <path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                                      </svg>
-                                    )}
-                                  </span>
-                                  <span style={{ textDecoration: done ? "line-through" : "none", color: done ? "#94a3b8" : "#475569" }}>
-                                    {name}
-                                  </span>
-                                </p>
-                              );
-                            })
-                          : <p class={styles.cardText} style={{ color: "#a3aed0" }}>Sem etapas definidas.</p>
-                        }
+                        <p class={styles.cardText} style={{ color: "#475569" }}>
+                          <strong>{item.actor}</strong> {item.description}
+                        </p>
                       </div>
 
-                      {(item.time || item.user) && (
-                        <div class={styles.cardFooter}>
-                          <div class={styles.footerLeft}>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                              <line x1="16" y1="2" x2="16" y2="6" />
-                              <line x1="8"  y1="2" x2="8"  y2="6" />
-                              <line x1="3"  y1="10" x2="21" y2="10" />
-                            </svg>
-                            <span>Data: {item.dateLong}</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                              <circle cx="12" cy="7" r="4" />
-                            </svg>
-                            <span>Responsável: {item.user}</span>
-                          </div>
-                          <div class={styles.footerRight}>{item.time}</div>
+                      <div class={styles.cardFooter}>
+                        <div class={styles.footerLeft}>
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8"  y1="2" x2="8"  y2="6" />
+                            <line x1="3"  y1="10" x2="21" y2="10" />
+                          </svg>
+                          <span>{item.dateLong}</span>
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                          </svg>
+                          <span>{item.actor}</span>
                         </div>
-                      )}
+                        <div class={styles.footerRight}>{item.time}</div>
+                      </div>
                     </div>
                   </div>
                 ))
@@ -382,21 +429,25 @@ export default component$(() => {
         isOpen={isCompanyModalOpen.value}
         activeFilter={activeCompanyFilter.value}
         onClose$={() => (isCompanyModalOpen.value = false)}
-        onApply$={async (selectedCompany) => { 
+        onApply$={async (selectedCompany) => {
           isCompanyModalOpen.value = false;
           activeCompanyFilter.value = selectedCompany;
           currentPage.value = 1; // Volta para a primeira página ao aplicar o filtro
-          await fetchTasksData(selectedCompany); // Aciona o novo fetch com o ID da empresa ou null
+          await Promise.all([
+            fetchTasksData(selectedCompany),        // KPIs + tabela
+            fetchHistory(selectedCompany, dateFilter.value), // linha do tempo
+          ]);
         }}
       />
       <DateFilterModal
         isOpen={isDateModalOpen.value}
         activeFilter={dateFilter.value}
         onClose$={() => (isDateModalOpen.value = false)}
-        onApply$={(start, end) => {
+        onApply$={async (start, end) => {
           dateFilter.value  = start || end ? { start, end } : null;
           currentPage.value = 1;
           isDateModalOpen.value = false;
+          await fetchHistory(activeCompanyFilter.value, dateFilter.value); // recarrega a linha do tempo (filtro server-side)
         }}
       />
     </div>

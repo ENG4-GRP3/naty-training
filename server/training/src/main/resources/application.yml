@@ -11,6 +11,9 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         show-sql: false
+        envers:
+          # Keep the last entity snapshot on DELETE so the timeline can show "task X was deleted" with full data.
+          store_data_at_delete: true
 security:
   jwt:
     token:
