@@ -4,6 +4,7 @@ import type { DocumentHead } from "@builder.io/qwik-city";
 import styles from "./profile.module.css";
 
 import { NavbarContext } from "../../../context/navbar-context";
+import { apiFetch } from "../../../utils/api";
 
 // 1. INTERFACE: O molde exato que o Backend vai te devolver no futuro
 interface User {
@@ -53,7 +54,7 @@ export default component$(() => {
     }
 
     // 2. Checa o token antes do try
-    const token = localStorage.getItem("accessToken");
+    const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
     if (!token) {
       isLoading.value = false;
       return;
@@ -64,12 +65,10 @@ export default component$(() => {
       setTimeout(() => resolve(null), 4000)
     );
 
-    // 4. Tenta buscar do backend
+    // 4. Tenta buscar do backend (apiFetch renova o token se expirar)
     try {
       const result = await Promise.race([
-        fetch("http://localhost:8080/user/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
+        apiFetch("/user/me"),
         fetchTimeout,
       ]);
 

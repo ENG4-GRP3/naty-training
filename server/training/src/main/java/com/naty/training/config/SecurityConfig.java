@@ -17,7 +17,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder.SecretKeyFactoryAlgorithm;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.HttpStatus;
 
 import com.naty.training.securityJwt.JwtTokenFilter;
 import com.naty.training.securityJwt.JwtTokenProvider;
@@ -71,6 +73,9 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/users").permitAll()
                         .anyRequest().authenticated())
+                // Missing/expired token -> 401 (so the SPA can refresh); role failures stay 403.
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .cors(cors -> cors.configure(http))
                 .build();

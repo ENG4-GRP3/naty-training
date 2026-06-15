@@ -12,8 +12,7 @@ import type { Business } from "../../../utils/types";
 import type { FilterOption } from "../../../utils/empresaConfig";
 
 import { NavbarContext } from "../../../context/navbar-context";
-
-const API_URL = "http://localhost:8080";
+import { apiFetch, API_URL } from "../../../utils/api";
 
 /** Capitaliza a primeira letra de uma string */
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -33,12 +32,8 @@ export default component$(() => {
   // ─── Fetch ────────────────────────────────────────────────────────────────
   useVisibleTask$(async () => {
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const res = await fetch(`${API_URL}/business`, {
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+      const res = await apiFetch(`${API_URL}/business`, {
+        headers: { "Content-Type": "application/json" },
       });
       if (!res.ok) throw new Error(`Erro ${res.status}`);
       businesses.value = await res.json();
@@ -69,10 +64,8 @@ export default component$(() => {
   const handleDelete = $(async () => {
     if (!deletingBusiness.value) return;
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const res = await fetch(`${API_URL}/business/${deletingBusiness.value.id}`, {
+      const res = await apiFetch(`${API_URL}/business/${deletingBusiness.value.id}`, {
         method: "DELETE",
-        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       });
       if (!res.ok) throw new Error(`Erro ${res.status}`);
       businesses.value = businesses.value.filter((b) => b.id !== deletingBusiness.value!.id);

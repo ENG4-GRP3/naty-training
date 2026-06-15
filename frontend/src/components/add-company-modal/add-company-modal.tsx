@@ -1,7 +1,6 @@
 import { component$, useSignal, useTask$, type PropFunction, $ } from "@builder.io/qwik";
 import styles from "./add-company-modal.module.css";
-
-const API_URL = "http://localhost:8080";
+import { apiFetch, API_URL } from "../../utils/api";
 
 const formatCNPJ = (value: string) => {
   let v = value.replace(/\D/g, "");
@@ -93,8 +92,6 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
     errorMsg.value = "";
 
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-
       const payload = {
         name:      nome.value,
         cnpj:      cnpj.value.replace(/\D/g, ""), // Retorna apenas números para API (Sem formatação)
@@ -108,12 +105,9 @@ export default component$<AddCompanyModalProps>(({ isOpen, onClose$, editingBusi
       const url    = isEditing ? `${API_URL}/business/${editingBusiness!.id}` : `${API_URL}/business`;
       const method = isEditing ? "PUT" : "POST";
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 

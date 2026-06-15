@@ -1,5 +1,6 @@
 import { component$, PropFunction, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import styles from "./navbar.module.css";
+import { clearSession } from "../../utils/api";
 import { 
   IconDashboard, 
   IconTarefas, 
@@ -93,12 +94,7 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }
           class={styles["settings-btn"]}
           aria-label="Logout"
           onClick$={() => {
-            localStorage.removeItem("accessToken");
-            localStorage.removeItem("username");
-            localStorage.removeItem("refreshToken");
-            sessionStorage.removeItem("accessToken");
-            sessionStorage.removeItem("username");
-            sessionStorage.removeItem("refreshToken");
+            clearSession();
             window.location.href = "/";
           }}
         >

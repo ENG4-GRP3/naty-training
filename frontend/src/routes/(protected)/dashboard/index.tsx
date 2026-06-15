@@ -9,8 +9,8 @@ import { getStatusColor, getStatusBgColor, getStatusHoverBgColor } from "../../.
 import { KPI_CONFIG, TABLE_TABS, TAB_STATUS_MAP } from "../../../utils/kpiConfig";
 
 import { NavbarContext } from "../../../context/navbar-context";
+import { apiFetch, API_URL } from "../../../utils/api";
 
-const API_URL = "http://localhost:8080";
 const PAGE_SIZE = 15;
 
 export interface DashboardTask {
@@ -109,18 +109,14 @@ export default component$(() => {
     isLoading.value = true;
     errorMsg.value = "";
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      };
-
       // endpoint baseado na existência do filtro
-      const endpoint = company 
-        ? `${API_URL}/task/filter/${company.id}` 
+      const endpoint = company
+        ? `${API_URL}/task/filter/${company.id}`
         : `${API_URL}/task`;
 
-      const res = await fetch(endpoint, { headers });
+      const res = await apiFetch(endpoint, {
+        headers: { "Content-Type": "application/json" },
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       tasksData.value = (await res.json()).map(mapTask);
@@ -136,19 +132,15 @@ export default component$(() => {
     isHistoryLoading.value = true;
     historyError.value = "";
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      };
-
       const params = new URLSearchParams();
       if (company) params.set("businessId", company.id);
       if (dates?.start) params.set("from", dates.start);
       if (dates?.end) params.set("to", dates.end);
       params.set("size", "100");
 
-      const res = await fetch(`${API_URL}/history?${params.toString()}`, { headers });
+      const res = await apiFetch(`${API_URL}/history?${params.toString()}`, {
+        headers: { "Content-Type": "application/json" },
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       historyData.value = (await res.json()).map(mapEvent);
