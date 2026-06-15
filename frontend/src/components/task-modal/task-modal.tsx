@@ -1,8 +1,7 @@
 import { component$, useSignal, useTask$, type PropFunction, $, type QRL } from "@builder.io/qwik";
 import styles from "./task-modal.module.css";
 import CompanySelectModal from "./company-select-modal";
-
-const API_URL = "http://localhost:8080";
+import { apiFetch, API_URL } from "../../utils/api";
 
 const DEFAULT_FILAS = ["Analista", "Suporte", "Administrador", "Master", "Comercial"];
 
@@ -150,7 +149,6 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
     errorMsg.value = "";
 
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
       const allDone = etapas.value.length > 0 && etapas.value.every((e) => e.done);
       const defaultStatus: TaskStatus = scheduleDate.value ? "agendado" : "pendente";
 
@@ -171,12 +169,9 @@ export default component$<TaskModalProps>(({ isOpen, onClose$, onSaved$, initial
       };
 
       const isEdit = Boolean(initialTask?.id);
-      const res = await fetch(`${API_URL}/task${isEdit ? `/${initialTask!.id}` : ""}`, {
+      const res = await apiFetch(`${API_URL}/task${isEdit ? `/${initialTask!.id}` : ""}`, {
         method: isEdit ? "PUT" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 

@@ -9,8 +9,7 @@ import CompanyFilterModal, { type Company } from "../../../components/company-fi
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 import ScheduleTaskModal from "../../../components/schedule-task-modal/schedule-task-modal";
 import { NavbarContext } from "../../../context/navbar-context";
-
-const API_URL = "http://localhost:8080";
+import { apiFetch, API_URL } from "../../../utils/api";
 
 export default component$(() => {
   const isNavbarCollapsed = useContext(NavbarContext);
@@ -44,12 +43,8 @@ export default component$(() => {
     isLoading.value = true;
     errorMsg.value = "";
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const res = await fetch(`${API_URL}/task`, {
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+      const res = await apiFetch(`${API_URL}/task`, {
+        headers: { "Content-Type": "application/json" },
       });
       if (!res.ok) throw new Error(`Erro ${res.status}`);
       tasks.value = await res.json();
@@ -63,13 +58,9 @@ export default component$(() => {
   useVisibleTask$(async () => { await fetchTasks(); });
 
   const persistTask = $(async (task: TaskRow) => {
-    const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-    const res = await fetch(`${API_URL}/task/${task.id}`, {
+    const res = await apiFetch(`${API_URL}/task/${task.id}`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: task.name,
         responsible: task.responsible,
@@ -447,11 +438,9 @@ export default component$(() => {
           }
 
           if (type === "delete") {
-            const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
             try {
-              const res = await fetch(`${API_URL}/task/${id}`, {
+              const res = await apiFetch(`${API_URL}/task/${id}`, {
                 method: "DELETE",
-                headers: token ? { Authorization: `Bearer ${token}` } : {},
               });
               if (!res.ok) throw new Error(`Erro ${res.status}`);
               tasks.value = tasks.value.filter((t) => t.id !== id);

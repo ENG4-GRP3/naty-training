@@ -1,6 +1,5 @@
 import { component$, useSignal, useVisibleTask$, type PropFunction, $ } from "@builder.io/qwik";
-
-const API_URL = "http://localhost:8080";
+import { apiFetch, API_URL } from "../../utils/api";
 
 interface Business {
   id: string;
@@ -26,12 +25,8 @@ export default component$<CompanySelectModalProps>(({ isOpen, onClose$, onSelect
 
     isLoading.value = true;
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const response = await fetch(`${API_URL}/business`, {
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+      const response = await apiFetch(`${API_URL}/business`, {
+        headers: { "Content-Type": "application/json" },
       });
       if (response.ok) {
         companies.value = await response.json();
