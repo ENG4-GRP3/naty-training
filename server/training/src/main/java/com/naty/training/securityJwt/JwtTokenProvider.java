@@ -31,6 +31,9 @@ public class JwtTokenProvider {
     @Value("${security.jwt.token.expire-length:3600000}")
     private long validityInMilliseconds = 3600000;
 
+    @Value("${security.jwt.token.refresh-expire-length:86400000}")
+    private long refreshValidityInMilliseconds = 86400000;
+
     @Autowired
     private UserDetailsService userDetailsService;
 
@@ -63,7 +66,7 @@ public class JwtTokenProvider {
     }
 
     private String getRefreshToken(String username, Date now, List<String> roles) {
-        Date validityRefreshToken = new Date(now.getTime() + validityInMilliseconds);
+        Date validityRefreshToken = new Date(now.getTime() + refreshValidityInMilliseconds);
         return JWT.create()
                 .withClaim("roles", roles)
                 .withIssuedAt(now)
@@ -86,6 +89,19 @@ public class JwtTokenProvider {
         return new UsernamePasswordAuthenticationToken(userDetails, "", userDetails.getAuthorities());
     }
 
+    /**
+     * Validates a refresh token (signature + expiry are enforced by {@link #decodedToken})
+     * and returns the subject (username). Throws if the token is invalid or expired.
+     */
+    public String getUsernameFromRefreshToken(String refreshToken) {
+        String token = refreshToken;
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring("Bearer ".length());
+        }
+        DecodedJWT decodedJWT = decodedToken(token);
+        return decodedJWT.getSubject();
+    }
+
     public String resolveToken(HttpServletRequest req) {
         String bearerToken = req.getHeader("Authorization");
 
@@ -96,14 +112,14 @@ public class JwtTokenProvider {
     }
 
     public boolean validateToken(String token) {
-        DecodedJWT decodedJWT = decodedToken(token);
         try {
+            DecodedJWT decodedJWT = decodedToken(token);
             if (decodedJWT.getExpiresAt().before(new Date())) { // Se expirar antes de agora retorna erro
                 return false;
             }
             return true;
         } catch (Exception e) {
-            throw new Error();
+            return false;
         }
     }
 

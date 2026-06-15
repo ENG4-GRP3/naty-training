@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,6 +20,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
+@Audited
 @Table(name = "task")
 public class Task implements Serializable {
 
@@ -33,6 +36,7 @@ public class Task implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "id_business")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private Business business;
 
     @Column(name = "responsible")
@@ -49,7 +53,7 @@ public class Task implements Serializable {
     private LocalDateTime createdAt;
 
     @Column(name = "completeAt")
-    @UpdateTimestamp
+    // @UpdateTimestamp
     private LocalDateTime completeAt;
 
     @Column(name = "status", nullable = false, length = 20)

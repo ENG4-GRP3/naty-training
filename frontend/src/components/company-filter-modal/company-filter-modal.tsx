@@ -1,7 +1,6 @@
 import { component$, useSignal, useVisibleTask$, useTask$, type PropFunction, $ } from "@builder.io/qwik";
 import styles from "./company-filter-modal.module.css";
-
-const API_URL = "http://localhost:8080";
+import { apiFetch, API_URL } from "../../utils/api";
 
 export interface Company {
   id: string;
@@ -30,12 +29,8 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = nul
 
   useVisibleTask$(async () => {
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const response = await fetch(`${API_URL}/business`, {
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+      const response = await apiFetch(`${API_URL}/business`, {
+        headers: { "Content-Type": "application/json" },
       });
 
       if (!response.ok) throw new Error(`Erro ${response.status}`);
