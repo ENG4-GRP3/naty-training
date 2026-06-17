@@ -29,23 +29,43 @@ export interface NavbarProps {
 
 export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }) => {
   const loggedUser = useSignal("Usuário");
+  const isMobile = useSignal(false);
 
-  // Lê o username salvo no login
   useVisibleTask$(() => {
     const fromLocal = localStorage.getItem("username");
     const fromSession = sessionStorage.getItem("username");
     if (fromLocal) loggedUser.value = fromLocal;
     else if (fromSession) loggedUser.value = fromSession;
+
+    // Detecta mobile/tablet e atualiza ao redimensionar
+    const checkMobile = () => { isMobile.value = window.innerWidth <= 1024; };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   });
 
+  const navClasses = [
+    styles.navbar,
+    !isMobile.value && isCollapsed ? styles.collapsed : "",
+    isMobile.value && !isCollapsed ? styles["mobile-open"] : "",
+  ].filter(Boolean).join(" ");
+
   return (
-    <nav class={[styles.navbar, isCollapsed ? styles.collapsed : ""]}>
+    <nav class={navClasses}>
       <button
         class={styles["toggle-btn"]}
         onClick$={onToggle$}
         aria-label="Toggle Navigation"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={[styles["arrow-icon"], isCollapsed ? styles["arrow-collapsed"] : ""]}>
+        <svg
+          width="24" height="24" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          class={[
+            styles["arrow-icon"],
+            isCollapsed ? styles["arrow-collapsed"] : "",
+          ]}
+        >
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </button>

@@ -3,8 +3,7 @@
 ═══════════════════════════════════════════════════════ */
 .layoutWrapper {
   display: flex;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
   margin-left: 300px;
   transition: margin-left 0.3s ease;
   background-color: #f4f7fe;
@@ -20,7 +19,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-width: 0;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -87,7 +86,7 @@
   flex: 1;
   gap: 25px;
   padding: 0 30px 30px;
-  overflow: hidden;
+  min-height: 0;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -247,7 +246,7 @@
   display: flex;
   flex-direction: column;
   gap: 25px;
-  overflow: hidden;
+  min-width: 0;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -501,20 +500,16 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .layoutWrapper,
   .collapsedLayout {
     margin-left: 0;
   }
 
-  .kpiGrid {
-    grid-template-columns: 1fr;
-  }
-
   .menuIcon {
     display: flex;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     border: 1px solid #e2e8f0;
     align-items: center;
@@ -523,7 +518,14 @@
     background: white;
     color: #a3aed0;
     cursor: pointer;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
   }
 
   .tabs {

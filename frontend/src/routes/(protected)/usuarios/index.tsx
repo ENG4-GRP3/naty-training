@@ -1,6 +1,5 @@
 import { component$, useSignal, useVisibleTask$, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../../components/navbar/navbar";
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 import styles from "./usuarios.module.css";
 import AddUserModal from "../../../components/add-user-modal/add-user-modal";

@@ -87,6 +87,22 @@ export default component$(() => {
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
 
       <div class={styles.profileContainer}>
+        <header class={styles.mobileHeader}>
+          <button
+            class={styles.menuIcon}
+            type="button"
+            aria-label="Abrir menu"
+            onClick$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <h1 class={styles.mobileTitle}>Meu Perfil</h1>
+        </header>
+
         {isLoading.value ? (
           <div style={{ padding: "40px", textAlign: "center" }}>Carregando seus dados...</div>
         ) : profileUser.value ? (
