@@ -16,9 +16,9 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", icon: "dashboard", href: "/dashboard" },
-  { label: "Tarefas",   icon: "tarefas",   href: "/tarefas" },
-  { label: "Empresas",  icon: "empresas",  href: "/empresas" },
-  { label: "Usuários",  icon: "usuarios",  href: "/usuarios" },
+  { label: "Tarefas", icon: "tarefas", href: "/tarefas" },
+  { label: "Empresas", icon: "empresas", href: "/empresas" },
+  { label: "Usuários", icon: "usuarios", href: "/usuarios" },
 ];
 
 export interface NavbarProps {
@@ -27,17 +27,17 @@ export interface NavbarProps {
 }
 
 export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }) => {
-  const loggedUser  = useSignal("Usuário");
-  const isMobile    = useSignal(false);
+  const loggedUser = useSignal("Usuário");
+  const isMobile = useSignal(false);
 
   useVisibleTask$(() => {
-    const fromLocal   = localStorage.getItem("username");
+    const fromLocal = localStorage.getItem("username");
     const fromSession = sessionStorage.getItem("username");
-    if (fromLocal)        loggedUser.value = fromLocal;
+    if (fromLocal) loggedUser.value = fromLocal;
     else if (fromSession) loggedUser.value = fromSession;
 
-    // Detecta mobile e atualiza ao redimensionar
-    const checkMobile = () => { isMobile.value = window.innerWidth <= 768; };
+    // Detecta mobile/tablet e atualiza ao redimensionar
+    const checkMobile = () => { isMobile.value = window.innerWidth <= 1024; };
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
@@ -45,8 +45,8 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }
 
   const navClasses = [
     styles.navbar,
-    !isMobile.value && isCollapsed  ? styles.collapsed    : "",
-     isMobile.value && !isCollapsed ? styles["mobile-open"] : "",
+    !isMobile.value && isCollapsed ? styles.collapsed : "",
+    isMobile.value && !isCollapsed ? styles["mobile-open"] : "",
   ].filter(Boolean).join(" ");
 
   return (
@@ -62,10 +62,7 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
           class={[
             styles["arrow-icon"],
-            // Seta aponta para direção correta em ambos os contextos
-            (!isMobile.value && isCollapsed) || (isMobile.value && !isCollapsed)
-              ? styles["arrow-collapsed"]
-              : "",
+            isCollapsed ? styles["arrow-collapsed"] : "",
           ]}
         >
           <path d="M15 18l-6-6 6-6" />
@@ -90,9 +87,9 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }
             <a href={item.href} class={styles["nav-link"]}>
               <span class={styles["nav-icon"]}>
                 {item.icon === "dashboard" && <IconDashboard />}
-                {item.icon === "tarefas"   && <IconTarefas />}
-                {item.icon === "empresas"  && <IconEmpresas />}
-                {item.icon === "usuarios"  && <IconUsuarios />}
+                {item.icon === "tarefas" && <IconTarefas />}
+                {item.icon === "empresas" && <IconEmpresas />}
+                {item.icon === "usuarios" && <IconUsuarios />}
               </span>
               <span class={styles["nav-label"]}>{item.label}</span>
             </a>

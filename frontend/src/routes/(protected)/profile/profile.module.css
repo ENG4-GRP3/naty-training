@@ -1,12 +1,12 @@
 /* profile.module.css */
 .layoutWrapper {
   display: flex;
-  height: 100vh;      /* ← trava na altura exata da tela */
-  overflow: hidden;
-  background-color: #f0f4f8; /* Azul clarinho de fundo */
+  min-height: 100vh;
+  background-color: #f0f4f8;
   font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin-left: 300px;
   transition: margin-left 0.3s ease;
+  overflow-x: hidden;
 }
 
 .collapsedLayout {
@@ -15,10 +15,26 @@
 
 .profileContainer {
   flex: 1;
+  min-width: 0;
   padding: 40px;
   display: flex;
+  flex-direction: column;
   justify-content: center;
+}
 
+.mobileHeader {
+  display: none;
+}
+
+.menuIcon {
+  display: none;
+}
+
+.mobileTitle {
+  font-size: 20px;
+  font-weight: 500;
+  color: #2b3674;
+  margin: 0;
 }
 
 .card {
@@ -29,12 +45,12 @@
   max-width: 1000px;
   display: flex;
   min-height: 600px;
-  overflow: hidden;
 }
 
 /* LEFT COLUMN */
 .leftColumn {
   width: 35%;
+  box-sizing: border-box;
   background: #ffffff;
   padding: 40px 30px;
   border-right: 1px solid #edf2f7;
@@ -101,6 +117,7 @@
 /* RIGHT COLUMN */
 .rightColumn {
   width: 65%;
+  box-sizing: border-box;
   padding: 40px 50px;
 }
 
@@ -216,6 +233,84 @@
   font-weight: 500;
   text-decoration: none;
 }
+
 .infoValueDark {
   color: #2d3748;
+}
+
+@media (max-width: 1024px) {
+
+  .layoutWrapper,
+  .collapsedLayout {
+    margin-left: 0;
+  }
+
+  .profileContainer {
+    justify-content: flex-start;
+    padding: 0;
+  }
+
+  .mobileHeader {
+    display: flex;
+    align-items: center;
+    padding: 20px 30px;
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .menuIcon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    background: white;
+    color: #a3aed0;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    flex-shrink: 0;
+  }
+
+  .card {
+    margin: 30px;
+    width: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .card {
+    flex-direction: column;
+    min-height: 0;
+    margin: 20px;
+    width: auto;
+  }
+
+  .leftColumn,
+  .rightColumn {
+    width: auto;
+    padding: 28px;
+  }
+
+  .leftColumn {
+    border-right: 0;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .avatar {
+    max-width: 220px;
+  }
+
+  .nameRow,
+  .actions,
+  .tabs {
+    flex-wrap: wrap;
+  }
+
+  .infoRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
 }

@@ -309,10 +309,11 @@
 /* ==========================================================================
    RESPONSIVENESS (MOBILE)
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .navbar {
     transform: translateX(-100%);
-    width: 280px !important;    
+    width: min(280px, 85vw);
+    overflow-y: auto;
   }
 
   .navbar.mobile-open {
