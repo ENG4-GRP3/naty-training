@@ -5,8 +5,7 @@ import styles from "./usuarios.module.css";
 import AddUserModal from "../../../components/add-user-modal/add-user-modal";
 
 import { NavbarContext } from "../../../context/navbar-context";
-
-const API_URL = "http://localhost:8080";
+import { apiFetch, API_URL } from "../../../utils/api";
 
 interface User {
   id: string;
@@ -67,12 +66,8 @@ export default component$(() => {
   // Busca usuários ao carregar a página
   useVisibleTask$(async () => {
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-      const response = await fetch(`${API_URL}/person`, {
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+      const response = await apiFetch(`${API_URL}/person`, {
+        headers: { "Content-Type": "application/json" },
       });
 
       if (!response.ok) throw new Error(`Erro ${response.status}`);
@@ -340,10 +335,8 @@ export default component$(() => {
             onConfirm$={async () => {
               if (!deletingUser.value) return;
               try {
-                const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-                const res = await fetch(`${API_URL}/user/${deletingUser.value.id}`, {
+                const res = await apiFetch(`${API_URL}/user/${deletingUser.value.id}`, {
                   method: "DELETE",
-                  headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
                 });
                 if (!res.ok) throw new Error(`Erro ${res.status}`);
                 users.value = users.value.filter((u) => u.id !== deletingUser.value!.id);

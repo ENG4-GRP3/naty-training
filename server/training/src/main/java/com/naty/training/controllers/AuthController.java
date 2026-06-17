@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.naty.training.models.Security.AccountCredentials;
+import com.naty.training.models.Security.RefreshTokenRequest;
 import com.naty.training.services.AuthService;
 
 @RestController
@@ -31,6 +32,16 @@ public class AuthController {
         if (token == null)
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid cliente request");
         return token;
+    }
+
+    @SuppressWarnings("rawtypes")
+    @PostMapping("/refresh")
+    public ResponseEntity refresh(@RequestBody RefreshTokenRequest data) {
+        if (data == null || data.getRefreshToken() == null || data.getRefreshToken().isBlank()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid client request!");
+        }
+
+        return authService.refreshToken(data.getRefreshToken());
     }
 
 }

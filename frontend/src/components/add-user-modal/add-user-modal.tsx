@@ -1,7 +1,6 @@
 import { component$, useSignal, useTask$, type PropFunction, $ } from "@builder.io/qwik";
 import styles from "./add-user-modal.module.css";
-
-const API_URL = "http://localhost:8080";
+import { apiFetch, API_URL } from "../../utils/api";
 
 const SITUATION_COLORS: Record<string, string> = {
   ativo: "#26c281",
@@ -68,8 +67,6 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
     errorMsg.value = "";
 
     try {
-      const token = localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken");
-
       const payload = {
         name:     name.value,
         password: passwordNum,
@@ -81,12 +78,9 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
       const url    = isEditing ? `${API_URL}/user/${editingUser!.id}` : `${API_URL}/user`;
       const method = isEditing ? "PUT" : "POST";
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
