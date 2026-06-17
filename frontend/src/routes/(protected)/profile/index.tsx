@@ -6,6 +6,8 @@ import styles from "./profile.module.css";
 import { NavbarContext } from "../../../context/navbar-context";
 import { apiFetch } from "../../../utils/api";
 
+import { PageLoading } from "../../../components/page-loading/page-loading";
+
 // 1. INTERFACE: O molde exato que o Backend vai te devolver no futuro
 interface User {
   id: string;
@@ -83,10 +85,18 @@ export default component$(() => {
   });
   // ====================================================================
 
+  /*
+  if (isLoading.value) {
+    return <PageLoading/>;
+  }*/
+
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
 
       <div class={styles.profileContainer}>
+
+        {isLoading.value && <PageLoading />}
+
         <header class={styles.mobileHeader}>
           <button
             class={styles.menuIcon}
@@ -103,9 +113,7 @@ export default component$(() => {
           <h1 class={styles.mobileTitle}>Meu Perfil</h1>
         </header>
 
-        {isLoading.value ? (
-          <div style={{ padding: "40px", textAlign: "center" }}>Carregando seus dados...</div>
-        ) : profileUser.value ? (
+        {profileUser.value ? (
           <div class={styles.card}>
 
             {/* COLUNA ESQUERDA */}
@@ -199,7 +207,3 @@ export default component$(() => {
     </div>
   );
 });
-
-export const head: DocumentHead = {
-  title: "Meu Perfil",
-};

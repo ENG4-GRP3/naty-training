@@ -11,6 +11,8 @@ import { KPI_CONFIG, TABLE_TABS, TAB_STATUS_MAP } from "../../../utils/kpiConfig
 import { NavbarContext } from "../../../context/navbar-context";
 import { apiFetch, API_URL } from "../../../utils/api";
 
+import { PageLoading } from "../../../components/page-loading/page-loading";
+
 const PAGE_SIZE = 15;
 
 export interface DashboardTask {
@@ -86,6 +88,7 @@ const mapEvent = (e: any): AuditEvent => {
 };
 
 export default component$(() => {
+  const isPageLoading      = useSignal(true);
   const isNavbarCollapsed = useContext(NavbarContext);
   const activeTab          = useSignal<string>("Todas");
   const isCompanyModalOpen = useSignal(false);
@@ -101,7 +104,7 @@ export default component$(() => {
   
   // Signals para os filtros
   const dateFilter          = useSignal<{ start: string; end: string } | null>(null);
-  const activeCompanyFilter = useSignal<Company | null>(null); // Guardará a empresa selecionada
+  const activeCompanyFilter = useSignal<Company | null>(null);
   const currentPage         = useSignal(1);
 
   // ─── Fetch Lógica Centralizada ────────────────────────────────────────────
@@ -109,7 +112,6 @@ export default component$(() => {
     isLoading.value = true;
     errorMsg.value = "";
     try {
-      // endpoint baseado na existência do filtro
       const endpoint = company
         ? `${API_URL}/task/filter/${company.id}`
         : `${API_URL}/task`;
@@ -157,19 +159,18 @@ export default component$(() => {
       fetchTasksData(activeCompanyFilter.value),
       fetchHistory(activeCompanyFilter.value, dateFilter.value),
     ]);
+    isPageLoading.value = false;
   });
 
   // ─── Derived data ─────────────────────────────────────────────────────────
   const filteredData = useComputed$(() => {
     let data = tasksData.value;
 
-    // Filtro por aba
     const targets = TAB_STATUS_MAP[activeTab.value];
     if (targets) {
       data = data.filter((row) => targets.includes(row.status?.toLowerCase()));
     }
 
-    // Filtro por data
     if (dateFilter.value?.start || dateFilter.value?.end) {
       const start = dateFilter.value?.start ? new Date(dateFilter.value.start) : null;
       const end   = dateFilter.value?.end   ? new Date(dateFilter.value.end)   : null;
@@ -196,10 +197,17 @@ export default component$(() => {
   const countByStatuses = (statuses: string[]) =>
     tasksData.value.filter((d) => statuses.includes(d.status?.toLowerCase())).length;
 
+  /*
+  if (isPageLoading.value) {
+    return <PageLoading/>;
+  }*/
+
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
-
       <div class={styles.mainContainer}>
+
+        {isPageLoading.value && <PageLoading />}
+
         {/* ── Header ────────────────────────────────────────────────────── */}
         <header class={styles.header}>
           <div class={styles.headerLeft}>
@@ -246,12 +254,10 @@ export default component$(() => {
         {/* ── Content ───────────────────────────────────────────────────── */}
         <div class={styles.contentGrid}>
 
-          {/* Timeline — trilha de auditoria (linha do tempo de implantação) */}
+          {/* Timeline */}
           <div class={styles.timelineContainer}>
             <div class={styles.timelineScroll}>
-              {isHistoryLoading.value ? (
-                <div style={{ padding: "1rem", color: "#666" }}>Carregando histórico...</div>
-              ) : historyError.value ? (
+              {historyError.value ? (
                 <div style={{ padding: "1rem", color: "red" }}>{historyError.value}</div>
               ) : historyData.value.length === 0 ? (
                 <div style={{ padding: "1rem", color: "#666" }}>Nenhum evento encontrado para este filtro.</div>
@@ -321,7 +327,7 @@ export default component$(() => {
                       <KpiIcon icon={kpi.icon} />
                     </div>
                     <span class={styles.kpiValue}>
-                      {isLoading.value ? "..." : countByStatuses(kpi.statuses)}
+                      {countByStatuses(kpi.statuses)}
                     </span>
                   </div>
                 </div>
@@ -368,11 +374,7 @@ export default component$(() => {
                     </tr>
                   </thead>
                   <tbody>
-                    {isLoading.value ? (
-                      <tr>
-                        <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>Carregando...</td>
-                      </tr>
-                    ) : pagedData.value.length === 0 ? (
+                    {pagedData.value.length === 0 ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>Nenhum dado encontrado para esta situação.</td>
                       </tr>
@@ -424,10 +426,10 @@ export default component$(() => {
         onApply$={async (selectedCompany) => {
           isCompanyModalOpen.value = false;
           activeCompanyFilter.value = selectedCompany;
-          currentPage.value = 1; // Volta para a primeira página ao aplicar o filtro
+          currentPage.value = 1;
           await Promise.all([
-            fetchTasksData(selectedCompany),        // KPIs + tabela
-            fetchHistory(selectedCompany, dateFilter.value), // linha do tempo
+            fetchTasksData(selectedCompany),
+            fetchHistory(selectedCompany, dateFilter.value),
           ]);
         }}
       />
@@ -439,7 +441,7 @@ export default component$(() => {
           dateFilter.value  = start || end ? { start, end } : null;
           currentPage.value = 1;
           isDateModalOpen.value = false;
-          await fetchHistory(activeCompanyFilter.value, dateFilter.value); // recarrega a linha do tempo (filtro server-side)
+          await fetchHistory(activeCompanyFilter.value, dateFilter.value);
         }}
       />
     </div>
