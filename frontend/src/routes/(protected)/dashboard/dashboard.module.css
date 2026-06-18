@@ -53,7 +53,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   FILTERS
+   FILTERS GLOBAIS
 ═══════════════════════════════════════════════════════ */
 .topFilters {
   margin-top: 20px;
@@ -75,11 +75,60 @@
   font-weight: 500;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-  transition: background 0.2s;
+  transition: all 0.3s ease;
+  user-select: none;
 }
 
-.filterButton:hover {
+.filterButton:hover:not(.filterButtonActive) {
   background: #f8fafc;
+}
+
+/* Estado Ativo: Gradiente 50% azul e 50% vermelho escondido */
+.filterButtonActive {
+  background: linear-gradient(to right, #dbeafe 50%, #ef4444 50%);
+  background-size: 200% 100%;
+  background-position: left bottom;
+  color: #3b82f6;
+  border-color: #bfdbfe;
+}
+
+.filterText {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.filterText strong {
+  font-weight: 600;
+}
+
+/* O Botão de Limpar Embutido */
+.clearFilterBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: rgba(59, 130, 246, 0.15); /* Fundo sutil azul */
+  color: currentColor; /* Herda a cor do pai */
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 4px;
+  transition: all 0.3s ease;
+}
+
+/* A Mágica do Efeito Slide */
+.filterButtonActive:has(.clearFilterBtn:hover) {
+  background-position: right bottom;
+  color: white;
+  border-color: #ef4444;
+}
+
+.filterButtonActive:has(.clearFilterBtn:hover) .clearFilterBtn {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(1.1);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -107,6 +156,7 @@
   flex-direction: column;
   overflow: hidden;        
   max-height: calc(100vh - 180px); 
+  position: relative; 
 }
 
 .timelineScroll {
@@ -247,7 +297,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   RIGHT COLUMN
+   RIGHT COLUMN & KPIS
 ═══════════════════════════════════════════════════════ */
 .rightColumn {
   flex: 1;
@@ -259,9 +309,6 @@
   overflow: hidden;
 }
 
-/* ═══════════════════════════════════════════════════════
-   KPI CARDS
-═══════════════════════════════════════════════════════ */
 .kpiGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -373,9 +420,6 @@
   flex: 1;
 }
 
-/* ═══════════════════════════════════════════════════════
-   DATA TABLE
-═══════════════════════════════════════════════════════ */
 .dataTable {
   width: 100%;
   border-collapse: collapse;
@@ -494,6 +538,178 @@
 }
 
 /* ═══════════════════════════════════════════════════════
+   FILTRO DE LOGS (FLOATING & CALENDAR) - IOS STYLE
+═══════════════════════════════════════════════════════ */
+.floatingCalendarBtn {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #a3aed0;
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.floatingCalendarBtn:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.activeFilterDot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  background-color: #3b82f6;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+.logCalendarPopover {
+  position: absolute;
+  bottom: 75px;
+  right: 20px;
+  width: 280px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  z-index: 20;
+  font-family: 'Poppins', sans-serif;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.calendarHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.monthTitle {
+  font-weight: 600;
+  color: #2b3674;
+  text-transform: capitalize;
+  font-size: 14px;
+}
+
+.arrowBtn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #a3aed0;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.arrowBtn:hover {
+  background: #f1f5f9;
+  color: #2b3674;
+}
+
+.weekDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a3aed0;
+  margin-bottom: 8px;
+}
+
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.dayBtn {
+  background: none;
+  border: none;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dayBtn:hover {
+  background: #f1f5f9;
+  color: #2b3674;
+}
+
+.selectedDay {
+  background: #3b82f6 !important;
+  color: white !important;
+  font-weight: 600;
+}
+
+.inRangeDay {
+  background: #dbeafe;
+  color: #3b82f6;
+  border-radius: 0;
+}
+
+.calendarFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.clearBtn, .cancelBtn {
+  background: none;
+  border: none;
+  font-size: 12px;
+  color: #a3aed0;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.clearBtn:hover { color: #ef4444; }
+.cancelBtn:hover { color: #475569; }
+
+.applyBtn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.applyBtn:hover { background: #2563eb; }
+
+/* ═══════════════════════════════════════════════════════
    RESPONSIVE
 ═══════════════════════════════════════════════════════ */
 @media (max-width: 1200px) {
@@ -518,14 +734,14 @@
     min-height: 0;
   }
 
-    .tableSection {
-    min-height: 500px;       /* ← garante altura mínima visível na tabela */
+  .tableSection {
+    min-height: 500px; 
     overflow: visible;
   }
 
   .tableWrapper {
     overflow-x: auto;
-    overflow-y: visible;     /* ← o scroll sobe pro contentGrid */
+    overflow-y: visible; 
   }
 
   .kpiGrid {
