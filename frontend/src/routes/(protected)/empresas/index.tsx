@@ -6,7 +6,7 @@ import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 import styles from "./empresas.module.css";
 import { EmpresaKpiIcon } from "../../../components/Icons/EmpresaKpiIcon";
 import { formatCNPJ, formatPhone } from "../../../utils/formatters";
-import { getStatusColor } from "../../../utils/status"; // reutiliza o utilitário do dashboard
+import { getStatusColor } from "../../../utils/status";
 import { EMPRESA_KPI_CONFIG, FILTER_OPTIONS } from "../../../utils/empresaConfig";
 import type { Business } from "../../../utils/types";
 import type { FilterOption } from "../../../utils/empresaConfig";
@@ -14,10 +14,13 @@ import type { FilterOption } from "../../../utils/empresaConfig";
 import { NavbarContext } from "../../../context/navbar-context";
 import { apiFetch, API_URL } from "../../../utils/api";
 
+import { PageLoading } from "../../../components/page-loading/page-loading";
+
 /** Capitaliza a primeira letra de uma string */
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default component$(() => {
+  const isPageLoading      = useSignal(true);
   const isModalOpen        = useSignal(false);
   const isNavbarCollapsed = useContext(NavbarContext);
   const isConfirmOpen      = useSignal(false);
@@ -41,6 +44,7 @@ export default component$(() => {
       errorMsg.value = "Erro ao carregar empresas: " + e.message;
     } finally {
       isLoading.value = false;
+      isPageLoading.value = false;
     }
   });
 
@@ -76,11 +80,17 @@ export default component$(() => {
     };
   });
 
+/*
+  if (isPageLoading.value) {
+    return <PageLoading/>;
+  }*/
 
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
-
       <div class={styles.empresasContainer}>
+
+        {isPageLoading.value && <PageLoading />}
+
         {/* ── Header ────────────────────────────────────────────────────── */}
         <header class={styles.header}>
           <div
@@ -107,7 +117,7 @@ export default component$(() => {
                     <EmpresaKpiIcon icon={kpi.icon} />
                   </div>
                   <p class={styles.kpiValue}>
-                    {isLoading.value ? "..." : kpi.count(businesses.value)}
+                    {kpi.count(businesses.value)}
                   </p>
                 </div>
               </div>
@@ -173,11 +183,7 @@ export default component$(() => {
                 </tr>
               </thead>
               <tbody>
-                {isLoading.value ? (
-                  <tr>
-                    <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>Carregando...</td>
-                  </tr>
-                ) : filtered.value.length === 0 ? (
+                {filtered.value.length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>Nenhuma empresa encontrada.</td>
                   </tr>

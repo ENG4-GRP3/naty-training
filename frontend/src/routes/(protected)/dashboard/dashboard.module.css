@@ -3,7 +3,8 @@
 ═══════════════════════════════════════════════════════ */
 .layoutWrapper {
   display: flex;
-  min-height: 100vh;
+  height: 100vh; 
+  overflow: hidden;
   margin-left: 300px;
   transition: margin-left 0.3s ease;
   background-color: #f4f7fe;
@@ -20,6 +21,9 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
+  height: 100%;
+  position: relative;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -87,6 +91,7 @@
   gap: 25px;
   padding: 0 30px 30px;
   min-height: 0;
+  overflow: hidden;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -100,15 +105,18 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden;        
+  max-height: calc(100vh - 180px); 
 }
 
 .timelineScroll {
-  overflow-y: auto;
+  overflow-y: auto;      
+  overflow-x: hidden; 
   padding-right: 10px;
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
 }
 
 .timelineItem {
@@ -247,6 +255,8 @@
   flex-direction: column;
   gap: 25px;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -308,6 +318,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-height: 0;
 }
 
 .tabs {
@@ -486,13 +497,35 @@
    RESPONSIVE
 ═══════════════════════════════════════════════════════ */
 @media (max-width: 1200px) {
+  .layoutWrapper {
+    height: auto;
+    overflow-y: auto;
+  }
+
   .contentGrid {
     flex-direction: column;
+    overflow: visible;
   }
 
   .timelineContainer {
     flex: none;
     height: 400px;
+    max-height: none;
+  }
+
+  .rightColumn {
+    overflow: visible;
+    min-height: 0;
+  }
+
+    .tableSection {
+    min-height: 500px;       /* ← garante altura mínima visível na tabela */
+    overflow: visible;
+  }
+
+  .tableWrapper {
+    overflow-x: auto;
+    overflow-y: visible;     /* ← o scroll sobe pro contentGrid */
   }
 
   .kpiGrid {
