@@ -116,7 +116,7 @@ public class UserServiceTest {
         when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
         when(repository.save(any(User.class))).thenReturn(testUser);
 
-        User result = service.updateUser(testUuid);
+        User result = service.updateUser(testUuid, testUser);
 
         assertNotNull(result);
         assertEquals(testUuid, result.getId());
@@ -125,10 +125,11 @@ public class UserServiceTest {
     @Test
     public void testUpdateUserNotFound() {
         UUID nonExistentId = UUID.randomUUID();
+        User nulluser = null;
         when(repository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> {
-            service.updateUser(nonExistentId);
+            service.updateUser(nonExistentId, nulluser);
         });
     }
 

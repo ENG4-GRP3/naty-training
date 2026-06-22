@@ -1,0 +1,2 @@
+ALTER TABLE person ADD COLUMN email varchar(255) DEFAULT NULL;
+ALTER TABLE person ADD COLUMN phone varchar(255) DEFAULT NULL;

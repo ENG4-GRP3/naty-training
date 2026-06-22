@@ -38,10 +38,22 @@ public class UserService {
         return repository.save(user);
     }
 
-    public User updateUser(UUID id) {
+    public User updateUser(UUID id, User updateData) {
         logger.info("Atualizando um usário");
         var entity = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
+
+        if (updateData.getName() != null)
+            entity.setName(updateData.getName());
+        if (updateData.getPassword() != null)
+            entity.setPassword(updateData.getPassword());
+        if (updateData.getEmail() != null)
+            entity.setEmail(updateData.getEmail());
+        if (updateData.getPhone() != null)
+            entity.setPhone(updateData.getPhone());
+        if (updateData.getActive() != null)
+            entity.setActive(updateData.getActive());
+
         return repository.save(entity);
     }
 

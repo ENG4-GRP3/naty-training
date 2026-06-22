@@ -27,17 +27,25 @@ public class User implements Serializable {
     @Column(name = "password", nullable = false, length = 20)
     private String password;
 
+    @Column(name = "email", nullable = false, length = 120)
+    private String email;
+
+    @Column(name = "phone", nullable = false, length = 20)
+    private String phone;
+
     @Column(name = "active", nullable = false, length = 10)
     private String active;
 
-    public User() {
-    }
-
-    public User(UUID id, String name, String password, String active) {
+    public User(UUID id, String name, String password, String email, String phone, String active) {
         this.id = id;
         this.name = name;
         this.password = password;
+        this.email = email;
+        this.phone = phone;
         this.active = active;
+    }
+
+    public User() {
     }
 
     public UUID getId() {
@@ -64,6 +72,22 @@ public class User implements Serializable {
         this.password = password;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
     public String getActive() {
         return active;
     }
@@ -79,6 +103,8 @@ public class User implements Serializable {
         result = prime * result + ((id == null) ? 0 : id.hashCode());
         result = prime * result + ((name == null) ? 0 : name.hashCode());
         result = prime * result + ((password == null) ? 0 : password.hashCode());
+        result = prime * result + ((email == null) ? 0 : email.hashCode());
+        result = prime * result + ((phone == null) ? 0 : phone.hashCode());
         result = prime * result + ((active == null) ? 0 : active.hashCode());
         return result;
     }
@@ -107,6 +133,16 @@ public class User implements Serializable {
                 return false;
         } else if (!password.equals(other.password))
             return false;
+        if (email == null) {
+            if (other.email != null)
+                return false;
+        } else if (!email.equals(other.email))
+            return false;
+        if (phone == null) {
+            if (other.phone != null)
+                return false;
+        } else if (!phone.equals(other.phone))
+            return false;
         if (active == null) {
             if (other.active != null)
                 return false;
@@ -114,4 +150,5 @@ public class User implements Serializable {
             return false;
         return true;
     }
+
 }
