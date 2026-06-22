@@ -1,18 +1,18 @@
 import { component$, useSignal, useVisibleTask$, useComputed$, $, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-// import { Navbar } from "../../../components/navbar/navbar";
 import styles from "./dashboard.module.css";
 import CompanyFilterModal, { type Company } from "../../../components/company-filter-modal/company-filter-modal";
 import DateFilterModal from "../../../components/date-filter-modal/date-filter-modal";
 import { KpiIcon } from "../../../components/Icons/KpiIcon";
 import { getStatusColor, getStatusBgColor, getStatusHoverBgColor } from "../../../utils/status";
 import { KPI_CONFIG, TABLE_TABS, TAB_STATUS_MAP } from "../../../utils/kpiConfig";
-
 import { NavbarContext } from "../../../context/navbar-context";
 import { apiFetch, API_URL } from "../../../utils/api";
 import { PageLoading } from "../../../components/page-loading/page-loading";
 
 const PAGE_SIZE = 15;
+
+// ─── TIPOS ───────────────────────────────────────────────────────────────────
 
 export interface DashboardTask {
   id: string;
@@ -29,27 +29,6 @@ export interface DashboardTask {
   description: string;
 }
 
-const mapTask = (t: any): DashboardTask => {
-  const rawDate = t.createdAt || new Date().toISOString();
-  const dateObj = new Date(rawDate);
-  const valid = !isNaN(dateObj.getTime());
-
-  return {
-    id: t.id ?? Math.random().toString(),
-    name: t.name || "Task sem nome",
-    company: t.business || "Empresa não informada",
-    user: t.responsible || "Não atribuído",
-    department: t.department || "Sem departamento",
-    status: t.status || "Pendente",
-    statusColor: getStatusColor(t.status),
-    lastUpdate: valid ? dateObj.toLocaleDateString("pt-BR") : rawDate,
-    dateLong: valid ? dateObj.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : rawDate,
-    day: valid ? String(dateObj.getDate()).padStart(2, "0") : "00",
-    time: valid ? dateObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "",
-    description: t.step || "",
-  };
-};
-
 export interface AuditEvent {
   id: string;
   taskName: string;
@@ -64,12 +43,47 @@ export interface AuditEvent {
   dateLong: string;
 }
 
-const mapEvent = (e: any): AuditEvent => {
-  const dateObj = new Date(e.at);
+// ─── UTILITÁRIOS ─────────────────────────────────────────────────────────────
+
+/** Gera um ID de fallback único e estável (sem Math.random) */
+let _fallbackIdCounter = 0;
+const fallbackId = () => `__fallback_${++_fallbackIdCounter}`;
+
+/** Extrai campos de data formatados a partir de uma string ISO */
+const parseDateFields = (rawDate: string) => {
+  const dateObj = new Date(rawDate);
   const valid = !isNaN(dateObj.getTime());
 
   return {
-    id: String(e.rev ?? Math.random()),
+    lastUpdate: valid ? dateObj.toLocaleDateString("pt-BR") : rawDate,
+    dateLong: valid
+      ? dateObj.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })
+      : rawDate,
+    day: valid ? String(dateObj.getDate()).padStart(2, "0") : "00",
+    time: valid
+      ? dateObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      : "",
+  };
+};
+
+const mapTask = (t: any): DashboardTask => {
+  const rawDate = t.createdAt || new Date().toISOString();
+  return {
+    id: t.id ?? fallbackId(),
+    name: t.name || "Task sem nome",
+    company: t.business || "Empresa não informada",
+    user: t.responsible || "Não atribuído",
+    department: t.department || "Sem departamento",
+    status: t.status || "Pendente",
+    statusColor: getStatusColor(t.status),
+    description: t.step || "",
+    ...parseDateFields(rawDate),
+  };
+};
+
+const mapEvent = (e: any): AuditEvent => {
+  return {
+    id: String(e.rev ?? fallbackId()),
     taskName: e.taskName || "Tarefa",
     business: e.business || "Empresa não informada",
     actor: e.actor || "system",
@@ -77,13 +91,12 @@ const mapEvent = (e: any): AuditEvent => {
     description: e.description || "",
     status: e.status || "pendente",
     statusColor: getStatusColor(e.status),
-    day: valid ? String(dateObj.getDate()).padStart(2, "0") : "00",
-    time: valid ? dateObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "",
-    dateLong: valid ? dateObj.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : "",
+    ...parseDateFields(e.at),
   };
 };
 
-// ─── COMPONENTE: Calendário Customizado (Logs) ────────────────────────────
+// ─── COMPONENTE: Calendário Customizado (Logs) ────────────────────────────────
+
 interface LogCalendarProps {
   isOpen: boolean;
   onApply$: (start: string, end: string) => void;
@@ -97,27 +110,27 @@ export const CustomLogCalendar = component$<LogCalendarProps>(({ isOpen, onApply
   const endDate = useSignal<Date | null>(null);
 
   const daysInMonth = useComputed$(() => {
-    const year = currentMonth.value.getFullYear();
-    const month = currentMonth.value.getMonth();
-    return new Date(year, month + 1, 0).getDate();
+    const { value: d } = currentMonth;
+    return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   });
 
   const firstDayOfMonth = useComputed$(() => {
-    const year = currentMonth.value.getFullYear();
-    const month = currentMonth.value.getMonth();
-    return new Date(year, month, 1).getDay();
+    const { value: d } = currentMonth;
+    return new Date(d.getFullYear(), d.getMonth(), 1).getDay();
   });
 
-  const monthName = useComputed$(() => {
-    return currentMonth.value.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const monthName = useComputed$(() =>
+    currentMonth.value.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+  );
+
+  const prevMonth = $(() => {
+    const d = currentMonth.value;
+    currentMonth.value = new Date(d.getFullYear(), d.getMonth() - 1, 1);
   });
 
   const nextMonth = $(() => {
-    currentMonth.value = new Date(currentMonth.value.getFullYear(), currentMonth.value.getMonth() + 1, 1);
-  });
-
-  const prevMonth = $(() => {
-    currentMonth.value = new Date(currentMonth.value.getFullYear(), currentMonth.value.getMonth() - 1, 1);
+    const d = currentMonth.value;
+    currentMonth.value = new Date(d.getFullYear(), d.getMonth() + 1, 1);
   });
 
   const selectDate = $((day: number) => {
@@ -133,11 +146,10 @@ export const CustomLogCalendar = component$<LogCalendarProps>(({ isOpen, onApply
   });
 
   const handleApply = $(() => {
-    if (startDate.value) {
-      const startStr = startDate.value.toISOString().split('T')[0];
-      const endStr = endDate.value ? endDate.value.toISOString().split('T')[0] : startStr;
-      onApply$(startStr, endStr);
-    }
+    if (!startDate.value) return;
+    const startStr = startDate.value.toISOString().split("T")[0];
+    const endStr = endDate.value ? endDate.value.toISOString().split("T")[0] : startStr;
+    onApply$(startStr, endStr);
   });
 
   const handleClear = $(() => {
@@ -155,23 +167,28 @@ export const CustomLogCalendar = component$<LogCalendarProps>(({ isOpen, onApply
         <span class={styles.monthTitle}>{monthName.value}</span>
         <button onClick$={nextMonth} class={styles.arrowBtn}>{">"}</button>
       </div>
+
       <div class={styles.weekDays}>
-        {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => <span key={d}>{d}</span>)}
+        {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((d) => (
+          <span key={d}>{d}</span>
+        ))}
       </div>
+
       <div class={styles.daysGrid}>
-        {Array.from({ length: firstDayOfMonth.value }).map((_, i) => <div key={`empty-${i}`} />)}
+        {Array.from({ length: firstDayOfMonth.value }).map((_, i) => (
+          <div key={`empty-${i}`} />
+        ))}
         {Array.from({ length: daysInMonth.value }).map((_, i) => {
           const day = i + 1;
-          const currentDateObj = new Date(currentMonth.value.getFullYear(), currentMonth.value.getMonth(), day);
-
-          let isSelected = false;
-          let isInRange = false;
-
-          if (startDate.value && currentDateObj.getTime() === startDate.value.getTime()) isSelected = true;
-          if (endDate.value && currentDateObj.getTime() === endDate.value.getTime()) isSelected = true;
-          if (startDate.value && endDate.value && currentDateObj > startDate.value && currentDateObj < endDate.value) {
-            isInRange = true;
-          }
+          const curr = new Date(currentMonth.value.getFullYear(), currentMonth.value.getMonth(), day);
+          const isSelected =
+            (startDate.value && curr.getTime() === startDate.value.getTime()) ||
+            (endDate.value && curr.getTime() === endDate.value.getTime());
+          const isInRange =
+            startDate.value &&
+            endDate.value &&
+            curr > startDate.value &&
+            curr < endDate.value;
 
           return (
             <button
@@ -180,7 +197,7 @@ export const CustomLogCalendar = component$<LogCalendarProps>(({ isOpen, onApply
               class={[
                 styles.dayBtn,
                 isSelected ? styles.selectedDay : "",
-                isInRange ? styles.inRangeDay : ""
+                isInRange ? styles.inRangeDay : "",
               ].join(" ")}
             >
               {day}
@@ -188,6 +205,7 @@ export const CustomLogCalendar = component$<LogCalendarProps>(({ isOpen, onApply
           );
         })}
       </div>
+
       <div class={styles.calendarFooter}>
         <button class={styles.clearBtn} onClick$={handleClear}>Limpar</button>
         <div style={{ display: "flex", gap: "8px" }}>
@@ -199,28 +217,37 @@ export const CustomLogCalendar = component$<LogCalendarProps>(({ isOpen, onApply
   );
 });
 
-// ─── COMPONENTE PRINCIPAL ─────────────────────────────────────────────────
-export default component$(() => {
-  const isPageLoading = useSignal(true);
-  const isNavbarCollapsed = useContext(NavbarContext);
-  const activeTab = useSignal<string>("Todas");
-  const isCompanyModalOpen = useSignal(false);
-  const isDateModalOpen = useSignal(false);
-  const tasksData = useSignal<DashboardTask[]>([]);
-  const isLoading = useSignal(true);
-  const errorMsg = useSignal("");
+// ─── COMPONENTE PRINCIPAL ─────────────────────────────────────────────────────
 
-  const historyData = useSignal<AuditEvent[]>([]);
+export default component$(() => {
+  const isNavbarCollapsed = useContext(NavbarContext);
+
+  // Estado de carregamento
+  const isPageLoading = useSignal(true);
+  const isLoading = useSignal(true);
   const isHistoryLoading = useSignal(true);
+  const errorMsg = useSignal("");
   const historyError = useSignal("");
 
-  // Sinais dos filtros globais e de logs
+  // Dados
+  const tasksData = useSignal<DashboardTask[]>([]);
+  const historyData = useSignal<AuditEvent[]>([]);
+
+  // Filtros globais (tabela + histórico)
+  const activeTab = useSignal<string>("Todas");
   const dateFilter = useSignal<{ start: string; end: string } | null>(null);
   const activeCompanyFilter = useSignal<Company | null>(null);
   const currentPage = useSignal(1);
 
+  // Filtro exclusivo dos logs
   const logDateFilter = useSignal<{ start: string; end: string } | null>(null);
+
+  // Controle de modais
+  const isCompanyModalOpen = useSignal(false);
+  const isDateModalOpen = useSignal(false);
   const isLogCalendarOpen = useSignal(false);
+
+  // ─── Fetches ───────────────────────────────────────────────────────────────
 
   const fetchTasksData = $(async (company: Company | null) => {
     isLoading.value = true;
@@ -230,11 +257,8 @@ export default component$(() => {
         ? `${API_URL}/task/filter/${company.id}`
         : `${API_URL}/task`;
 
-      const res = await apiFetch(endpoint, {
-        headers: { "Content-Type": "application/json" },
-      });
+      const res = await apiFetch(endpoint, { headers: { "Content-Type": "application/json" } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
       tasksData.value = (await res.json()).map(mapTask);
     } catch (e: any) {
       errorMsg.value = "Erro ao carregar dados: " + e.message;
@@ -243,7 +267,10 @@ export default component$(() => {
     }
   });
 
-  const fetchHistory = $(async (company: Company | null, dates: { start: string; end: string } | null) => {
+  const fetchHistory = $(async (
+    company: Company | null,
+    dates: { start: string; end: string } | null
+  ) => {
     isHistoryLoading.value = true;
     historyError.value = "";
     try {
@@ -257,7 +284,6 @@ export default component$(() => {
         headers: { "Content-Type": "application/json" },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
       historyData.value = (await res.json()).map(mapEvent);
     } catch (e: any) {
       historyError.value = "Erro ao carregar histórico: " + e.message;
@@ -273,6 +299,8 @@ export default component$(() => {
     ]);
     isPageLoading.value = false;
   });
+
+  // ─── Dados computados ──────────────────────────────────────────────────────
 
   const filteredData = useComputed$(() => {
     let data = tasksData.value;
@@ -298,15 +326,20 @@ export default component$(() => {
     return data;
   });
 
-  const totalPages = useComputed$(() => Math.max(1, Math.ceil(filteredData.value.length / PAGE_SIZE)));
+  const totalPages = useComputed$(() =>
+    Math.max(1, Math.ceil(filteredData.value.length / PAGE_SIZE))
+  );
 
   const pagedData = useComputed$(() => {
     const page = currentPage.value;
     return filteredData.value.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   });
 
+  // Contagem de tasks por status para os KPIs
   const countByStatuses = (statuses: string[]) =>
     tasksData.value.filter((d) => statuses.includes(d.status?.toLowerCase())).length;
+
+  // ─── Render ────────────────────────────────────────────────────────────────
 
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
@@ -314,7 +347,7 @@ export default component$(() => {
 
         {isPageLoading.value && <PageLoading />}
 
-        {/* ── Header ────────────────────────────────────────────────────── */}
+        {/* Header */}
         <header class={styles.header}>
           <div class={styles.headerLeft}>
             <div
@@ -331,8 +364,9 @@ export default component$(() => {
           </div>
         </header>
 
-        {/* ── Filtros Globais ───────────────────────────────────────────── */}
+        {/* Filtros Globais */}
         <div class={styles.topFilters}>
+          {/* Filtro: Data */}
           <div
             class={[styles.filterButton, dateFilter.value ? styles.filterButtonActive : ""].join(" ")}
             onClick$={() => (isDateModalOpen.value = true)}
@@ -342,7 +376,6 @@ export default component$(() => {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
             </svg>
-
             {dateFilter.value ? (
               <>
                 <span class={styles.filterText}>
@@ -352,15 +385,15 @@ export default component$(() => {
                   class={styles.clearFilterBtn}
                   title="Limpar Data"
                   onClick$={async (e) => {
-                    e.stopPropagation(); 
+                    e.stopPropagation();
                     dateFilter.value = null;
                     currentPage.value = 1;
                     await fetchHistory(activeCompanyFilter.value, logDateFilter.value || null);
                   }}
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
                 </button>
               </>
@@ -369,6 +402,7 @@ export default component$(() => {
             )}
           </div>
 
+          {/* Filtro: Empresa */}
           <div
             class={[styles.filterButton, activeCompanyFilter.value ? styles.filterButtonActive : ""].join(" ")}
             onClick$={() => (isCompanyModalOpen.value = true)}
@@ -381,7 +415,6 @@ export default component$(() => {
               <rect x="14" y="14" width="7" height="7" />
               <rect x="3" y="14" width="7" height="7" />
             </svg>
-
             {activeCompanyFilter.value ? (
               <>
                 <span class={styles.filterText}>
@@ -401,8 +434,8 @@ export default component$(() => {
                   }}
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
                 </button>
               </>
@@ -412,10 +445,10 @@ export default component$(() => {
           </div>
         </div>
 
-        {/* ── Content ───────────────────────────────────────────────────── */}
+        {/* Grid Principal */}
         <div class={styles.contentGrid}>
 
-          {/* Timeline */}
+          {/* Timeline / Histórico */}
           <div class={styles.timelineContainer}>
             <div class={styles.timelineScroll}>
               {historyError.value ? (
@@ -446,7 +479,7 @@ export default component$(() => {
                       </div>
 
                       <div class={styles.cardBody}>
-                        <p class={styles.cardText} style={{ color: "#475569" }}>
+                        <p class={styles.cardText}>
                           <strong>{item.actor}</strong> {item.description}
                         </p>
                       </div>
@@ -474,25 +507,24 @@ export default component$(() => {
               )}
             </div>
 
-            {/* BOTÃO FLUTUANTE IOS PARA LOGS */}
+            {/* Botão flutuante — filtro de data dos logs */}
             <button
               class={styles.floatingCalendarBtn}
-              onClick$={() => isLogCalendarOpen.value = !isLogCalendarOpen.value}
+              onClick$={() => (isLogCalendarOpen.value = !isLogCalendarOpen.value)}
               title="Filtrar Logs por Data"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              {logDateFilter.value && <span class={styles.activeFilterDot}></span>}
+              {logDateFilter.value && <span class={styles.activeFilterDot} />}
             </button>
 
-            {/* CALENDÁRIO CUSTOMIZADO */}
             <CustomLogCalendar
               isOpen={isLogCalendarOpen.value}
-              onClose$={() => isLogCalendarOpen.value = false}
+              onClose$={() => (isLogCalendarOpen.value = false)}
               onClear$={async () => {
                 logDateFilter.value = null;
                 isLogCalendarOpen.value = false;
@@ -506,9 +538,10 @@ export default component$(() => {
             />
           </div>
 
-          {/* Right Column */}
+          {/* Coluna Direita: KPIs + Tabela */}
           <div class={styles.rightColumn}>
-            {/* ── KPIs ─────────────────── */}
+
+            {/* KPIs */}
             <div class={styles.kpiGrid}>
               {KPI_CONFIG.map((kpi) => (
                 <div class={styles.kpiCard} key={kpi.label}>
@@ -517,15 +550,13 @@ export default component$(() => {
                     <div class={styles.kpiIconWrapper} style={{ background: kpi.color }}>
                       <KpiIcon icon={kpi.icon} />
                     </div>
-                    <span class={styles.kpiValue}>
-                      {countByStatuses(kpi.statuses)}
-                    </span>
+                    <span class={styles.kpiValue}>{countByStatuses(kpi.statuses)}</span>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* ── Table ─────────────────────────────────────────────────── */}
+            {/* Tabela */}
             <div class={styles.tableSection}>
               <div class={styles.tabs}>
                 {TABLE_TABS.map((tab) => (
@@ -561,13 +592,15 @@ export default component$(() => {
                       <th>USUÁRIO</th>
                       <th>DEPARTAMENTO</th>
                       <th>SITUAÇÃO</th>
-                      <th>ÚLTIMA ATUALIZAÇÃO</th>
+                      <th>CRIADA EM</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pagedData.value.length === 0 ? (
                       <tr>
-                        <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>Nenhum dado encontrado para esta situação.</td>
+                        <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
+                          Nenhum dado encontrado para esta situação.
+                        </td>
                       </tr>
                     ) : (
                       pagedData.value.map((row, idx) => (
@@ -579,7 +612,10 @@ export default component$(() => {
                           <td>
                             <span
                               class={styles.statusPill}
-                              style={{ color: getStatusColor(row.status), borderColor: getStatusColor(row.status) }}
+                              style={{
+                                color: getStatusColor(row.status),
+                                borderColor: getStatusColor(row.status),
+                              }}
                             >
                               {row.status}
                             </span>
@@ -592,7 +628,7 @@ export default component$(() => {
                 </table>
               </div>
 
-              {/* ── Paginação ──────────────────────────────────────────── */}
+              {/* Paginação */}
               <div class={styles.pagination}>
                 {Array.from({ length: totalPages.value }, (_, i) => i + 1).map((page) => (
                   <button
@@ -609,7 +645,7 @@ export default component$(() => {
         </div>
       </div>
 
-      {/* ── Modais Globais ────────────────────────────────────────────────── */}
+      {/* Modais Globais */}
       <CompanyFilterModal
         isOpen={isCompanyModalOpen.value}
         activeFilter={activeCompanyFilter.value}

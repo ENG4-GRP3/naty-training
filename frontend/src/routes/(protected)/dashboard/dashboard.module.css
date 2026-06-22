@@ -1,9 +1,10 @@
-/* ═══════════════════════════════════════════════════════
-   BASE LAYOUT
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYOUT BASE
+═══════════════════════════════════════════════════════════════════════════ */
+
 .layoutWrapper {
   display: flex;
-  height: 100vh; 
+  height: 100vh;
   overflow: hidden;
   margin-left: 300px;
   transition: margin-left 0.3s ease;
@@ -26,14 +27,15 @@
   position: relative;
 }
 
-/* ═══════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════════════════
    HEADER
-═══════════════════════════════════════════════════════ */
+═══════════════════════════════════════════════════════════════════════════ */
+
 .header {
   display: flex;
-  background-color: white;
   align-items: center;
   padding: 20px 30px;
+  background-color: white;
 }
 
 .headerLeft {
@@ -41,25 +43,26 @@
   align-items: center;
 }
 
+.headerTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  color: #2b3674;
+}
+
+/* Visível apenas em mobile — ver @media (max-width: 1024px) */
 .menuIcon {
   display: none;
 }
 
-.headerTitle {
-  font-size: 20px;
-  font-weight: 500;
-  color: #2b3674;
-  margin: 0;
-}
+/* ═══════════════════════════════════════════════════════════════════════════
+   FILTROS GLOBAIS
+═══════════════════════════════════════════════════════════════════════════ */
 
-/* ═══════════════════════════════════════════════════════
-   FILTERS GLOBAIS
-═══════════════════════════════════════════════════════ */
 .topFilters {
-  margin-top: 20px;
   display: flex;
   gap: 15px;
-  padding: 0 30px 20px;
+  padding: 20px 30px;
 }
 
 .filterButton {
@@ -74,16 +77,19 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+  user-select: none;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
   transition: all 0.3s ease;
-  user-select: none;
 }
 
 .filterButton:hover:not(.filterButtonActive) {
   background: #f8fafc;
 }
 
-/* Estado Ativo: Gradiente 50% azul e 50% vermelho escondido */
+/*
+  Estado ativo: gradiente de dois tons (azul + vermelho) que desliza para a direita
+  ao fazer hover no botão de limpar, revelando o fundo vermelho.
+*/
 .filterButtonActive {
   background: linear-gradient(to right, #dbeafe 50%, #ef4444 50%);
   background-size: 200% 100%;
@@ -102,24 +108,23 @@
   font-weight: 600;
 }
 
-/* O Botão de Limpar Embutido */
 .clearFilterBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  background: rgba(59, 130, 246, 0.15); /* Fundo sutil azul */
-  color: currentColor; /* Herda a cor do pai */
   width: 20px;
   height: 20px;
-  border-radius: 50%;
-  cursor: pointer;
-  padding: 0;
   margin-left: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.15);
+  color: currentColor;
+  cursor: pointer;
   transition: all 0.3s ease;
 }
 
-/* A Mágica do Efeito Slide */
+/* Slide para vermelho ao passar o mouse no X */
 .filterButtonActive:has(.clearFilterBtn:hover) {
   background-position: right bottom;
   color: white;
@@ -131,9 +136,10 @@
   transform: scale(1.1);
 }
 
-/* ═══════════════════════════════════════════════════════
-   CONTENT GRID
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   GRID DE CONTEÚDO
+═══════════════════════════════════════════════════════════════════════════ */
+
 .contentGrid {
   display: flex;
   flex: 1;
@@ -143,30 +149,31 @@
   overflow: hidden;
 }
 
-/* ═══════════════════════════════════════════════════════
-   TIMELINE
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   TIMELINE / HISTÓRICO
+═══════════════════════════════════════════════════════════════════════════ */
+
 .timelineContainer {
+  position: relative;
   flex: 0 0 320px;
-  background: white;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
-  overflow: hidden;        
-  max-height: calc(100vh - 180px); 
-  position: relative; 
+  overflow: hidden;
+  max-height: calc(100vh - 180px);
+  padding: 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .timelineScroll {
-  overflow-y: auto;      
-  overflow-x: hidden; 
-  padding-right: 10px;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 10px;
 }
 
 .timelineItem {
@@ -198,29 +205,29 @@
   left: 8px;
   top: 0;
   z-index: 2;
-  background: #ffffff;
+  padding: 10px 0;
+  text-align: center;
+  background: white;
   color: white;
   font-size: 11px;
   font-weight: 600;
-  padding: 10px 0;
-  text-align: center;
 }
 
 .markerDay {
   display: block;
-  font-size: 12px;
   padding: 5px;
+  font-size: 12px;
   border-radius: 30px;
   background-color: #3d8c21;
   border: 2px solid #3d8c21;
 }
 
 .timelineCard {
+  overflow: hidden;
   background: white;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
   border: 1px solid #f1f5f9;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .cardHeader {
@@ -242,18 +249,18 @@
 }
 
 .cardSubtitle {
-  font-size: 11px;
-  opacity: 0.9;
   display: flex;
   align-items: center;
+  font-size: 11px;
+  opacity: 0.9;
 }
 
 .statusBadge {
-  background: white;
   padding: 2px 10px;
-  border-radius: 12px;
   font-size: 11px;
   font-weight: 600;
+  border-radius: 12px;
+  background: white;
 }
 
 .cardBody {
@@ -264,7 +271,7 @@
 }
 
 .cardText {
-  margin: 0 0 5px 0;
+  margin: 0 0 5px;
 }
 
 .cardText:last-child {
@@ -296,18 +303,23 @@
   font-weight: 500;
 }
 
-/* ═══════════════════════════════════════════════════════
-   RIGHT COLUMN & KPIS
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   COLUNA DIREITA
+═══════════════════════════════════════════════════════════════════════════ */
+
 .rightColumn {
-  flex: 1;
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 25px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   KPIs
+═══════════════════════════════════════════════════════════════════════════ */
 
 .kpiGrid {
   display: grid;
@@ -316,19 +328,19 @@
 }
 
 .kpiCard {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .kpiCardHeader {
+  margin-bottom: 15px;
   font-size: 13px;
   color: #a3aed0;
-  margin-bottom: 15px;
 }
 
 .kpiCardBody {
@@ -338,12 +350,12 @@
 }
 
 .kpiIconWrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
@@ -353,42 +365,43 @@
   color: #2b3674;
 }
 
-/* ═══════════════════════════════════════════════════════
-   TABLE SECTION
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   TABELA
+═══════════════════════════════════════════════════════════════════════════ */
+
 .tableSection {
-  background: white;
-  border-radius: 16px;
-  padding-bottom: 20px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  flex: 1;
   display: flex;
   flex-direction: column;
+  flex: 1;
   overflow: hidden;
   min-height: 0;
+  padding-bottom: 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  padding: 25px 25px 15px;
   margin-bottom: 20px;
   border-bottom: 1px solid #f1f5f9;
-  padding: 25px 25px 15px;
-  flex-wrap: wrap;
 }
 
 .tabButton {
   padding: 7px 18px;
-  border-radius: 20px;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   color: #4b5563;
   background-color: white;
   border: 1px solid #e2e8f0;
+  border-radius: 20px;
   cursor: pointer;
-  transition: all 0.3s ease;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  white-space: nowrap;
+  transition: all 0.3s ease;
 }
 
 .tabButton:hover {
@@ -415,9 +428,9 @@
 }
 
 .tableWrapper {
+  flex: 1;
   overflow-x: auto;
   overflow-y: auto;
-  flex: 1;
 }
 
 .dataTable {
@@ -426,18 +439,30 @@
 }
 
 .dataTable th {
-  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 1;
   padding: 12px 15px;
+  text-align: left;
   font-size: 12px;
   font-weight: 600;
   color: #a3aed0;
   border-bottom: 1px solid #f1f5f9;
-  position: sticky;
-  top: 0;
-  z-index: 1;
   background-color: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+
+.dataTable td {
+  padding: 15px;
+  font-size: 13px;
+  color: #2b3674;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.dataTable td:not(:last-child) {
+  border-right: 1px solid #e2e8f0;
 }
 
 .dataTable th:first-child,
@@ -450,52 +475,41 @@
   padding-right: 25px;
 }
 
-.dataTable td {
-  padding: 15px;
-  font-size: 13px;
-  color: #2b3674;
-  border-bottom: 1px solid #f1f5f9;
-  vertical-align: middle;
-}
-
-.dataTable td:not(:last-child) {
-  border-right: 1px solid #e2e8f0;
-}
-
 .statusPill {
   display: inline-block;
   padding: 4px 12px;
-  border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
+  border-radius: 12px;
   background: rgba(166, 166, 166, 0.21);
   border: 1px solid rgba(82, 82, 82, 0.1);
 }
 
-/* ═══════════════════════════════════════════════════════
-   PAGINATION
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAGINAÇÃO
+═══════════════════════════════════════════════════════════════════════════ */
+
 .pagination {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 8px;
   margin-top: 20px;
   padding: 0 25px;
-  flex-wrap: wrap;
 }
 
 .pageBtn,
 .pageBtnActive {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
   font-size: 14px;
   font-weight: 500;
+  border: none;
+  border-radius: 6px;
   cursor: pointer;
 }
 
@@ -513,9 +527,10 @@
   color: #3b82f6;
 }
 
-/* ═══════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════════════════
    SCROLLBARS CUSTOMIZADOS
-═══════════════════════════════════════════════════════ */
+═══════════════════════════════════════════════════════════════════════════ */
+
 .timelineScroll::-webkit-scrollbar,
 .tableWrapper::-webkit-scrollbar {
   width: 6px;
@@ -528,43 +543,44 @@
 
 .timelineScroll::-webkit-scrollbar-thumb,
 .tableWrapper::-webkit-scrollbar-thumb {
-  background-color: #dbdbdbbd;
+  background-color: rgba(219, 219, 219, 0.74);
   border-radius: 20px;
 }
 
 .timelineScroll::-webkit-scrollbar-thumb:hover,
 .tableWrapper::-webkit-scrollbar-thumb:hover {
-  background-color: #a5a5a5bd;
+  background-color: rgba(165, 165, 165, 0.74);
 }
 
-/* ═══════════════════════════════════════════════════════
-   FILTRO DE LOGS (FLOATING & CALENDAR) - IOS STYLE
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   CALENDÁRIO FLUTUANTE (FILTRO DE LOGS)
+═══════════════════════════════════════════════════════════════════════════ */
+
 .floatingCalendarBtn {
   position: absolute;
   bottom: 20px;
   right: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 48px;
   height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.65);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
   color: #a3aed0;
-  z-index: 10;
+  cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .floatingCalendarBtn:hover {
-  transform: translateY(-3px);
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  transform: translateY(-3px);
 }
 
 .activeFilterDot {
@@ -573,31 +589,35 @@
   right: 10px;
   width: 8px;
   height: 8px;
-  background-color: #3b82f6;
-  border-radius: 50%;
   border: 2px solid white;
+  border-radius: 50%;
+  background-color: #3b82f6;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   POPOVER DO CALENDÁRIO
+═══════════════════════════════════════════════════════════════════════════ */
 
 .logCalendarPopover {
   position: absolute;
   bottom: 75px;
   right: 20px;
+  z-index: 20;
   width: 280px;
+  padding: 20px;
+  font-family: 'Poppins', sans-serif;
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 16px;
-  padding: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  z-index: 20;
-  font-family: 'Poppins', sans-serif;
   animation: slideUp 0.3s ease;
 }
 
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .calendarHeader {
@@ -608,20 +628,20 @@
 }
 
 .monthTitle {
+  font-size: 14px;
   font-weight: 600;
   color: #2b3674;
   text-transform: capitalize;
-  font-size: 14px;
 }
 
 .arrowBtn {
-  background: none;
-  border: none;
+  padding: 5px 10px;
   font-size: 16px;
   color: #a3aed0;
-  cursor: pointer;
-  padding: 5px 10px;
+  background: none;
+  border: none;
   border-radius: 8px;
+  cursor: pointer;
   transition: background 0.2s;
 }
 
@@ -633,11 +653,11 @@
 .weekDays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 8px;
   text-align: center;
   font-size: 11px;
   font-weight: 600;
   color: #a3aed0;
-  margin-bottom: 8px;
 }
 
 .daysGrid {
@@ -647,12 +667,12 @@
 }
 
 .dayBtn {
-  background: none;
-  border: none;
   height: 32px;
-  border-radius: 8px;
   font-size: 12px;
   color: #475569;
+  background: none;
+  border: none;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -683,35 +703,39 @@
   border-top: 1px solid #f1f5f9;
 }
 
-.clearBtn, .cancelBtn {
+.clearBtn,
+.cancelBtn {
   background: none;
   border: none;
   font-size: 12px;
+  font-weight: 500;
   color: #a3aed0;
   cursor: pointer;
-  font-weight: 500;
 }
 
-.clearBtn:hover { color: #ef4444; }
+.clearBtn:hover  { color: #ef4444; }
 .cancelBtn:hover { color: #475569; }
 
 .applyBtn {
-  background: #3b82f6;
-  color: white;
-  border: none;
   padding: 6px 14px;
-  border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
+  color: white;
+  background: #3b82f6;
+  border: none;
+  border-radius: 8px;
   cursor: pointer;
   transition: background 0.2s;
 }
 
-.applyBtn:hover { background: #2563eb; }
+.applyBtn:hover {
+  background: #2563eb;
+}
 
-/* ═══════════════════════════════════════════════════════
-   RESPONSIVE
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVO
+═══════════════════════════════════════════════════════════════════════════ */
+
 @media (max-width: 1200px) {
   .layoutWrapper {
     height: auto;
@@ -731,17 +755,16 @@
 
   .rightColumn {
     overflow: visible;
-    min-height: 0;
   }
 
   .tableSection {
-    min-height: 500px; 
+    min-height: 500px;
     overflow: visible;
   }
 
   .tableWrapper {
     overflow-x: auto;
-    overflow-y: visible; 
+    overflow-y: visible;
   }
 
   .kpiGrid {
@@ -757,27 +780,23 @@
 
   .menuIcon {
     display: flex;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    width: 44px;
+    height: 44px;
     margin-right: 15px;
     background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
     color: #a3aed0;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-    flex-shrink: 0;
   }
 }
 
 @media (max-width: 768px) {
   .kpiGrid {
     grid-template-columns: 1fr;
-  }
-
-  .tabs {
-    flex-wrap: wrap;
   }
 }
