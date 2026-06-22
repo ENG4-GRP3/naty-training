@@ -4,19 +4,28 @@ import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
-import com.naty.training.exception.UserNotFoundException;
-import com.naty.training.exception.infra.GlobalExceptionHandler;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.naty.training.exception.UserNotFoundException;
+import com.naty.training.exception.infra.GlobalExceptionHandler;
 import com.naty.training.models.User;
+import com.naty.training.models.Users;
 import com.naty.training.repository.UserRepository;
+import com.naty.training.repository.UsersRepository;
 
 @Service
 public class UserService {
 
     @Autowired
     private UserRepository repository;
+
+    @Autowired
+    private UsersRepository usersRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     public Logger logger = Logger.getLogger(UserService.class.getName());
 
@@ -34,8 +43,45 @@ public class UserService {
     }
 
     public User createUser(User user) {
-        logger.info("Criando o usuário");
-        return repository.save(user);
+        try {
+
+            logger.info("Criando o usuário");
+
+            String encodedPassword = passwordEncoder.encode(user.getPassword());
+
+            logger.info("Senha criptografada: " + encodedPassword);
+
+            user.setPassword(encodedPassword);
+
+            User savedperson = repository.save(user);
+
+            logger.info("Person salvo");
+
+            Users securityUser = new Users();
+
+            securityUser.setUserName(savedperson.getName());
+            securityUser.setPassword(encodedPassword);
+            securityUser.setId_person(savedperson.getId());
+
+            securityUser.setAccountNonExpired(true);
+            securityUser.setAccountNonLocked(true);
+            securityUser.setCredentialsNonExpired(true);
+            securityUser.setEnabled(true);
+
+            usersRepository.save(securityUser);
+
+            logger.info("Users salvo");
+
+            return savedperson;
+
+        } catch (Exception e) {
+
+            logger.severe("ERRO: " + e.getMessage());
+
+            e.printStackTrace();
+
+            throw e;
+        }
     }
 
     public User updateUser(UUID id, User updateData) {

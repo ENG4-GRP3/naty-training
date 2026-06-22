@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -18,6 +19,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @SuppressWarnings("unused")
@@ -48,6 +50,9 @@ public class Users implements UserDetails, Serializable {
 
     @Column(name = "enabled")
     private Boolean enabled;
+
+    @Column(name = "id_person")
+    private UUID id_person;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_permission", joinColumns = { @JoinColumn(name = "id_user") }, inverseJoinColumns = {
@@ -159,6 +164,14 @@ public class Users implements UserDetails, Serializable {
         this.enabled = enabled;
     }
 
+    public UUID getId_person() {
+        return id_person;
+    }
+
+    public void setId_person(UUID id_person) {
+        this.id_person = id_person;
+    }
+
     public List<Permission> getPermissions() {
         return permissions;
     }
@@ -178,6 +191,8 @@ public class Users implements UserDetails, Serializable {
         result = prime * result + ((accountNonLocked == null) ? 0 : accountNonLocked.hashCode());
         result = prime * result + ((credentialsNonExpired == null) ? 0 : credentialsNonExpired.hashCode());
         result = prime * result + ((enabled == null) ? 0 : enabled.hashCode());
+        result = prime * result + ((id_person == null) ? 0 : id_person.hashCode());
+        result = prime * result + ((permissions == null) ? 0 : permissions.hashCode());
         return result;
     }
 
@@ -224,6 +239,16 @@ public class Users implements UserDetails, Serializable {
             if (other.enabled != null)
                 return false;
         } else if (!enabled.equals(other.enabled))
+            return false;
+        if (id_person == null) {
+            if (other.id_person != null)
+                return false;
+        } else if (!id_person.equals(other.id_person))
+            return false;
+        if (permissions == null) {
+            if (other.permissions != null)
+                return false;
+        } else if (!permissions.equals(other.permissions))
             return false;
         return true;
     }

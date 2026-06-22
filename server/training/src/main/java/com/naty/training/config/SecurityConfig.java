@@ -28,56 +28,55 @@ import com.naty.training.securityJwt.JwtTokenProvider;
 @Configuration
 public class SecurityConfig {
 
-    @Autowired
-    private JwtTokenProvider tokenProvider;
+        @Autowired
+        private JwtTokenProvider tokenProvider;
 
-    @Bean
-    JwtTokenFilter jwtTokenFilter() {
-        return new JwtTokenFilter(tokenProvider);
-    }
+        @Bean
+        JwtTokenFilter jwtTokenFilter() {
+                return new JwtTokenFilter(tokenProvider);
+        }
 
-    @Bean
-    PasswordEncoder passwordEncoder() {
-        Map<String, PasswordEncoder> encoders = new HashMap<>();
+        @Bean
+        PasswordEncoder passwordEncoder() {
 
-        Pbkdf2PasswordEncoder pbkdf2Encoder = new Pbkdf2PasswordEncoder("", 8, 185000,
-                SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA256);
-        encoders.put("pbkdf2", pbkdf2Encoder);
+                return new Pbkdf2PasswordEncoder(
+                                "",
+                                8,
+                                185000,
+                                SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA256);
+        }
 
-        DelegatingPasswordEncoder passwordEncoder = new DelegatingPasswordEncoder("pbkdf2", encoders);
-        passwordEncoder.setDefaultPasswordEncoderForMatches(pbkdf2Encoder);
+        @Bean
+        AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+                        throws Exception {
+                return authenticationConfiguration.getAuthenticationManager();
+        }
 
-        return passwordEncoder;
-    }
-
-    @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
-            throws Exception {
-        return authenticationConfiguration.getAuthenticationManager();
-    }
-
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtTokenFilter jwtTokenFilter) throws Exception {
-        return http
-                .httpBasic(httpBasic -> httpBasic.disable())
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
-                        .requestMatchers(
-                                "/auth/signin",
-                                "/auth/refresh/**",
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/v3/api-docs",
-                                "/error")
-                        .permitAll()
-                        .requestMatchers("/users").permitAll()
-                        .anyRequest().authenticated())
-                // Missing/expired token -> 401 (so the SPA can refresh); role failures stay 403.
-                .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
-                .cors(cors -> cors.configure(http))
-                .build();
-    }
+        @Bean
+        SecurityFilterChain securityFilterChain(HttpSecurity http, JwtTokenFilter jwtTokenFilter) throws Exception {
+                return http
+                                .httpBasic(httpBasic -> httpBasic.disable())
+                                .csrf(AbstractHttpConfigurer::disable)
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                                .authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
+                                                .requestMatchers(
+                                                                "/auth/signin",
+                                                                "/auth/refresh/**",
+                                                                "/swagger-ui/**",
+                                                                "/v3/api-docs/**",
+                                                                "/v3/api-docs",
+                                                                "/error")
+                                                .permitAll()
+                                                .requestMatchers("/users").permitAll()
+                                                .anyRequest().authenticated())
+                                // Missing/expired token -> 401 (so the SPA can refresh); role failures stay
+                                // 403.
+                                .exceptionHandling(exceptions -> exceptions
+                                                .authenticationEntryPoint(
+                                                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                                .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                                .cors(cors -> cors.configure(http))
+                                .build();
+        }
 }
