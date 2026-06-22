@@ -50,7 +50,7 @@
   max-height: 800px;
   margin-right: clamp(20px, 4vw, 60px);
   background: linear-gradient(180deg, #5a45e2 0%, #1b0f63 100%);
-  border-radius: 25px;
+  
   box-shadow:
     -392px 0 110px 0 rgba(0, 0, 0, 0),
     -251px 0 100px 0 rgba(0, 0, 0, 0.01),
