@@ -11,7 +11,7 @@ export interface CompanyFilterModalProps {
   isOpen: boolean;
   activeFilter?: Company | null; 
   onClose$: PropFunction<() => void>;
-  onApply$: PropFunction<(selectedCompany: Company | null) => void>; 
+  onApply$: PropFunction<(selectedCompany: Company | null) => void | Promise<void>>; 
 }
 
 export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = null, onClose$, onApply$ }) => {
@@ -19,11 +19,13 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = nul
   const companies = useSignal<Company[]>([]);
   const isLoading = useSignal(true);
   const errorMsg = useSignal("");
+  const isApplying = useSignal(false);
 
   useTask$(({ track }) => {
     track(() => isOpen);
     if (isOpen) {
       selectedCompany.value = activeFilter;
+      isApplying.value = false;
     }
   });
 
@@ -57,9 +59,19 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = nul
     }
   });
 
-  const handleApply = $(() => {
-    onApply$(selectedCompany.value);
-    onClose$();
+  const handleApply = $(async () => {
+    isApplying.value = true;
+    try {
+      await onApply$(selectedCompany.value);
+    } finally {
+      isApplying.value = false;
+      onClose$();
+    }
+  });
+
+  const handleClear = $(() => {
+    selectedCompany.value = null;
+    onApply$(null);
   });
 
   if (!isOpen) return null;
@@ -77,14 +89,21 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = nul
             <h2 class={styles.title}>Filtrar Empresa</h2>
           </div>
           <div class={styles.headerRight}>
-            <button class={styles.btnSalvar} onClick$={handleApply}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={styles.saveIcon}>
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span class={styles.separator}>|</span>
-              <span>Aplicar</span>
+            
+            <button class={styles.btnSalvar} onClick$={handleApply} disabled={isApplying.value}>
+              {isApplying.value ? (
+                <div class={styles.spinner}></div>
+              ) : (
+                <>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={styles.saveIcon}>
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span class={styles.btnSalvarText}>Aplicar</span>
+                </>
+              )}
             </button>
-            <button class={styles.btnClose} onClick$={onClose$}>
+
+            <button class={styles.btnClose} onClick$={onClose$} disabled={isApplying.value}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -94,10 +113,26 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = nul
         </div>
 
         <div class={styles.formSection}>
-          <h3 class={styles.sectionTitle}>Selecione a empresa</h3>
+          <div class={styles.sectionHeader}>
+            <h3 class={styles.sectionTitle}>Selecione a empresa</h3>
+            
+            {selectedCompany.value && (
+              <div class={styles.selectedCompanyBadge}>
+                <span class={styles.selectedCompanyText}>
+                  {selectedCompany.value.name}
+                </span>
+                <button class={styles.clearBadgeBtn} onClick$={handleClear} title="Limpar seleção">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            )}
+          </div>
           
           {errorMsg.value && (
-            <div style={{ color: "red", marginBottom: "1rem", fontSize: "0.9rem" }}>
+            <div style={{ color: "red", marginBottom: "1rem", fontSize: "0.9rem", textAlign: "center" }}>
               {errorMsg.value}
             </div>
           )}
@@ -122,26 +157,6 @@ export default component$<CompanyFilterModalProps>(({ isOpen, activeFilter = nul
               ))
             )}
           </div>
-
-          {/*Botão de limpar filtro (aparece apenas se houver empresa selecionada) */}
-          {selectedCompany.value && (
-            <button
-              class={styles.btnLimpar}
-              onClick$={() => {
-                selectedCompany.value = null; 
-                onApply$(null);               
-                onClose$();                   
-              }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class={styles.clearIcon}>
-                <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              </svg>
-              <span class={styles.separator}>|</span>
-              Limpar filtro
-            </button>
-          )}
-
         </div>
       </div>
     </div>

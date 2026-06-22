@@ -1,12 +1,13 @@
 import { component$, useSignal, useVisibleTask$, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { Navbar } from "../../../components/navbar/navbar";
 import { ConfirmModal } from "../../../components/confirm-modal/confirm-modal";
 import styles from "./usuarios.module.css";
 import AddUserModal from "../../../components/add-user-modal/add-user-modal";
 
 import { NavbarContext } from "../../../context/navbar-context";
 import { apiFetch, API_URL } from "../../../utils/api";
+
+import { PageLoading } from "../../../components/page-loading/page-loading";
 
 interface User {
   id: string;
@@ -51,6 +52,7 @@ export const formatPhoneDisplay = (phone: string | undefined | null) => {
 };
 
 export default component$(() => {
+  const isPageLoading = useSignal(true);
   const isModalOpen = useSignal(false);
   const isNavbarCollapsed = useContext(NavbarContext);
 
@@ -78,6 +80,12 @@ export default component$(() => {
       errorMsg.value = "Erro ao carregar usuários: " + e.message;
     } finally {
       isLoading.value = false;
+
+
+      //teste do loading
+      //await new Promise((resolve) => setTimeout(resolve, 10000));
+
+      isPageLoading.value = false;
     }
   });
 
@@ -100,9 +108,17 @@ export default component$(() => {
   const countBySituation = (sit: string) =>
     users.value.filter((u) => u.active === sit).length;
 
+  /*
+  if (isPageLoading.value) {
+    return <PageLoading/>;;
+  }*/
+
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
       <div class={styles.container}>
+
+        {isPageLoading.value && <PageLoading />}
+
         <header class={styles.header}>
           <div
             class={styles.menuIcon}
@@ -129,9 +145,7 @@ export default component$(() => {
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                   </svg>
                 </div>
-                <p class={styles.kpiValue}>
-                  {isLoading.value ? "..." : users.value.length}
-                </p>
+                <p class={styles.kpiValue}>{users.value.length}</p>
               </div>
             </div>
 
@@ -144,9 +158,7 @@ export default component$(() => {
                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                   </svg>
                 </div>
-                <p class={styles.kpiValue}>
-                  {isLoading.value ? "..." : countBySituation("ativo")}
-                </p>
+                <p class={styles.kpiValue}>{countBySituation("ativo")}</p>
               </div>
             </div>
 
@@ -160,9 +172,7 @@ export default component$(() => {
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                   </svg>
                 </div>
-                <p class={styles.kpiValue}>
-                  {isLoading.value ? "..." : countBySituation("desativado")}
-                </p>
+                <p class={styles.kpiValue}>{countBySituation("desativado")}</p>
               </div>
             </div>
           </div>
@@ -224,13 +234,7 @@ export default component$(() => {
                 </tr>
               </thead>
               <tbody>
-                {isLoading.value ? (
-                  <tr>
-                    <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
-                      Carregando...
-                    </td>
-                  </tr>
-                ) : filtered().length === 0 ? (
+                {filtered().length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ textAlign: "center", padding: "2rem" }}>
                       Nenhum usuário encontrado.
@@ -239,9 +243,6 @@ export default component$(() => {
                 ) : (
                   filtered().map((user) => (
                     <tr key={user.id}>
-
-                        {/* Nome */}
-
                       <td>
                         <div class={styles.cellWithIcon}>
                           <div class={styles.circleIcon}>
@@ -253,25 +254,13 @@ export default component$(() => {
                           {user.name}
                         </div>
                       </td>
-
-                        {/* Contato */}
-
                       <td>{formatPhoneDisplay(user.phone ?? "Sem telefone")}<br/>{user.email ?? "Sem email"}</td>
-
-                        {/* Role */}
-
                       <td>{user.description ?? "—"}</td>
-
-                        {/* Situação */}
-
                       <td>
                         <span class={`${styles.badge} ${styles[`badge_${user.active}`]}`}>
                           {user.active}
                         </span>
                       </td>
-
-                        {/* Action */}
-
                       <td>
                         <div class={styles.actionCell}>
                           <button

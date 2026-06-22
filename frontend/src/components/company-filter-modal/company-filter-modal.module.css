@@ -1,4 +1,3 @@
-/* Base do Modal */
 .overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -45,17 +44,76 @@
 
 .title { font-size: 20px; font-weight: 500; color: #4a4a4a; margin: 0; }
 
+/* =========================================================
+   BOTÃO APLICAR EXPANSÍVEL
+========================================================= */
 .btnSalvar {
-  display: flex; align-items: center; gap: 10px;
-  background: white; color: #26c281; border: 1px solid #e0e0e0;
-  padding: 8px 20px; border-radius: 30px;
-  font-size: 15px; font-weight: 500; cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  background: white;
+  color: #26c281;
+  border: 1px solid #e0e0e0;
+  height: 36px;
+  width: 36px;
+  border-radius: 30px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0;
+  position: relative;
+  overflow: hidden;
 }
 
-.btnSalvar:hover { background: #f8f9fa; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-.saveIcon { color: #26c281; }
-.separator { color: #ccc; font-weight: 300; }
+.btnSalvar:hover:not(:disabled) {
+  width: 95px;
+  gap: 6px;
+  background: #f2fcf9;
+  border-color: #26c281;
+  box-shadow: 0 4px 12px rgba(38, 194, 129, 0.15);
+  padding: 0 12px;
+}
+
+.btnSalvar:disabled {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.saveIcon {
+  color: #26c281;
+  flex-shrink: 0;
+}
+
+.btnSalvarText {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btnSalvar:hover:not(:disabled) .btnSalvarText {
+  max-width: 60px;
+  opacity: 1;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid transparent;
+  border-top-color: #26c281;
+  border-right-color: #26c281;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
 
 .btnClose {
   width: 36px;
@@ -71,8 +129,13 @@
   transition: all 0.2s ease;
 }
 
-.btnClose:hover {
+.btnClose:hover:not(:disabled) {
   background: #fff5f5;
+}
+
+.btnClose:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .formSection {
@@ -81,9 +144,69 @@
   border: 1px solid #f1f1f1;
 }
 
-.sectionTitle { font-size: 18px; font-weight: 500; color: #555; margin: 0 0 20px 0; }
+.sectionHeader {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
 
-/* Específico do Filtro de Empresas (Checkboxes) */
+.sectionTitle { 
+  font-size: 16px; 
+  font-weight: 500; 
+  color: #555; 
+  margin: 0; 
+}
+
+.selectedCompanyBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 30px;
+  background: linear-gradient(to right, #dbeafe 50%, #ef4444 50%);
+  background-size: 200% 100%;
+  background-position: left bottom;
+  transition: background-position 0.3s ease;
+}
+
+.selectedCompanyBadge:has(.clearBadgeBtn:hover) {
+  background-position: right bottom;
+}
+
+.selectedCompanyText {
+  font-size: 13px;
+  color: #3b82f6;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.selectedCompanyBadge:has(.clearBadgeBtn:hover) .selectedCompanyText {
+  color: white;
+}
+
+.clearBadgeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.3s ease;
+}
+
+.clearBadgeBtn:hover {
+  background: rgba(255, 255, 255, 0.25); 
+  color: white;
+  transform: scale(1.1);
+}
+
 .checkboxList {
   display: flex;
   flex-direction: column;
@@ -91,6 +214,17 @@
   max-height: 300px;
   overflow-y: auto;
   padding-right: 10px;
+}
+
+.checkboxList::-webkit-scrollbar {
+  width: 6px;
+}
+.checkboxList::-webkit-scrollbar-track {
+  background: transparent;
+}
+.checkboxList::-webkit-scrollbar-thumb {
+  background-color: #dbdbdbbd;
+  border-radius: 20px;
 }
 
 .checkboxItem {
@@ -103,7 +237,6 @@
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.2s;
-
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -128,23 +261,6 @@
   color: #333;
   cursor: pointer;
   flex: 1;
-}
-
-/* BOTÃO LIMPAR FILTRO */
-.btnLimpar {
-  margin-top: 16px;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  background: transparent; color: #888; border: 1px solid transparent;
-  padding: 8px 16px; border-radius: 12px;
-  font-size: 14px; font-weight: 500; cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.btnLimpar:hover { color: #e74c3c; background: rgba(231, 76, 60, 0.08); transform: translateY(-2px); }
-.btnLimpar:active { transform: translateY(0) scale(0.97); }
-
-.clearIcon {
-  color: inherit;
 }
 
 .checkboxItem:active {

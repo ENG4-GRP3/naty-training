@@ -1,4 +1,4 @@
-import { component$, useSignal, useVisibleTask$, $, useContext, useComputed$ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, useComputed$, $, useContext } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import TaskModal, { decodeEtapas, encodeEtapas, type TaskPayload, type TaskStatus } from "../../../components/task-modal/task-modal";
 import { TaskCard } from "../../../components/task-card/TaskCard";
@@ -11,7 +11,10 @@ import ScheduleTaskModal from "../../../components/schedule-task-modal/schedule-
 import { NavbarContext } from "../../../context/navbar-context";
 import { apiFetch, API_URL } from "../../../utils/api";
 
+import { PageLoading } from "../../../components/page-loading/page-loading";
+
 export default component$(() => {
+  const isPageLoading = useSignal(true);
   const isNavbarCollapsed = useContext(NavbarContext);
   const isModalOpen = useSignal(false);
   const editingTask = useSignal<TaskPayload | null>(null);
@@ -55,7 +58,10 @@ export default component$(() => {
     }
   });
 
-  useVisibleTask$(async () => { await fetchTasks(); });
+  useVisibleTask$(async () => {
+    await fetchTasks();
+    isPageLoading.value = false;
+  });
 
   const persistTask = $(async (task: TaskRow) => {
     const res = await apiFetch(`${API_URL}/task/${task.id}`, {
@@ -169,7 +175,7 @@ export default component$(() => {
   const groupedTasks = useComputed$(() => {
     const q = search.value.toLowerCase();
     const result: Record<string, TaskRow[]> = { cancelado: [] };
-    
+
     COLUMNS.forEach(col => { result[col.key] = []; });
 
     tasks.value.forEach((t) => {
@@ -180,7 +186,7 @@ export default component$(() => {
         if (dateFilter.value.start && taskDate < dateFilter.value.start) return;
         if (dateFilter.value.end && taskDate > dateFilter.value.end) return;
       }
-      
+
       const status = t.status || "pendente";
       if (result[status]) {
         result[status].push(t);
@@ -190,10 +196,28 @@ export default component$(() => {
     return result;
   });
 
+  /*
+  if (isPageLoading.value) {
+    return <PageLoading/>;
+  }*/
+
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
       <div class={styles.tarefasContainer}>
+
+        {isPageLoading.value && <PageLoading />}
+
         <header class={styles.header}>
+          <div
+            class={styles.menuIcon}
+            onClick$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </div>
           <h1 class={styles.headerTitle}>Tarefas</h1>
         </header>
 
@@ -304,9 +328,7 @@ export default component$(() => {
                     </div>
 
                     <div class={styles.columnBody}>
-                      {isLoading.value ? (
-                        <div class={styles.placeholder}>Carregando...</div>
-                      ) : columnTasks.length === 0 ? (
+                      {columnTasks.length === 0 ? (
                         <div class={styles.placeholder}></div>
                       ) : (
                         columnTasks.map((task) => (

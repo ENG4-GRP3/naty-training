@@ -6,6 +6,8 @@ import styles from "./profile.module.css";
 import { NavbarContext } from "../../../context/navbar-context";
 import { apiFetch } from "../../../utils/api";
 
+import { PageLoading } from "../../../components/page-loading/page-loading";
+
 // 1. INTERFACE: O molde exato que o Backend vai te devolver no futuro
 interface User {
   id: string;
@@ -83,13 +85,35 @@ export default component$(() => {
   });
   // ====================================================================
 
+  /*
+  if (isLoading.value) {
+    return <PageLoading/>;
+  }*/
+
   return (
     <div class={[styles.layoutWrapper, isNavbarCollapsed.value ? styles.collapsedLayout : ""]}>
 
       <div class={styles.profileContainer}>
-        {isLoading.value ? (
-          <div style={{ padding: "40px", textAlign: "center" }}>Carregando seus dados...</div>
-        ) : profileUser.value ? (
+
+        {isLoading.value && <PageLoading />}
+
+        <header class={styles.mobileHeader}>
+          <button
+            class={styles.menuIcon}
+            type="button"
+            aria-label="Abrir menu"
+            onClick$={() => (isNavbarCollapsed.value = !isNavbarCollapsed.value)}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <h1 class={styles.mobileTitle}>Meu Perfil</h1>
+        </header>
+
+        {profileUser.value ? (
           <div class={styles.card}>
 
             {/* COLUNA ESQUERDA */}
@@ -183,7 +207,3 @@ export default component$(() => {
     </div>
   );
 });
-
-export const head: DocumentHead = {
-  title: "Meu Perfil",
-};

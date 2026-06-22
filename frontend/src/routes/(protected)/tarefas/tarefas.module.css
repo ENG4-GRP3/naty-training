@@ -19,6 +19,7 @@
   color: #2b3674;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .header {
@@ -30,18 +31,7 @@
 }
 
 .menuIcon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: white;
-  color: #a3aed0;
-  cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-  flex-shrink: 0;
+  display: none;
 }
 
 .headerTitle {
@@ -99,7 +89,9 @@
   font-family: inherit;
 }
 
-.searchInput::placeholder { color: #bbb; }
+.searchInput::placeholder {
+  color: #bbb;
+}
 
 .toolbarSep {
   color: #ccc;
@@ -188,7 +180,7 @@
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-  height: 75vh;          /* altura fixa */
+  height: 75vh;
   padding-bottom: 14px;
 }
 
@@ -535,7 +527,7 @@
 .cancelledBadge {
   font-size: 10px;
   font-weight: 700;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   color: white;
   padding: 2px 8px;
   border-radius: 99px;
@@ -592,6 +584,7 @@
     opacity: 0;
     transform: translateY(-6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -608,22 +601,49 @@
   }
 }
 
-@media (max-width: 768px) {
-  .layoutWrapper {
-    margin-left: 0;
-  }
-
+@media (max-width: 1024px) {
+  .layoutWrapper,
   .collapsedLayout {
     margin-left: 0;
   }
 
+  .menuIcon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: #a3aed0;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 768px) {
   .kanbanBoard {
     grid-template-columns: 1fr;
+  }
+
+  .kanbanColumn {
+    height: auto;
+    max-height: 60vh;
   }
 
   .toolbar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .toolbarGroup {
+    flex-wrap: wrap;
+  }
+
+  .searchWrapper {
+    flex: 1 1 100%;
   }
 
   .searchInput {
