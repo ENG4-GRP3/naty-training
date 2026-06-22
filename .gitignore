@@ -3,6 +3,13 @@
 /lib
 /lib-types
 
+# Frontend production build output (Qwik node-server adapter)
+/frontend/server
+/frontend/tmp
+
+# Production secrets (see .env.prod.example)
+.env.prod
+
 
 # Development
 node_modules

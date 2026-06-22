@@ -1,8 +1,7 @@
 import { component$, useSignal } from "@builder.io/qwik";
 import { useNavigate } from "@builder.io/qwik-city";
 import styles from "./login-form.module.css";
-
-const API_URL = "http://localhost:8080";
+import { API_URL } from "../../utils/api";
 
 export const LoginForm = component$(() => {
   const username = useSignal("");

@@ -6,7 +6,14 @@
 // the login screen. A 403 (authenticated but forbidden by role) is passed through
 // untouched — only authentication failures trigger a refresh.
 
-export const API_URL = "http://localhost:8080";
+// Absolute base URL the browser uses to reach the backend. Callers build request
+// URLs as `${API_URL}/path`, and apiFetch() treats inputs starting with "http" as
+// already-absolute — so API_URL must be a full origin (not a relative path) to
+// avoid being prefixed twice. In production it points at the same origin the app
+// is served from (e.g. "https://henriquereolon.dev/naty/api"), which nginx proxies
+// to the backend, so requests stay same-origin (no CORS). Falls back to the local
+// dev backend when PUBLIC_API_URL is not provided at build time.
+export const API_URL = import.meta.env.PUBLIC_API_URL ?? "http://localhost:8080";
 
 const ACCESS_KEY = "accessToken";
 const REFRESH_KEY = "refreshToken";
@@ -45,7 +52,9 @@ export const clearSession = () => {
 
 const redirectToLogin = () => {
   clearSession();
-  if (typeof window !== "undefined") window.location.href = "/";
+  // BASE_URL is "/" in dev and the configured sub-path (e.g. "/naty/") in prod,
+  // so the login route resolves correctly regardless of where the app is mounted.
+  if (typeof window !== "undefined") window.location.href = import.meta.env.BASE_URL;
 };
 
 // Single-flight guard: concurrent 401s share one refresh round-trip instead of

@@ -1,4 +1,9 @@
 node_modules
+dist
+server
+tmp
 npm-debug.log
 .vscode
 .git
+.env.local
+.env.*.local

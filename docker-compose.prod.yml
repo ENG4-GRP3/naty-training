@@ -1,0 +1,86 @@
+# Production stack for NatyTraining.
+#
+# Only the reverse proxy (host nginx) is exposed to the internet. The app
+# containers publish their ports on the loopback interface (127.0.0.1) so nginx
+# can reach them while they stay unreachable from outside the server. Postgres is
+# not published at all — it is only reachable on the internal compose network.
+#
+# Usage:
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+#
+# All secrets/config come from .env.prod (see .env.prod.example).
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: naty-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - naty-network
+
+  backend:
+    build:
+      context: ./server/training
+      dockerfile: Dockerfile.prod
+    container_name: naty-backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      # Same-origin requests don't need CORS, but keep the public origin allowed
+      # in case the API is ever called cross-origin.
+      CORS_ALLOWED_ORIGINS: ${PUBLIC_ORIGIN}
+    depends_on:
+      db:
+        condition: service_healthy
+    # Reachable by host nginx only.
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - naty-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        # Sub-path the SPA is mounted at, and the absolute same-origin API base it
+        # calls. Both are baked into the client bundle at build time.
+        BASE_PATH: ${BASE_PATH}
+        PUBLIC_API_URL: ${PUBLIC_API_URL}
+    container_name: naty-frontend
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      # Required at runtime by the @auth/qwik plugin (plugin@auth.ts), which runs
+      # on every SSR request. Without it the server returns 500 (MissingSecret).
+      AUTH_SECRET: ${AUTH_SECRET}
+      # Auth.js sits behind the nginx proxy; trust the forwarded host headers.
+      AUTH_TRUST_HOST: "true"
+    # Reachable by host nginx only.
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - naty-network
+
+networks:
+  naty-network:
+    driver: bridge
+
+volumes:
+  db-data:
