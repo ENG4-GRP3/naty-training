@@ -8,6 +8,23 @@
   transition: margin-left 0.3s ease;
 }
 
+.minimizeBtn {
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 2px 3px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.minimizeBtn:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
 .collapsedLayout {
   margin-left: 80px;
 }

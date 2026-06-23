@@ -1,0 +1,2 @@
+ALTER TABLE "person"
+ALTER COLUMN password TYPE VARCHAR(255);

@@ -327,6 +327,16 @@
   color: #991b1b;
 }
 
+.badge_pendente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge_desativado {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 .filterActive {
   opacity: 1 !important;
   font-weight: 700;
