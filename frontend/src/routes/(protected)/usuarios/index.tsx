@@ -39,7 +39,7 @@ export const formatCPFDisplay = (cpf: string | undefined | null) => {
 
 export const formatPhoneDisplay = (phone: string | undefined | null) => {
   if (!phone) return "";
-  
+
   const numbers = phone.replace(/\D/g, "");
 
   if (numbers.length !== 10 && numbers.length !== 11) return phone;
@@ -254,7 +254,7 @@ export default component$(() => {
                           {user.name}
                         </div>
                       </td>
-                      <td>{formatPhoneDisplay(user.phone ?? "Sem telefone")}<br/>{user.email ?? "Sem email"}</td>
+                      <td>{formatPhoneDisplay(user.phone ?? "Sem telefone")}<br />{user.email ?? "Sem email"}</td>
                       <td>{user.description ?? "—"}</td>
                       <td>
                         <span class={`${styles.badge} ${styles[`badge_${user.active}`]}`}>
@@ -325,7 +325,7 @@ export default component$(() => {
             onConfirm$={async () => {
               if (!deletingUser.value) return;
               try {
-                const res = await apiFetch(`${API_URL}/user/${deletingUser.value.id}`, {
+                const res = await apiFetch(`${API_URL}/person/${deletingUser.value.id}`, {
                   method: "DELETE",
                 });
                 if (!res.ok) throw new Error(`Erro ${res.status}`);
