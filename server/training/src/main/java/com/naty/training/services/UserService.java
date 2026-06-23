@@ -10,8 +10,10 @@ import org.springframework.stereotype.Service;
 
 import com.naty.training.exception.UserNotFoundException;
 import com.naty.training.exception.infra.GlobalExceptionHandler;
+import com.naty.training.models.Permission;
 import com.naty.training.models.User;
 import com.naty.training.models.Users;
+import com.naty.training.repository.PermissionRepository;
 import com.naty.training.repository.UserRepository;
 import com.naty.training.repository.UsersRepository;
 
@@ -23,6 +25,9 @@ public class UserService {
 
     @Autowired
     private UsersRepository usersRepository;
+
+    @Autowired
+    private PermissionRepository permissionRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -49,14 +54,11 @@ public class UserService {
 
             String encodedPassword = passwordEncoder.encode(user.getPassword());
 
-            logger.info("Senha criptografada: " + encodedPassword);
-
             user.setPassword(encodedPassword);
 
             User savedperson = repository.save(user);
 
             logger.info("Person salvo");
-
             Users securityUser = new Users();
 
             securityUser.setUserName(savedperson.getName());
@@ -68,9 +70,11 @@ public class UserService {
             securityUser.setCredentialsNonExpired(true);
             securityUser.setEnabled(true);
 
-            usersRepository.save(securityUser);
+            Permission permission = permissionRepository.findByDescription("ADMIN");
 
-            logger.info("Users salvo");
+            securityUser.setPermissions(List.of(permission));
+
+            usersRepository.save(securityUser);
 
             return savedperson;
 
