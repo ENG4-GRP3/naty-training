@@ -1,0 +1,46 @@
+# syntax=docker/dockerfile:1
+# Production image for the Qwik SSR frontend (Node server adapter).
+# Build args control where the app is mounted and how it reaches the API:
+#   BASE_PATH       sub-path the app is served from   (default "/naty/")
+#   PUBLIC_API_URL  origin-relative backend base path (default "/naty/api")
+
+# ---------- Build stage ----------
+FROM node:20-bookworm-slim AS builder
+WORKDIR /app
+
+# Install dependencies first for better layer caching.
+COPY package*.json ./
+RUN npm ci
+
+# Copy the source (node_modules/dist excluded via .dockerignore).
+COPY . .
+
+ARG BASE_PATH=/naty/
+ARG PUBLIC_API_URL=/naty/api
+# BASE_PATH is read by vite.config.ts (Node process env) to set `base`.
+ENV BASE_PATH=$BASE_PATH
+# PUBLIC_API_URL must reach the client bundle via import.meta.env, so write it to
+# an env file that Vite loads at build time (.env.local wins over .env).
+RUN printf 'PUBLIC_API_URL=%s\n' "$PUBLIC_API_URL" > .env.local
+
+# Produces dist/ (client assets) and server/entry.node-server.js (SSR server).
+# We invoke the client + server builds directly instead of `npm run build`
+# (= `qwik build`), which also runs `lint`/`build.types` and would fail the image
+# on pre-existing lint errors unrelated to deployment. Run those checks in CI.
+RUN npm run build.client && npm run build.server
+
+# ---------- Runtime stage ----------
+FROM node:20-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOST=0.0.0.0
+
+# Copy only what the server needs to run.
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/server ./server
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+
+EXPOSE 3000
+CMD ["node", "server/entry.node-server"]

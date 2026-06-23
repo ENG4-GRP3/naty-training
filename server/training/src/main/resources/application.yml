@@ -17,7 +17,9 @@ spring:
 security:
   jwt:
     token:
-      secret-key: na37a00
+      # Overridable in production via the JWT_SECRET_KEY env var. Never ship the
+      # default secret to a public deployment — generate a strong random value.
+      secret-key: ${JWT_SECRET_KEY:na37a00}
       expire-length: 3600000
       # Refresh token outlives the access token so the SPA can silently renew (24h).
       refresh-expire-length: 86400000

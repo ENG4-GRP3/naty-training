@@ -22,6 +22,11 @@ errorOnDuplicatesPkgDeps(devDependencies, dependencies);
 
 export default defineConfig(({ command, mode }): UserConfig => {
   return {
+    // Sub-path the app is served from in production (e.g. "/naty/"). Must start
+    // and end with "/". Qwik City derives its router basePathname from this, so
+    // built asset URLs and routes are emitted with the prefix. Defaults to "/"
+    // for local dev. Set via the BASE_PATH build env in the production image.
+    base: process.env.BASE_PATH || "/",
     plugins: [
       builderDevTools(),
       qwikCity(),

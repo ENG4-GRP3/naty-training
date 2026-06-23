@@ -115,7 +115,8 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }
           aria-label="Logout"
           onClick$={() => {
             clearSession();
-            window.location.href = "/";
+            // Honour the deploy sub-path ("/" in dev, e.g. "/naty/" in prod).
+            window.location.href = import.meta.env.BASE_URL;
           }}
         >
           <span class={styles["settings-circle"]} />
