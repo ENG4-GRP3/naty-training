@@ -5,10 +5,13 @@ import { NavbarContext } from "~/context/navbar-context"; // Importe o contexto 
 
 export const onRequest: RequestHandler = async ({ url, redirect, cookie }) => {
   const token = cookie.get("accessToken")?.value;
-  
+
   // Se NÃO tem token e NÃO está na página de login, redireciona para login.
-  if (!token && url.pathname !== "/") {
-    throw redirect(302, "/");
+  // BASE_URL is the app root ("/" in dev, "/naty/" in prod) — Qwik does not
+  // prepend the base to redirect targets, so build it explicitly.
+  const loginPath = import.meta.env.BASE_URL;
+  if (!token && url.pathname !== loginPath) {
+    throw redirect(302, loginPath);
   }
 };
 

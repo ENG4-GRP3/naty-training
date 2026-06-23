@@ -1,6 +1,7 @@
 import { component$, PropFunction, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import styles from "./navbar.module.css";
 import { clearSession } from "../../utils/api";
+import { withBase } from "../../utils/base-path";
 import { 
   IconDashboard, 
   IconTarefas, 
@@ -74,7 +75,7 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }
       <div class={styles["logo-area"]}>
         <img
           class={styles["logo-img"]}
-          src="/images/naty-logo-white.png"
+          src={withBase("/images/naty-logo-white.png")}
           alt="NatyApp logo"
           width="150"
           height="150"
@@ -85,7 +86,7 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }
       <ul class={styles["nav-list"]}>
         {NAV_ITEMS.map((item) => (
           <li key={item.href}>
-            <a href={item.href} class={styles["nav-link"]}>
+            <a href={withBase(item.href)} class={styles["nav-link"]}>
               <span class={styles["nav-icon"]}>
                 {item.icon === "dashboard" && <IconDashboard />}
                 {item.icon === "tarefas" && <IconTarefas />}
@@ -100,7 +101,7 @@ export const Navbar = component$<NavbarProps>(({ isCollapsed = true, onToggle$ }
 
       {/* User footer */}
       <div class={styles["user-footer"]}>
-        <a href="/profile" class={styles["user-btn"]}>
+        <a href={withBase("/profile")} class={styles["user-btn"]}>
           <span class={styles["user-avatar-wrapper"]}>
             <svg width="37" height="32" viewBox="0 0 37 32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="18.5" cy="16" r="16" fill="#D9D9D9" />

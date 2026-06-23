@@ -2,6 +2,7 @@ import { component$, useSignal } from "@builder.io/qwik";
 import { useNavigate } from "@builder.io/qwik-city";
 import styles from "./login-form.module.css";
 import { API_URL } from "../../utils/api";
+import { withBase } from "../../utils/base-path";
 
 export const LoginForm = component$(() => {
   const username = useSignal("");
@@ -14,7 +15,7 @@ export const LoginForm = component$(() => {
     <div class={styles.page}>
       <img
         class={styles["bg-pattern"]}
-        src="/images/login-bg.jpeg"
+        src={withBase("/images/login-bg.jpeg")}
         alt=""
         aria-hidden="true"
       />
@@ -22,7 +23,7 @@ export const LoginForm = component$(() => {
       <section class={styles["logo-section"]}>
         <img
           class={styles["logo-img"]}
-          src="/images/naty-logo-transparent.png"
+          src={withBase("/images/naty-logo-transparent.png")}
           alt="Secretária Naty logo"
         />
       </section>
@@ -67,7 +68,7 @@ export const LoginForm = component$(() => {
 
               document.cookie = `accessToken=${token.accessToken}; path=/; SameSite=Strict`;
 
-              await nav("/dashboard");
+              await nav(withBase("/dashboard"));
             } catch {
               errorMsg.value = "Erro ao conectar com o servidor.";
             } finally {

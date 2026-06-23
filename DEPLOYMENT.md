@@ -366,6 +366,7 @@ you intend to wipe the database.
 | `502 Bad Gateway` on `/naty/` | Frontend container not up. `dcp ps`, `dcp logs frontend`. |
 | `500` on every page, log says `MissingSecret` | `AUTH_SECRET` not set. Add it to `.env.prod` and `dcp up -d frontend`. |
 | Assets 404, page unstyled | Frontend built with the wrong base. Confirm `BASE_PATH=/naty/` in `.env.prod`, then rebuild: `dcp up -d --build frontend`. |
+| Login lands on `/dashboard` (404), or `/images/*` 404 | Running an old frontend image from before the `withBase()` fixes. Rebuild the frontend: `dcp up -d --build frontend`. |
 | Login returns network error | API base wrong. Confirm `PUBLIC_API_URL=https://henriquereolon.dev/naty/api` (absolute, same-origin), rebuild frontend. Check `dcp logs backend`. |
 | Backend `Connection refused` to db | DB still starting / wrong creds. The compose healthcheck gates startup; check `dcp logs db` and the `POSTGRES_*` values. |
 | Certbot fails the challenge | DNS not pointing at the server yet, or port 80 blocked. `dig +short henriquereolon.dev`, `sudo ufw status`. |
@@ -388,6 +389,15 @@ The repo was adjusted so it can be served under `/naty` behind nginx. These chan
   — uses the shared `API_URL` instead of a hardcoded one.
 - [frontend/src/components/navbar/navbar.tsx](frontend/src/components/navbar/navbar.tsx)
   — logout redirect honours the deploy sub-path.
+- **Sub-path-aware links, redirects and assets** — Qwik only prefixes its own
+  hashed build assets with the base path; hand-written absolute paths are left
+  alone. A [withBase()](frontend/src/utils/base-path.ts) helper now wraps every
+  hard-coded route and asset path so they resolve under `/naty/`:
+  the post-login `nav()` and navbar/profile links, the server-side auth-guard
+  redirect in [(protected)/layout.tsx](frontend/src/routes/(protected)/layout.tsx),
+  the `<img>`/favicon paths in login-form, navbar, page-loading and
+  [router-head.tsx](frontend/src/components/router-head/router-head.tsx). Without
+  this, login sent users to `/dashboard` (404) and `/images/*` assets 404'd.
 - [frontend/src/entry.node-server.tsx](frontend/src/entry.node-server.tsx) +
   [frontend/adapters/node-server/vite.config.ts](frontend/adapters/node-server/vite.config.ts)
   — Qwik **Node server adapter** for production SSR, plus `build.server`/`serve` scripts
