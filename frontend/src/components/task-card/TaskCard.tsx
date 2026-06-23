@@ -8,6 +8,7 @@ export interface TaskCardProps {
   task: TaskRow;
   isDragging?: boolean;
   draggable?: boolean;
+  initialMinimized?: boolean; // 👈 nova prop
   onDragStart$?: PropFunction<() => void>;
   onDragEnd$?: PropFunction<() => void>;
   onEdit$: PropFunction<() => void>;
@@ -20,6 +21,7 @@ export const TaskCard = component$<TaskCardProps>(({
   task,
   isDragging,
   draggable,
+  initialMinimized = false, // 👈 default false (expandido)
   onDragStart$,
   onDragEnd$,
   onEdit$,
@@ -28,7 +30,7 @@ export const TaskCard = component$<TaskCardProps>(({
   onToggleEtapa$,
 }) => {
   const expanded = useSignal(false);
-  const minimized = useSignal(false);
+  const minimized = useSignal(initialMinimized); // 👈 inicializa com a prop
 
   const filas = decodeFilas(task.department);
   const etapas = decodeEtapas(task.step);

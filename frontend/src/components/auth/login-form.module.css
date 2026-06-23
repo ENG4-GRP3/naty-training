@@ -46,11 +46,10 @@
 
 .login-panel {
   width: clamp(350px, 35vw, 500px);
-  height: 90vh;
+  height: 100vh;
   max-height: 800px;
   margin-right: clamp(20px, 4vw, 60px);
   background: linear-gradient(180deg, #5a45e2 0%, #1b0f63 100%);
-  
   box-shadow:
     -392px 0 110px 0 rgba(0, 0, 0, 0),
     -251px 0 100px 0 rgba(0, 0, 0, 0.01),
@@ -67,11 +66,12 @@
   z-index: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  box-sizing: border-box; 
 }
 
 .welcome-title {
   font-family: Poppins, -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: clamp(28px, 2.5vw, 43px);
+  font-size: clamp(22px, 2.5vw, 43px); 
   font-weight: 700;
   color: #fff;
   margin: 0 0 clamp(40px, 6vh, 80px) 0;
@@ -84,6 +84,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  box-sizing: border-box; 
 }
 
 .input-field {
@@ -97,7 +98,7 @@
     0 2px 4px 0 rgba(0, 0, 0, 0.25);
   padding: 0 20px;
   font-family: Poppins, -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: clamp(16px, 1.5vw, 24px);
+  font-size: clamp(14px, 1.5vw, 17px); 
   font-weight: 400;
   color: rgba(69, 69, 69, 1);
   outline: none;
@@ -167,7 +168,7 @@
 
 .login-btn {
   width: 100%;
-  height: clamp(60px, 8vh, 83px);
+  height: clamp(50px, 8vh, 83px); 
   border-radius: 49px;
   border: none;
   background: linear-gradient(277deg, #7667e8 0.56%, #39dfb7 100%), #18bd95;
@@ -178,12 +179,13 @@
     0 20px 20px 0 rgba(0, 0, 0, 0.31),
     0 5px 11px 0 rgba(0, 0, 0, 0.36);
   font-family: Poppins, -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: clamp(24px, 2.5vw, 43px);
+  font-size: clamp(18px, 2.5vw, 12px); 
   font-weight: 700;
   color: #fff;
   cursor: pointer;
   margin-top: clamp(20px, 4vh, 32px);
   letter-spacing: 0.5px;
+  box-sizing: border-box;
 }
 
 .login-btn:hover {
@@ -197,80 +199,94 @@
 .errorMsg {
   color: rgb(255, 73, 73);
   font-family: Poppins, -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 20px;
+  font-size: clamp(14px, 1.5vw, 20px); 
+  margin: 0;
 }
 
-/* Definição da animação */
 @keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
-/* Opcional: Criar uma classe para o spinner em vez de usar style inline */
 .spinner {
   animation: spin 0.8s linear infinite;
 }
 
+/* ===================== TABLET ===================== */
 @media (max-width: 900px) {
   .page {
     flex-direction: column;
+    justify-content: center;
     height: 100vh;
-    overflow: hidden;
+    overflow-y: auto; 
   }
 
   .logo-section {
-    padding: 2rem 1rem 1rem;
-    flex: 1;
+    padding: 2rem 1rem 0.5rem;
+    flex: 0 0 auto; 
   }
 
   .logo-img {
-    width: clamp(150px, 40vw, 300px);
+    width: clamp(120px, 35vw, 260px); 
   }
 
   .login-panel {
     width: 90%;
     max-width: 500px;
     height: auto;
-    max-height: 70vh;
-    margin: 0 auto 2rem;
+    max-height: none; 
+    margin: 1rem auto 2rem;
     border-radius: 25px;
-    padding: 40px 30px;
+    padding: 36px 28px;
   }
 
   .welcome-title {
-    font-size: 28px;
-    margin-bottom: 30px;
+    font-size: 26px;
+    margin-bottom: 28px;
   }
 
   .login-btn {
-    font-size: 24px;
-    height: 60px;
+    font-size: 22px;
+    height: 56px;
   }
 }
 
+/* ===================== MOBILE ===================== */
 @media (max-width: 480px) {
+  .page {
+    align-items: center; 
+  }
+
+  .logo-section {
+    padding: 1.5rem 1rem 0.5rem;
+  }
+
+  .logo-img {
+    width: clamp(100px, 45vw, 200px);
+  }
+
   .login-panel {
-    padding: 30px 20px;
     width: 95%;
+    max-width: 100%;
+    border-radius: 20px;
+    margin: 0;
+    padding: 28px 20px 32px;
   }
 
   .welcome-title {
-    font-size: 24px;
+    font-size: 22px;
     white-space: normal;
-    text-align: center;
+    margin-bottom: 24px;
   }
 
   .input-field {
-    font-size: 16px;
+    font-size: 16px; 
     height: 50px;
   }
 
   .login-btn {
-    font-size: 20px;
+    font-size: 18px;
     height: 50px;
+    margin-top: 16px;
   }
 }

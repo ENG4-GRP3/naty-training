@@ -128,7 +128,7 @@ export const LoginForm = component$(() => {
                
               </span>
             ) : (
-              "LOGIN"
+              "Entrar"
             )}
           </button>
         </form>

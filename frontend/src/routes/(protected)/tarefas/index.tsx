@@ -176,7 +176,7 @@ export default component$(() => {
     const q = search.value.toLowerCase();
     const result: Record<string, TaskRow[]> = { cancelado: [] };
 
-    COLUMNS.forEach(col => { result[col.key] = []; });
+    COLUMNS.forEach(col => { result[col.key] = []; });   
 
     tasks.value.forEach((t) => {
       if (q && !(t.name?.toLowerCase().includes(q) || t.business?.toLowerCase().includes(q) || t.responsible?.toLowerCase().includes(q))) return;
@@ -191,6 +191,13 @@ export default component$(() => {
       if (result[status]) {
         result[status].push(t);
       }
+    });
+
+    // Após o forEach de agrupamento, adicione:
+    Object.keys(result).forEach((key) => {
+      result[key].sort((a, b) =>
+        new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+      );
     });
 
     return result;
@@ -331,10 +338,11 @@ export default component$(() => {
                       {columnTasks.length === 0 ? (
                         <div class={styles.placeholder}></div>
                       ) : (
-                        columnTasks.map((task) => (
+                        columnTasks.map((task, idx) => (
                           <TaskCard
                             key={task.id}
                             task={task}
+                            initialMinimized={idx >= 2}
                             draggable={true}
                             isDragging={draggedTaskId.value === task.id}
                             onDragStart$={() => (draggedTaskId.value = task.id)}
