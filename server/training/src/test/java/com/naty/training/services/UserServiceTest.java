@@ -3,12 +3,14 @@ package com.naty.training.services;
 import com.naty.training.exception.UserNotFoundException;
 import com.naty.training.models.User;
 import com.naty.training.repository.UserRepository;
+import com.naty.training.repository.UsersRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -18,12 +20,19 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 public class UserServiceTest {
 
     @Mock
     private UserRepository repository;
+
+    @Mock
+    private UsersRepository usersRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
     @InjectMocks
     private UserService service;
@@ -34,6 +43,10 @@ public class UserServiceTest {
     @BeforeEach
     public void setup() {
         MockitoAnnotations.initMocks(this);
+
+        // Encode is mocked as identity so password assertions stay deterministic
+        lenient().when(passwordEncoder.encode(anyString()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Initialize test data
         testUuid = UUID.randomUUID();

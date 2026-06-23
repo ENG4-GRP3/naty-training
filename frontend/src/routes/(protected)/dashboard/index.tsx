@@ -1,4 +1,4 @@
-import { component$, useSignal, useVisibleTask$, useComputed$, $, useContext } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$, useComputed$, $, useContext, type PropFunction } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import styles from "./dashboard.module.css";
 import CompanyFilterModal, { type Company } from "../../../components/company-filter-modal/company-filter-modal";
@@ -99,9 +99,9 @@ const mapEvent = (e: any): AuditEvent => {
 
 interface LogCalendarProps {
   isOpen: boolean;
-  onApply$: (start: string, end: string) => void;
-  onClear$: () => void;
-  onClose$: () => void;
+  onApply$: PropFunction<(start: string, end: string) => void | Promise<void>>;
+  onClear$: PropFunction<() => void | Promise<void>>;
+  onClose$: PropFunction<() => void>;
 }
 
 export const CustomLogCalendar = component$<LogCalendarProps>(({ isOpen, onApply$, onClear$, onClose$ }) => {
