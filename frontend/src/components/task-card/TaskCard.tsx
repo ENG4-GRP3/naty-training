@@ -28,6 +28,7 @@ export const TaskCard = component$<TaskCardProps>(({
   onToggleEtapa$,
 }) => {
   const expanded = useSignal(false);
+  const minimized = useSignal(false);
 
   const filas = decodeFilas(task.department);
   const etapas = decodeEtapas(task.step);
@@ -51,18 +52,6 @@ export const TaskCard = component$<TaskCardProps>(({
     >
       <div class={[styles.cardHeader, isCancelled ? styles.cardHeaderCancelled : ""]}>
         <div class={styles.cardHeaderLeft}>
-          {isCancelled ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="15" y1="9" x2="9" y2="15" />
-              <line x1="9" y1="9" x2="15" y2="15" />
-            </svg>
-          ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 11l3 3L22 4" />
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-            </svg>
-          )}
           <span class={styles.cardTitle}>{task.name || "Sem nome"}</span>
           {!isCancelled && (
             <button class={styles.cardEditBtn} onClick$={onEdit$} aria-label="Editar">
@@ -84,100 +73,119 @@ export const TaskCard = component$<TaskCardProps>(({
               </svg>
             </button>
           )}
-        </div>
-      </div>
-
-      <div class={styles.cardBody}>
-        {filas.length > 0 && (
-          <div class={styles.cardSection}>
-            <div class={styles.cardSectionLabel}>Filas</div>
-            <div class={styles.filasGrid}>
-              {filas.map((fila) => (
-                <span
-                  key={fila}
-                  class={styles.filaBadge}
-                  style={{ background: isCancelled ? "#9e9e9e" : (FILA_COLORS[fila] || "#718096") }}
-                >
-                  {fila}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {etapas.length > 0 && (
-          <div class={styles.cardSection}>
-            <div class={styles.cardSectionLabel}>Etapas</div>
-            <div class={styles.etapasList}>
-              {etapas.map((etapa, idx) => (
-                <label key={idx} class={styles.etapaRow}>
-                  <input
-                    type="checkbox"
-                    checked={etapa.done}
-                    disabled={isCancelled}
-                    onChange$={() => !isCancelled && onToggleEtapa$(idx)}
-                  />
-                  <span class={etapa.done ? styles.etapaDone : ""}>{etapa.name}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {expanded.value && (
-          <div class={[styles.expandedDetails, styles.expandedAnimate]}>
-            {task.responsible && (
-              <div><strong>Responsável:</strong> {task.responsible}</div>
-            )}
-            {task.business && (
-              <div><strong>Empresa:</strong> {task.business}</div>
-            )}
-            {task.createdAt && (
-              <div><strong>Criado em:</strong> {dateCr}</div>
-            )}
-
-            {isCancelled ? (
-              <div class={styles.cancelledActions}>
-                <button class={styles.restoreBtn} onClick$={onAdvance$}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="1 4 1 10 7 10" />
-                    <path d="M3.51 15a9 9 0 1 0 .49-3.54" />
-                  </svg>
-                  Restaurar para pendente
-                </button>
-                <button class={styles.deleteBtn} onClick$={onCancel$}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                    <path d="M10 11v6M14 11v6" />
-                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                  </svg>
-                  Excluir permanentemente
-                </button>
-              </div>
+          <button
+            class={styles.minimizeBtn}
+            onClick$={() => (minimized.value = !minimized.value)}
+            aria-label={minimized.value ? "Expandir card" : "Minimizar card"}
+          >
+            {minimized.value ? (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             ) : (
-              <button class={styles.linkBtn} onClick$={onCancel$}>
-                Cancelar tarefa
-              </button>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15" />
+              </svg>
             )}
-          </div>
-        )}
-
-        <button class={styles.expandBtn} onClick$={() => (expanded.value = !expanded.value)}>
-          {expanded.value ? "Ver menos ▲" : "Ver mais ▾"}
-        </button>
-      </div>
-
-      <div class={styles.cardFooter}>
-        <div class={styles.footerLeft}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-          <span>{task.responsible || task.business || "—"}</span>
+          </button>
         </div>
-        <div class={styles.footerRight}>{dateStr}</div>
       </div>
+
+      {!minimized.value && (
+        <>
+          <div class={styles.cardBody}>
+            {filas.length > 0 && (
+              <div class={styles.cardSection}>
+                <div class={styles.cardSectionLabel}>Filas</div>
+                <div class={styles.filasGrid}>
+                  {filas.map((fila) => (
+                    <span
+                      key={fila}
+                      class={styles.filaBadge}
+                      style={{ background: isCancelled ? "#9e9e9e" : (FILA_COLORS[fila] || "#718096") }}
+                    >
+                      {fila}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {etapas.length > 0 && (
+              <div class={styles.cardSection}>
+                <div class={styles.cardSectionLabel}>Etapas</div>
+                <div class={styles.etapasList}>
+                  {etapas.map((etapa, idx) => (
+                    <label key={idx} class={styles.etapaRow}>
+                      <input
+                        type="checkbox"
+                        checked={etapa.done}
+                        disabled={isCancelled}
+                        onChange$={() => !isCancelled && onToggleEtapa$(idx)}
+                      />
+                      <span class={etapa.done ? styles.etapaDone : ""}>{etapa.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {expanded.value && (
+              <div class={[styles.expandedDetails, styles.expandedAnimate]}>
+                {task.responsible && (
+                  <div><strong>Responsável:</strong> {task.responsible}</div>
+                )}
+                {task.business && (
+                  <div><strong>Empresa:</strong> {task.business}</div>
+                )}
+                {task.createdAt && (
+                  <div><strong>Criado em:</strong> {dateCr}</div>
+                )}
+
+                {isCancelled ? (
+                  <div class={styles.cancelledActions}>
+                    <button class={styles.restoreBtn} onClick$={onAdvance$}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 1 0 .49-3.54" />
+                      </svg>
+                      Restaurar para pendente
+                    </button>
+                    <button class={styles.deleteBtn} onClick$={onCancel$}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                      </svg>
+                      Excluir permanentemente
+                    </button>
+                  </div>
+                ) : (
+                  <button class={styles.linkBtn} onClick$={onCancel$}>
+                    Cancelar tarefa
+                  </button>
+                )}
+              </div>
+            )}
+
+            <button class={styles.expandBtn} onClick$={() => (expanded.value = !expanded.value)}>
+              {expanded.value ? "Ver menos ▲" : "Ver mais ▾"}
+            </button>
+          </div>
+
+          <div class={styles.cardFooter}>
+            <div class={styles.footerLeft}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <span>{task.responsible || task.business || "—"}</span>
+            </div>
+            <div class={styles.footerRight}>{dateStr}</div>
+          </div>
+        </>
+      )}
     </div>
   );
 });
