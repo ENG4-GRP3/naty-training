@@ -28,6 +28,9 @@ services:
       retries: 5
     networks:
       - naty-network
+    ports:
+      # Exposed for PGAdmin or other local tools
+      - "5432:5432"
 
   backend:
     build:
