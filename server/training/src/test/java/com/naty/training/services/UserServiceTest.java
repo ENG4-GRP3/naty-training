@@ -1,7 +1,9 @@
 package com.naty.training.services;
 
 import com.naty.training.exception.UserNotFoundException;
+import com.naty.training.models.Permission;
 import com.naty.training.models.User;
+import com.naty.training.repository.PermissionRepository;
 import com.naty.training.repository.UserRepository;
 import com.naty.training.repository.UsersRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +34,9 @@ public class UserServiceTest {
     private UsersRepository usersRepository;
 
     @Mock
+    private PermissionRepository permissionRepository;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
@@ -47,6 +52,13 @@ public class UserServiceTest {
         // Encode is mocked as identity so password assertions stay deterministic
         lenient().when(passwordEncoder.encode(anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // createUser looks up the default ADMIN permission for the security user
+        Permission adminPermission = new Permission();
+        adminPermission.setId(1L);
+        adminPermission.setDescription("ADMIN");
+        lenient().when(permissionRepository.findByDescription(anyString()))
+                .thenReturn(adminPermission);
 
         // Initialize test data
         testUuid = UUID.randomUUID();
