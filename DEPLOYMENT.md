@@ -4,9 +4,9 @@ This guide walks through deploying NatyTraining to a **fresh Ubuntu server** (22
 24.04 LTS) using Docker, a host nginx reverse proxy, and a free Let's Encrypt TLS
 certificate.
 
-- **Domain:** `henriquereolon.dev`
-- **Frontend (Qwik SSR):** served at `https://henriquereolon.dev/naty/`
-- **Backend (Spring Boot API):** proxied at `https://henriquereolon.dev/naty/api/`
+- **Domain:** `example.com`
+- **Frontend (Qwik SSR):** served at `https://example.com/naty/`
+- **Backend (Spring Boot API):** proxied at `https://example.com/naty/api/`
 - **Database (PostgreSQL):** internal only, never exposed to the internet
 
 ---
@@ -53,7 +53,7 @@ Key points:
 | [.env.prod.example](.env.prod.example) | Template for secrets/config → copy to `.env.prod` |
 | [frontend/Dockerfile.prod](frontend/Dockerfile.prod) | Builds the Qwik SSR Node image |
 | [server/training/Dockerfile.prod](server/training/Dockerfile.prod) | Builds the Spring Boot jar image |
-| [deploy/nginx/henriquereolon.dev.conf](deploy/nginx/henriquereolon.dev.conf) | nginx site config |
+| [deploy/nginx/example.com.conf](deploy/nginx/example.com.conf) | nginx site config |
 
 ---
 
@@ -65,13 +65,13 @@ Key points:
 
    | Type | Name | Value |
    |------|------|-------|
-   | A | `henriquereolon.dev` | `<your.server.ip>` |
+   | A | `example.com` | `<your.server.ip>` |
    | A | `www` | `<your.server.ip>` |
 
    Verify propagation from your laptop:
 
    ```bash
-   dig +short henriquereolon.dev
+   dig +short example.com
    ```
 
    It must return your server's IP before you run Certbot (step 9).
@@ -201,9 +201,9 @@ POSTGRES_PASSWORD=<the-generated-db-password>
 JWT_SECRET_KEY=<the-generated-jwt-secret>
 AUTH_SECRET=<the-generated-auth-secret>
 
-PUBLIC_ORIGIN=https://henriquereolon.dev
+PUBLIC_ORIGIN=https://example.com
 BASE_PATH=/naty/
-PUBLIC_API_URL=https://henriquereolon.dev/naty/api
+PUBLIC_API_URL=https://example.com/naty/api
 ```
 
 > `AUTH_SECRET` is **required** — the `@auth/qwik` plugin runs on every SSR request
@@ -251,8 +251,8 @@ curl -i  http://127.0.0.1:8080/auth/signin # backend reachable (405/401/400 is f
 Install the provided site config:
 
 ```bash
-sudo cp deploy/nginx/henriquereolon.dev.conf /etc/nginx/sites-available/henriquereolon.dev
-sudo ln -s /etc/nginx/sites-available/henriquereolon.dev /etc/nginx/sites-enabled/
+sudo cp deploy/nginx/example.com.conf /etc/nginx/sites-available/example.com
+sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/
 
 # Remove the default site so it doesn't shadow ours
 sudo rm -f /etc/nginx/sites-enabled/default
@@ -262,13 +262,13 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-At this point `http://henriquereolon.dev/naty/` should already proxy to the app over
+At this point `http://example.com/naty/` should already proxy to the app over
 plain HTTP. Now add HTTPS with Certbot's nginx plugin:
 
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
 
-sudo certbot --nginx -d henriquereolon.dev -d www.henriquereolon.dev
+sudo certbot --nginx -d example.com -d www.example.com
 ```
 
 Certbot will:
@@ -291,14 +291,14 @@ sudo certbot renew --dry-run
 From your laptop:
 
 ```bash
-curl -I https://henriquereolon.dev/naty/
+curl -I https://example.com/naty/
 ```
 
-Then open **https://henriquereolon.dev/naty/** in a browser:
+Then open **https://example.com/naty/** in a browser:
 
 1. The login page loads over HTTPS with a valid padlock.
 2. Open DevTools → Network and log in. The request goes to
-   `https://henriquereolon.dev/naty/api/auth/signin` and returns tokens.
+   `https://example.com/naty/api/auth/signin` and returns tokens.
 3. Navigating the app (dashboard, tarefas, etc.) and logging out all stay under
    `/naty/`.
 
@@ -367,9 +367,9 @@ you intend to wipe the database.
 | `500` on every page, log says `MissingSecret` | `AUTH_SECRET` not set. Add it to `.env.prod` and `dcp up -d frontend`. |
 | Assets 404, page unstyled | Frontend built with the wrong base. Confirm `BASE_PATH=/naty/` in `.env.prod`, then rebuild: `dcp up -d --build frontend`. |
 | Login lands on `/dashboard` (404), or `/images/*` 404 | Running an old frontend image from before the `withBase()` fixes. Rebuild the frontend: `dcp up -d --build frontend`. |
-| Login returns network error | API base wrong. Confirm `PUBLIC_API_URL=https://henriquereolon.dev/naty/api` (absolute, same-origin), rebuild frontend. Check `dcp logs backend`. |
+| Login returns network error | API base wrong. Confirm `PUBLIC_API_URL=https://example.com/naty/api` (absolute, same-origin), rebuild frontend. Check `dcp logs backend`. |
 | Backend `Connection refused` to db | DB still starting / wrong creds. The compose healthcheck gates startup; check `dcp logs db` and the `POSTGRES_*` values. |
-| Certbot fails the challenge | DNS not pointing at the server yet, or port 80 blocked. `dig +short henriquereolon.dev`, `sudo ufw status`. |
+| Certbot fails the challenge | DNS not pointing at the server yet, or port 80 blocked. `dig +short example.com`, `sudo ufw status`. |
 | Flyway "migration checksum mismatch" | A migration file changed after being applied. Restore from backup or repair; do not edit applied migrations. |
 | Changed a secret in `.env.prod`, no effect | Recreate containers: `dcp up -d` (rebuild frontend if a build-arg changed). |
 

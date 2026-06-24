@@ -10,7 +10,7 @@
 // URLs as `${API_URL}/path`, and apiFetch() treats inputs starting with "http" as
 // already-absolute — so API_URL must be a full origin (not a relative path) to
 // avoid being prefixed twice. In production it points at the same origin the app
-// is served from (e.g. "https://henriquereolon.dev/naty/api"), which nginx proxies
+// is served from, which nginx proxies
 // to the backend, so requests stay same-origin (no CORS). Falls back to the local
 // dev backend when PUBLIC_API_URL is not provided at build time.
 export const API_URL = import.meta.env.PUBLIC_API_URL ?? "http://localhost:8080";

@@ -2,13 +2,13 @@
 
 **NatyTraining** is a SaaS Kanban-based platform used to manage and track the onboarding and deployment journey of clients (companies). It provides a visual "history board" (Kanban) to control deployment stages, track user training progress, and facilitate communication, proving what was taught to each user.
 
-## 🚀 Key Deliverables
+## Key Deliverables
 - **Company & Department Management**
 - **Dynamic Kanban Boards**
 - **Action History & Timeline (Audit Trail)**
 - **Progress Tracking (Percentage of Completion)**
 
-## 🏗 Architecture & Tech Stack
+## Architecture & Tech Stack
 
 ### Frontend
 - **Framework:** Qwik & React (with MUI components) via Vite.
@@ -23,7 +23,7 @@
 - **API:** REST APIs.
 - **Templating:** Thymeleaf.
 
-## 🛡️ Core Business Rules
+## Core Business Rules
 1. **Hierarchical Role-Based Access Control (RBAC)**
    - **USER:** Can only see and interact with their own tasks, training steps, and messages.
    - **SUPERVISOR:** Can see their own data AND the data/actions of the USERS under their specific department/team.
@@ -33,7 +33,7 @@
    - Every action (card moved, user trained, message sent) must be recorded to generate a "Timeline of Deployment."
    - Avoid manual audit logging in business logic unless specifically requested. Rely on @EntityListeners or Spring Data Envers.
 
-## 🛠 Developer Workflow & Collaboration
+## Developer Workflow & Collaboration
 
 ### 1. Project Management
 - **Jira:** Used for task organization, tracking development stages, and generating progress charts. Ensure your commits and branches reference the Jira Ticket ID (e.g., NT-123-add-kanban-board).
