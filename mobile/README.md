@@ -1,0 +1,157 @@
+# NatyTraining — Mobile
+
+Flutter client for the NatyTraining platform, talking to the same Spring Boot
+API as the Qwik frontend. This is a scaffold: the layering, dependency
+injection, networking and auth pipeline are in place, and the feature screens
+(Kanban board, timeline, training steps) are not yet built.
+
+- Package name: `training` — imports read `package:training/...`
+- Application id / bundle id: `com.naty.training`
+- Platforms: Android, iOS
+
+## Architecture
+
+MVVM, following the [Flutter architecture guide][guide]. Dependencies point
+inwards only: a View knows its ViewModel, a ViewModel knows repositories, and a
+repository knows services. Nothing points back out.
+
+```
+lib/
+├── config/          AppConfig (compile-time env), get_it wiring, Riverpod bridge
+├── routing/         Named routes + onGenerateRoute
+├── domain/models/   Session, UserRole, AppException — plain app types
+├── data/
+│   ├── network/     Dio factory, AuthInterceptor
+│   ├── services/    SessionStore + Retrofit API clients and their DTOs
+│   └── repositories/  The API ViewModels are allowed to call
+├── ui/
+│   ├── core/        Shared theme and widgets
+│   └── <feature>/   view_model/ + widgets/, one folder per feature
+└── utils/           Result, Jwt
+```
+
+**Layer rules**
+
+| Layer | May depend on | Must not |
+| --- | --- | --- |
+| `ui/**/widgets` | its own ViewModel, `ui/core` | import `data/**` or `dio` |
+| `ui/**/view_model` | repositories, `domain`, `utils` | import Flutter widgets |
+| `data/repositories` | services, `domain` | know about Riverpod |
+| `data/services` | Dio, DTOs | know about `domain` — except DTO `toDomain()` |
+
+**Why both Riverpod and get_it.** get_it owns process-lifetime singletons —
+Dio, API clients, repositories — which have nothing to do with the widget tree.
+Riverpod owns UI state and scoping. The two meet in
+[`config/providers.dart`](lib/config/providers.dart), which is the only place
+that reads from `getIt`. ViewModels depend on providers, so a test overrides a
+provider and never touches the locator.
+
+**DTO vs domain model.** `TokenDto` mirrors the wire format, including the
+backend's date encoding. `Session` is what the app reasons about. The mapping
+lives in `TokenDto.toDomain()`, so a change to the API contract stops at the
+data layer.
+
+## Getting started
+
+```sh
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run
+```
+
+Generated files (`*.freezed.dart`, `*.g.dart`) are **not** committed — run the
+build_runner step after every clone, after changing any annotated class, and
+after switching branches. During active work, keep it running:
+
+```sh
+dart run build_runner watch --delete-conflicting-outputs
+```
+
+### Pointing at the backend
+
+`docker-compose up` exposes the API on `localhost:8080`, which is not reachable
+from an emulator under that name. [`AppConfig`](lib/config/app_config.dart)
+defaults to `10.0.2.2:8080` on Android and `localhost:8080` elsewhere. Override
+it for a device on the LAN:
+
+```sh
+flutter run --dart-define=API_BASE_URL=http://192.168.0.10:8080
+flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
+                  --dart-define=APP_ENV=prod
+```
+
+The home screen has a **Check backend connection** button that probes the
+configured URL — use it first when requests are failing.
+
+## Auth pipeline
+
+1. `AuthRepository.signIn` posts to `/auth/signin` and stores the returned pair.
+2. Roles come from the JWT `roles` claim, decoded (unverified) by `utils/jwt.dart`
+   — the backend's signin payload does not carry authorities.
+3. `AuthInterceptor` attaches `Authorization: Bearer …` to every request on the
+   authenticated client.
+4. On `401` it renews the token once and replays the request. Simultaneous
+   401s share one refresh; a request that was in flight when someone else
+   refreshed is replayed rather than triggering a second refresh.
+5. A failed refresh clears the session.
+
+Refresh and replay both run on a **second Dio without the interceptor**
+(`plainClient` in [`config/dependencies.dart`](lib/config/dependencies.dart)),
+so a 401 during refresh cannot recurse.
+
+> **Sessions are in memory only.** `InMemorySessionStore` loses the token on
+> restart. Before shipping, swap in a `flutter_secure_storage` implementation of
+> `SessionStore` — that is the single seam that needs to change.
+
+### RBAC
+
+`UserRole` mirrors the authorities seeded by
+`V4__Populate_table_permissions.sql`: `ADMIN`, `SUPERVISOR`, `COMMMON_USER`.
+That third value is misspelled in the database; `UserRole.fromAuthority` accepts
+both spellings so a backend fix will not break the app.
+
+`role.canManage(other)` encodes the hierarchy. UI checks are a convenience —
+the server enforces access, and the client must never be the only gate.
+
+## Adding a feature
+
+1. DTOs in `data/services/api/model/` (freezed + `fromJson`).
+2. A Retrofit client in `data/services/api/`, registered in
+   `configureDependencies` against `authenticatedClient`.
+3. A repository interface + remote implementation returning `Result<T>`.
+4. A provider in `config/providers.dart`.
+5. `ui/<feature>/view_model/` — a `Notifier` exposing a freezed state.
+6. `ui/<feature>/widgets/` — a `ConsumerWidget` that reads state and calls
+   commands. Register the route in `routing/`.
+
+## Tests
+
+```sh
+flutter test
+```
+
+`test/support/` has the shared doubles: `FakeHttpAdapter` serves canned HTTP
+responses so Dio and the generated Retrofit clients are exercised for real
+without a socket, and `fakes.dart` holds repository fakes for ViewModel and
+widget tests.
+
+## Dependency pinning
+
+Flutter 3.35.2 / Dart 3.9.0. Three constraints are deliberate and load-bearing:
+
+- **`retrofit` is pinned to exactly `4.9.0`.** 4.9.1 added a fourth parameter to
+  `ParseErrorLogger.logError` while every `retrofit_generator` 10.1.x still
+  emits the three-argument call; 4.9.2 added `Parser.DartMappable`, which only
+  `retrofit_generator` >= 10.2.3 can handle — and that needs `analyzer` >= 8.4.1,
+  which is unreachable here because `riverpod` 3.3.2 depends on `test`, capping
+  `analyzer` at 7.x on Dart 3.9. Raise the Dart SDK first, then move `retrofit`
+  and `retrofit_generator` together.
+- **No `riverpod_generator`.** Every version compatible with `riverpod_annotation`
+  4.x requires Dart >= 3.12. Providers are written by hand, which is fully
+  idiomatic Riverpod 3.
+- **[`build.yaml`](build.yaml) orders freezed and json_serializable before
+  retrofit_generator.** retrofit decides whether to call `.toJson()` on a request
+  body by looking for that method, and freezed declares it in generated code. Run
+  out of order, the client posts the DTO object itself and only works by accident.
+
+[guide]: https://docs.flutter.dev/app-architecture

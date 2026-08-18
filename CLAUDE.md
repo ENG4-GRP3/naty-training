@@ -29,4 +29,7 @@ Enforce strict visibility and interaction rules based on these roles:
 
 ## Tech Stack Context
 - **Frontend:** Qwik, React (MUI), Vite, TypeScript.
+- **Mobile (`mobile/`):** Flutter/Dart, MVVM, Riverpod + get_it, Dio + Retrofit, freezed.
+  Generated sources are gitignored — run `dart run build_runner build --delete-conflicting-outputs`
+  after touching any annotated class. See `mobile/README.md` for the layer rules.
 - **Backend Concepts:** Java, Spring Boot, Spring Data JPA/Envers, Thymeleaf, REST APIs.

@@ -1,0 +1,12 @@
+# retrofit_generator decides whether to call `.toJson()` on a request body by
+# looking for that method on the type. Freezed declares it in the generated
+# `.freezed.dart` part, so freezed and json_serializable must run first —
+# otherwise the client posts the DTO object itself and only survives because
+# `jsonEncode` happens to fall back to a dynamic `toJson()` call.
+global_options:
+  freezed:
+    runs_before:
+      - retrofit_generator:retrofit_generator
+  json_serializable:
+    runs_before:
+      - retrofit_generator:retrofit_generator

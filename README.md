@@ -16,6 +16,14 @@
 - **Routing/Rendering:** Initial page loads are rendered via Thymeleaf (or Qwik SSR). 
 - **Interactivity:** Card movements (drag-and-drop) trigger asynchronous REST API calls to update the database silently without reloading the page, using optimistic UI updates.
 
+### Mobile
+- **Framework:** Flutter (Dart), targeting Android and iOS.
+- **Architecture:** MVVM — Views and ViewModels in `ui/`, repositories and API clients in `data/`.
+- **State/DI:** Riverpod for UI state, get_it for the data-layer singletons.
+- **Networking:** Dio + Retrofit, with JWT attached and silently refreshed by an interceptor.
+- **Models:** freezed + json_serializable (generated via build_runner).
+- See [`mobile/README.md`](mobile/README.md) for setup, the code-generation step and dependency pinning notes.
+
 ### Backend
 - **Framework:** Java / Spring Boot.
 - **Database Access:** Spring Data JPA.
@@ -65,6 +73,17 @@ npm run dev
 1. Ensure you have Java 17+ installed.
 2. Configure your local database credentials in your application-dev.yml (or equivalent).
 3. Run the Spring Boot application via your IDE or terminal wrapper (e.g., ./mvnw spring-boot:run).
+
+**Mobile Setup (Flutter):**
+1. Install Flutter 3.35.2 (Dart 3.9).
+2. Generated sources are not committed, so run the code generator after cloning:
+
+```bash
+cd mobile
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
+```
 
 **Docker Setup:**
 1. Ensure Docker is installed and running on your machine.
