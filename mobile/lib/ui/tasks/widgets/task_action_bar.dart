@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../core/themes/task_colors.dart';
+import '../../core/themes/task_icons.dart';
+import '../../core/ui/raised_surface.dart';
+
+/// Barra de ações superiores contendo botões de Filtrar, Adicionar e Configurações.
+class TaskActionBar extends StatelessWidget {
+  const TaskActionBar({
+    this.onFilterTap,
+    this.onAddTap,
+    this.onSettingsTap,
+    super.key,
+  });
+
+  final VoidCallback? onFilterTap;
+  final VoidCallback? onAddTap;
+  final VoidCallback? onSettingsTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          // Botão Filtrar (com ícone em formato de funil clássico)
+          Expanded(
+            child: _buildPillButton(
+              icon: TaskIcons.filter,
+              label: 'Filtrar',
+              onTap: onFilterTap,
+            ),
+          ),
+          const SizedBox(width: 10),
+
+          // Botão Adicionar (com ícone de bloco/quadrado com lápis na diagonal)
+          Expanded(
+            child: _buildPillButton(
+              icon: TaskIcons.add,
+              label: 'Adicionar',
+              onTap: onAddTap,
+            ),
+          ),
+          const SizedBox(width: 10),
+
+          // Botão Ícone de Configuração (engrenagem redonda dentada)
+          _buildCircleButton(icon: TaskIcons.settings, onTap: onSettingsTap),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPillButton({
+    required String icon,
+    required String label,
+    VoidCallback? onTap,
+  }) {
+    return RaisedSurface(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SvgPicture.asset(icon, width: 18, height: 18),
+                const SizedBox(width: 4),
+                const Text(
+                  '|',
+                  style: TextStyle(color: Color(0xFFD0D3D9), fontSize: 13),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: TaskColors.textDark,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCircleButton({required String icon, VoidCallback? onTap}) {
+    return RaisedSurface(
+      radius: 23,
+      dropOffsetY: 2,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: SvgPicture.asset(icon, width: 18, height: 18),
+          ),
+        ),
+      ),
+    );
+  }
+}

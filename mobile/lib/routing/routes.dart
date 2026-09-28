@@ -2,6 +2,8 @@
 abstract final class Routes {
   static const String home = '/';
 
+  static const String tasks = '/tasks';
+
   // Planned, as the features land:
   // static const String signIn = '/sign-in';
   // static const String board = '/board';

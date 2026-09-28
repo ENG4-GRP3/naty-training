@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+import '../themes/task_colors.dart';
+import 'inset_surface.dart';
+
+/// Superfície branca dos botões do Figma: sombra projetada + sombra interna.
+class RaisedSurface extends StatelessWidget {
+  const RaisedSurface({
+    required this.child,
+    this.radius = 22,
+    this.dropOffsetY = 4,
+    super.key,
+  });
+
+  final Widget child;
+  final double radius;
+  final double dropOffsetY;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderRadius = BorderRadius.circular(radius);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: [
+          BoxShadow(
+            color: TaskColors.shadow,
+            offset: Offset(0, dropOffsetY),
+            blurRadius: 4,
+          ),
+        ],
+      ),
+      child: InsetSurface(
+        color: Colors.white,
+        borderRadius: borderRadius,
+        child: child,
+      ),
+    );
+  }
+}

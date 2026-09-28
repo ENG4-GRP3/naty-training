@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../ui/home/widgets/home_screen.dart';
+import '../ui/tasks/widgets/tasks_screen.dart';
 import 'routes.dart';
 
 /// Route table for the app.
@@ -12,6 +13,10 @@ abstract final class AppRouter {
     return switch (settings.name) {
       Routes.home => MaterialPageRoute<void>(
         builder: (_) => const HomeScreen(),
+        settings: settings,
+      ),
+      Routes.tasks => MaterialPageRoute<void>(
+        builder: (_) => const TasksScreen(),
         settings: settings,
       ),
       _ => MaterialPageRoute<void>(

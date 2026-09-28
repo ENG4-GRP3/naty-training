@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Material 3 themes for the app.
 ///
@@ -19,6 +20,10 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      // Poppins is the prototype's font (Figma)
+      textTheme: GoogleFonts.poppinsTextTheme(
+        ThemeData(brightness: brightness).textTheme,
+      ),
       scaffoldBackgroundColor: colorScheme.surface,
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
