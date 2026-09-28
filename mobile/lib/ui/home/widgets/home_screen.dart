@@ -4,6 +4,7 @@ import 'package:velocity_x/velocity_x.dart';
 
 import '../../../config/app_config.dart';
 import '../../../config/providers.dart';
+import '../../../routing/routes.dart';
 import '../../core/ui/labeled_value.dart';
 import '../view_model/home_state.dart';
 import '../view_model/home_view_model.dart';
@@ -58,6 +59,15 @@ class HomeScreen extends ConsumerWidget {
           16.heightBox,
           _ProbeResult(state: state),
           const Spacer(),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).pushNamed(Routes.tasks),
+            icon: const Icon(Icons.view_kanban_outlined),
+            label: const Text('Abrir Tela de Tarefas (Kanban)'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+          ),
+          12.heightBox,
           FilledButton.icon(
             key: checkBackendButtonKey,
             onPressed: state.isChecking ? null : viewModel.checkBackend,
