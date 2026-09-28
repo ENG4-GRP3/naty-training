@@ -80,8 +80,9 @@ flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
                   --dart-define=APP_ENV=prod
 ```
 
-If sign-in fails with *Erro ao conectar com o servidor.*, the device cannot
-reach that URL — fix the base URL before debugging anything else.
+Once sign-in goes through the API (see [Auth pipeline](#auth-pipeline)), an
+*Erro ao conectar com o servidor.* on login means the device cannot reach that
+URL — fix the base URL before debugging anything else.
 
 ## Navigation
 
@@ -96,6 +97,12 @@ To add a tab, add a value to `AppDestination` and a page for it in
 `AppShell._pageFor`.
 
 ## Auth pipeline
+
+> **Sign-in is mocked for now.** `configureDependencies` registers
+> `AuthRepositoryMock`, which accepts any username and password (the login
+> screen still requires both fields) and issues a fake session without
+> touching the network. Register `AuthRepositoryRemote` there again to get the
+> pipeline below.
 
 1. `AuthRepository.signIn` posts to `/auth/signin` and stores the returned pair.
 2. Roles come from the JWT `roles` claim, decoded (unverified) by `utils/jwt.dart`

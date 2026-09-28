@@ -4,6 +4,7 @@ import 'package:training/config/app_config.dart';
 import 'package:training/config/dependencies.dart';
 import 'package:training/data/network/auth_interceptor.dart';
 import 'package:training/data/repositories/auth/auth_repository.dart';
+import 'package:training/data/repositories/auth/auth_repository_mock.dart';
 import 'package:training/data/repositories/system/backend_status_repository.dart';
 import 'package:training/data/services/session_store.dart';
 
@@ -15,6 +16,10 @@ void main() {
     expect(getIt<SessionStore>(), isA<SessionStore>());
     expect(getIt<AuthRepository>(), isA<AuthRepository>());
     expect(getIt<BackendStatusRepository>(), isA<BackendStatusRepository>());
+  });
+
+  test('sign-in is mocked until the app consumes the API', () {
+    expect(getIt<AuthRepository>(), isA<AuthRepositoryMock>());
   });
 
   test('repositories are singletons', () {

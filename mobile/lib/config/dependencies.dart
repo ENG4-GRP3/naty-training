@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import '../data/network/auth_interceptor.dart';
 import '../data/network/dio_factory.dart';
 import '../data/repositories/auth/auth_repository.dart';
-import '../data/repositories/auth/auth_repository_remote.dart';
+import '../data/repositories/auth/auth_repository_mock.dart';
 import '../data/repositories/system/backend_status_repository.dart';
 import '../data/repositories/training/training_repository.dart';
 import '../data/services/api/auth_api_service.dart';
@@ -32,11 +32,14 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<AuthApiService>(
       () => AuthApiService(getIt<Dio>(instanceName: plainClient)),
     )
+    // Mock until the app consumes the API: any username and password sign in.
+    // Register AuthRepositoryRemote here again to sign in against the backend:
+    //   () => AuthRepositoryRemote(
+    //     api: getIt<AuthApiService>(),
+    //     sessionStore: getIt<SessionStore>(),
+    //   ),
     ..registerLazySingleton<AuthRepository>(
-      () => AuthRepositoryRemote(
-        api: getIt<AuthApiService>(),
-        sessionStore: getIt<SessionStore>(),
-      ),
+      () => AuthRepositoryMock(sessionStore: getIt<SessionStore>()),
     )
     ..registerLazySingleton<Dio>(
       () => DioFactory.create(
