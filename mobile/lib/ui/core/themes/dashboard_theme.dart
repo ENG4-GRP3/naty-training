@@ -15,7 +15,7 @@ abstract final class DashboardColors {
   static const textSecondary = Color(0xFF9E9E9E);
 }
 
-/// Tema aplicado só dentro do DashboardShell; o resto do app usa AppTheme.
+/// Tema do AppShell (menos a aba Tarefas); o resto do app usa AppTheme.
 abstract final class DashboardTheme {
   static ThemeData get dark {
     final base = ThemeData(brightness: Brightness.dark, useMaterial3: true);

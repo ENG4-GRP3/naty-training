@@ -53,3 +53,9 @@ app.*.map.json
 
 # Local tooling
 .flutter-plugins
+
+/windows
+/macos
+/linux
+
+.metadata

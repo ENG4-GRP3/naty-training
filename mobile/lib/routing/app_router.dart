@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../ui/dashboard/widgets/dashboard_shell.dart';
-import '../ui/home/widgets/home_screen.dart';
-import '../ui/tasks/widgets/tasks_screen.dart';
+import '../ui/core/ui/app_navigation_bar.dart';
+import '../ui/login/widgets/login_screen.dart';
+import '../ui/shell/widgets/app_shell.dart';
 import 'routes.dart';
 
 /// Route table for the app.
@@ -12,16 +12,17 @@ import 'routes.dart';
 abstract final class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     return switch (settings.name) {
-      Routes.home => MaterialPageRoute<void>(
-        builder: (_) => const HomeScreen(),
-        settings: settings,
-      ),
-      Routes.tasks => MaterialPageRoute<void>(
-        builder: (_) => const TasksScreen(),
+      Routes.login => MaterialPageRoute<void>(
+        builder: (_) => const LoginScreen(),
         settings: settings,
       ),
       Routes.dashboard => MaterialPageRoute<void>(
-        builder: (_) => const DashboardShell(),
+        builder: (_) => const AppShell(),
+        settings: settings,
+      ),
+      Routes.tasks => MaterialPageRoute<void>(
+        builder: (_) =>
+            const AppShell(initialDestination: AppDestination.tasks),
         settings: settings,
       ),
       _ => MaterialPageRoute<void>(

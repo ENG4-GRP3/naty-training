@@ -24,7 +24,12 @@ final trainingRepositoryProvider = Provider<TrainingRepository>(
 );
 
 /// The active session, kept in sync with the repository's stream.
-final sessionProvider = StreamProvider<Session?>((ref) {
+///
+/// `sessionChanges` only reports changes, so start from the session that
+/// already exists — a screen first built after sign-in would otherwise sit in
+/// "loading" until the next refresh or sign-out.
+final sessionProvider = StreamProvider<Session?>((ref) async* {
   final repository = ref.watch(authRepositoryProvider);
-  return repository.sessionChanges;
+  yield repository.currentSession;
+  yield* repository.sessionChanges;
 });

@@ -85,9 +85,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # SVG icons exported from the Figma prototype.
+  # SVG icons exported from the Figma prototype; images shared with the web
+  # frontend (frontend/public/images).
   assets:
     - assets/icons/
+    - assets/images/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -24,11 +24,20 @@ class FakeBackendStatusRepository implements BackendStatusRepository {
   }
 }
 
+/// Accepts any username with the password `correct`.
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({Session? session}) : _session = session;
 
   final _controller = StreamController<Session?>.broadcast();
   Session? _session;
+
+  int signInCount = 0;
+
+  /// Completed by the test to control when [signIn] returns.
+  Completer<void>? gate;
+
+  /// When set, every sign-in fails with this instead.
+  AppException? failure;
 
   @override
   Session? get currentSession => _session;
@@ -44,6 +53,9 @@ class FakeAuthRepository implements AuthRepository {
     required String username,
     required String password,
   }) async {
+    signInCount++;
+    if (gate != null) await gate!.future;
+    if (failure != null) return Result.error(failure!);
     if (password != 'correct') {
       return const Result.error(UnauthorizedException());
     }

@@ -89,15 +89,3 @@ final trainingsProvider = FutureProvider.family<List<Training>, bool>((
     Error(:final error) => throw error,
   };
 });
-
-/// Comando da aba Perfil.
-class ProfileViewModel extends Notifier<void> {
-  @override
-  void build() {}
-
-  Future<void> signOut() => ref.read(authRepositoryProvider).signOut();
-}
-
-final profileViewModelProvider = NotifierProvider<ProfileViewModel, void>(
-  ProfileViewModel.new,
-);

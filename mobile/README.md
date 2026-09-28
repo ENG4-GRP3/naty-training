@@ -80,8 +80,20 @@ flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
                   --dart-define=APP_ENV=prod
 ```
 
-The home screen has a **Check backend connection** button that probes the
-configured URL — use it first when requests are failing.
+If sign-in fails with *Erro ao conectar com o servidor.*, the device cannot
+reach that URL — fix the base URL before debugging anything else.
+
+## Navigation
+
+`/` is the login screen. A successful sign-in replaces the whole stack with
+`/dashboard`, the [`AppShell`](lib/ui/shell/widgets/app_shell.dart): one page
+per `AppDestination` (Dashboard, Treinamentos, Tarefas, Perfil), switched by
+the [`AppNavigationBar`](lib/ui/core/ui/app_navigation_bar.dart). `/tasks`
+opens the same shell on Tarefas. Whenever the session ends — **Sair**, or a
+token refresh that fails — the shell sends the user back to login.
+
+To add a tab, add a value to `AppDestination` and a page for it in
+`AppShell._pageFor`.
 
 ## Auth pipeline
 
