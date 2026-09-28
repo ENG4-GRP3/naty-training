@@ -68,6 +68,15 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           12.heightBox,
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).pushNamed(Routes.dashboard),
+            icon: const Icon(Icons.dashboard_outlined),
+            label: const Text('Abrir Dashboard e Treinamentos'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+          ),
+          12.heightBox,
           FilledButton.icon(
             key: checkBackendButtonKey,
             onPressed: state.isChecking ? null : viewModel.checkBackend,

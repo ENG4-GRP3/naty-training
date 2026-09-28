@@ -6,6 +6,7 @@ import '../data/network/dio_factory.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
 import '../data/repositories/system/backend_status_repository.dart';
+import '../data/repositories/training/training_repository.dart';
 import '../data/services/api/auth_api_service.dart';
 import '../data/services/session_store.dart';
 
@@ -52,7 +53,9 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<BackendStatusRepository>(
       () =>
           BackendStatusRepositoryRemote(getIt<Dio>(instanceName: plainClient)),
-    );
+    )
+    // Mock until the backend exposes training endpoints
+    ..registerLazySingleton<TrainingRepository>(TrainingRepositoryMock.new);
 
   // Register feature API services against `authenticatedClient` here, e.g.
   //   ..registerLazySingleton<TaskApiService>(

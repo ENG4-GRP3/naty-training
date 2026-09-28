@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/dashboard/widgets/dashboard_shell.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/tasks/widgets/tasks_screen.dart';
 import 'routes.dart';
@@ -17,6 +18,10 @@ abstract final class AppRouter {
       ),
       Routes.tasks => MaterialPageRoute<void>(
         builder: (_) => const TasksScreen(),
+        settings: settings,
+      ),
+      Routes.dashboard => MaterialPageRoute<void>(
+        builder: (_) => const DashboardShell(),
         settings: settings,
       ),
       _ => MaterialPageRoute<void>(

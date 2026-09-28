@@ -4,6 +4,8 @@ abstract final class Routes {
 
   static const String tasks = '/tasks';
 
+  static const String dashboard = '/dashboard';
+
   // Planned, as the features land:
   // static const String signIn = '/sign-in';
   // static const String board = '/board';

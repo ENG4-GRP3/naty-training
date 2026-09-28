@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/system/backend_status_repository.dart';
+import '../data/repositories/training/training_repository.dart';
 import '../domain/models/session.dart';
 import 'dependencies.dart';
 
@@ -16,6 +17,10 @@ final authRepositoryProvider = Provider<AuthRepository>(
 
 final backendStatusRepositoryProvider = Provider<BackendStatusRepository>(
   (ref) => getIt<BackendStatusRepository>(),
+);
+
+final trainingRepositoryProvider = Provider<TrainingRepository>(
+  (ref) => getIt<TrainingRepository>(),
 );
 
 /// The active session, kept in sync with the repository's stream.
