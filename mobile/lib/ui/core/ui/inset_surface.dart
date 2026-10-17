@@ -10,6 +10,7 @@ class InsetSurface extends StatelessWidget {
     required this.child,
     this.offsetY = 2,
     this.blurRadius = 4,
+    this.shadowColor = TaskColors.shadow,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class InsetSurface extends StatelessWidget {
   final Widget child;
   final double offsetY;
   final double blurRadius;
+  final Color shadowColor;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,7 @@ class InsetSurface extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: borderRadius,
           boxShadow: [
-            const BoxShadow(color: TaskColors.shadow),
+            BoxShadow(color: shadowColor),
             BoxShadow(
               color: color,
               offset: Offset(0, offsetY),

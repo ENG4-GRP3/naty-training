@@ -15,6 +15,13 @@ abstract final class TaskColors {
   // Sombra padrão do Figma: x0 y4 blur4 preto 25%
   static const Color shadow = Color(0x40000000);
 
+  // Tarefas canceladas (Figma): cabeçalho do card e destaque do botão ativo
+  static const Color cancelledHeader = Color(0xFFCB3537);
+  static const Color cancelledAccent = Color(0xFFFF383C);
+
+  // Sombra interna do botão Canceladas ativo: #EB5757 a 40%
+  static const Color cancelledInnerShadow = Color(0x66EB5757);
+
   // Faixa do status (gradiente verde água)
   static const LinearGradient statusGradient = LinearGradient(
     colors: [Color(0xFF18BD95), Color(0xFF46F0C6)],

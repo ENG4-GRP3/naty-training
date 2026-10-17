@@ -26,7 +26,7 @@ class TaskActionBar extends StatelessWidget {
         children: [
           // Botão Filtrar (com ícone em formato de funil clássico)
           Expanded(
-            child: _buildPillButton(
+            child: TaskPillButton(
               icon: TaskIcons.filter,
               label: 'Filtrar',
               onTap: onFilterTap,
@@ -36,7 +36,7 @@ class TaskActionBar extends StatelessWidget {
 
           // Botão Adicionar (com ícone de bloco/quadrado com lápis na diagonal)
           Expanded(
-            child: _buildPillButton(
+            child: TaskPillButton(
               icon: TaskIcons.add,
               label: 'Adicionar',
               onTap: onAddTap,
@@ -51,11 +51,39 @@ class TaskActionBar extends StatelessWidget {
     );
   }
 
-  Widget _buildPillButton({
-    required String icon,
-    required String label,
-    VoidCallback? onTap,
-  }) {
+  Widget _buildCircleButton({required String icon, VoidCallback? onTap}) {
+    return RaisedSurface(
+      radius: 23,
+      dropOffsetY: 2,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: SvgPicture.asset(icon, width: 18, height: 18),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão em pílula (ícone | rótulo) com as sombras dos botões do Figma.
+class TaskPillButton extends StatelessWidget {
+  const TaskPillButton({
+    required this.icon,
+    required this.label,
+    this.onTap,
+    super.key,
+  });
+
+  final String icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return RaisedSurface(
       child: Material(
         color: Colors.transparent,
@@ -73,33 +101,19 @@ class TaskActionBar extends StatelessWidget {
                   style: TextStyle(color: Color(0xFFD0D3D9), fontSize: 13),
                 ),
                 const SizedBox(width: 4),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: TaskColors.textDark,
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: TaskColors.textDark,
+                    ),
                   ),
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCircleButton({required String icon, VoidCallback? onTap}) {
-    return RaisedSurface(
-      radius: 23,
-      dropOffsetY: 2,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: SvgPicture.asset(icon, width: 18, height: 18),
           ),
         ),
       ),

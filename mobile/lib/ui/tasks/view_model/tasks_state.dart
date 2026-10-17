@@ -152,3 +152,53 @@ TasksScreenState createInitialTasksState() {
     ],
   );
 }
+
+/// Mock da tela de tarefas canceladas; a primeira vem aberta como no Figma.
+List<TaskItem> createCancelledTasks() {
+  return [
+    TaskItem(
+      id: 'cancelled-1',
+      title: 'Integração com o ERP',
+      date: _dateInDays(5),
+      isExpanded: true,
+      roles: const [_suporte, _admin, _master, _analista],
+      steps: const [
+        TaskStepItem(title: 'Mapear campos do ERP'),
+        TaskStepItem(title: 'Configurar sincronização'),
+        TaskStepItem(title: 'Validar importação'),
+        TaskStepItem(title: 'Treinar equipe financeira'),
+      ],
+    ),
+    TaskItem(
+      id: 'cancelled-2',
+      title: 'Relatórios personalizados',
+      date: _dateInDays(8),
+      roles: const [_analista],
+      steps: const [
+        TaskStepItem(title: 'Criar modelo de relatório'),
+        TaskStepItem(title: 'Agendar envio por e-mail'),
+      ],
+    ),
+    TaskItem(
+      id: 'cancelled-3',
+      title: 'Aplicativo do cliente',
+      date: _dateInDays(11),
+      roles: const [_suporte, _master],
+      steps: const [
+        TaskStepItem(title: 'Instalar o app'),
+        TaskStepItem(title: 'Liberar acessos'),
+        TaskStepItem(title: 'Apresentar notificações'),
+      ],
+    ),
+    TaskItem(
+      id: 'cancelled-4',
+      title: 'Migração de dados antigos',
+      date: _dateInDays(15),
+      roles: const [_admin],
+      steps: const [
+        TaskStepItem(title: 'Exportar base antiga'),
+        TaskStepItem(title: 'Conferir duplicados'),
+      ],
+    ),
+  ];
+}

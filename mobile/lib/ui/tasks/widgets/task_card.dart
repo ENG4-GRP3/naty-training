@@ -14,6 +14,7 @@ class TaskCard extends StatelessWidget {
     this.onEdit,
     this.onToggleStep,
     this.onToggleShowAllSteps,
+    this.headerColor = TaskColors.purpleHeader,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class TaskCard extends StatelessWidget {
   final VoidCallback? onEdit;
   final ValueChanged<int>? onToggleStep;
   final VoidCallback? onToggleShowAllSteps;
+  final Color headerColor;
 
   // Fundo das caixas Fixo/Etapas no Figma
   static const Color _boxColor = Color(0xFFF0F0F0);
@@ -49,7 +51,7 @@ class TaskCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Cabeçalho Roxo com Título, Botão de Edição e Seta de Expansão
+            // Cabeçalho com Título, Botão de Edição e Seta de Expansão
             _buildHeader(),
 
             // Corpo expansível com tags de perfil e checklist de etapas
@@ -65,7 +67,7 @@ class TaskCard extends StatelessWidget {
 
   Widget _buildHeader() {
     return Material(
-      color: TaskColors.purpleHeader,
+      color: headerColor,
       child: InkWell(
         onTap: onToggleExpand,
         child: Padding(

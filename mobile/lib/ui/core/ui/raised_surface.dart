@@ -9,12 +9,14 @@ class RaisedSurface extends StatelessWidget {
     required this.child,
     this.radius = 22,
     this.dropOffsetY = 4,
+    this.innerShadowColor = TaskColors.shadow,
     super.key,
   });
 
   final Widget child;
   final double radius;
   final double dropOffsetY;
+  final Color innerShadowColor;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,7 @@ class RaisedSurface extends StatelessWidget {
       child: InsetSurface(
         color: Colors.white,
         borderRadius: borderRadius,
+        shadowColor: innerShadowColor,
         child: child,
       ),
     );

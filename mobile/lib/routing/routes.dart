@@ -10,6 +10,10 @@ abstract final class Routes {
 
   static const String tasks = '/tasks';
 
+  /// Opened from the Canceladas button on [tasks]; outside the shell, so
+  /// its own button is the way back.
+  static const String cancelledTasks = '/tasks/cancelled';
+
   // Planned, as the features land:
   // static const String board = '/board';
   // static const String taskDetail = '/task';

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../ui/core/themes/app_theme.dart';
 import '../ui/core/ui/app_navigation_bar.dart';
 import '../ui/login/widgets/login_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
+import '../ui/tasks/widgets/cancelled_tasks_screen.dart';
 import 'routes.dart';
 
 /// Route table for the app.
@@ -23,6 +26,17 @@ abstract final class AppRouter {
       Routes.tasks => MaterialPageRoute<void>(
         builder: (_) =>
             const AppShell(initialDestination: AppDestination.tasks),
+        settings: settings,
+      ),
+      // Same light palette and dark status bar icons as the Tarefas tab
+      Routes.cancelledTasks => MaterialPageRoute<void>(
+        builder: (_) => Theme(
+          data: AppTheme.light,
+          child: const AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: CancelledTasksScreen(),
+          ),
+        ),
         settings: settings,
       ),
       _ => MaterialPageRoute<void>(
