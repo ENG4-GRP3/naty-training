@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'charge_password_screen.dart';
+import 'change_password_screen.dart';
 
 const _bgColor = Color(0xFFE6E3FF);
 const _primary = Color(0xFF7B61E8);
