@@ -1,9 +1,20 @@
 /// Named routes. Keep every path here so deep links and tests share one source.
 abstract final class Routes {
-  static const String home = '/';
+  /// Sign-in, and where the app lands whenever the session ends. It is `/`
+  /// because `initialRoute` pushes every parent of a nested path first.
+  static const String login = '/';
+
+  /// The signed-in app: [dashboard] and [tasks] open the same navigation shell
+  /// on different tabs.
+  static const String dashboard = '/dashboard';
+
+  static const String tasks = '/tasks';
+
+  /// Opened from the Canceladas button on [tasks]; outside the shell, so
+  /// its own button is the way back.
+  static const String cancelledTasks = '/tasks/cancelled';
 
   // Planned, as the features land:
-  // static const String signIn = '/sign-in';
   // static const String board = '/board';
   // static const String taskDetail = '/task';
 }

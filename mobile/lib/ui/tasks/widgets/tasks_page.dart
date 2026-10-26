@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../core/themes/task_colors.dart';
+import '../../core/themes/task_icons.dart';
+import '../../core/ui/inset_surface.dart';
+
+/// Estrutura das telas de Tarefas: menu + título no topo e o painel com
+/// sombra interna onde a lista rola.
+class TasksPage extends StatelessWidget {
+  const TasksPage({required this.title, required this.children, super.key});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: TaskColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildTopTitle(),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: InsetSurface(
+                  color: TaskColors.panelBackground,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(22),
+                  ),
+                  offsetY: 4,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    children: children,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopTitle() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 4),
+      child: Row(
+        children: [
+          SvgPicture.asset(TaskIcons.menu, width: 28, height: 28),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              title,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey.shade400,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+
+import '../../../domain/models/training.dart';
+import '../../core/themes/dashboard_theme.dart';
+import 'training_status_style.dart';
+
+/// Linha rolável de chips: Todos | Agendados | Treinados | Cancelados | Pendentes.
+/// `selected == null` significa "Todos".
+class StatusFilterChips extends StatelessWidget {
+  const StatusFilterChips({
+    required this.selected,
+    required this.onChanged,
+    super.key,
+  });
+
+  final TrainingStatus? selected;
+  final ValueChanged<TrainingStatus?> onChanged;
+
+  static const _order = [
+    TrainingStatus.scheduled,
+    TrainingStatus.trained,
+    TrainingStatus.cancelled,
+    TrainingStatus.pending,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 36,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _chip(
+            'Todos',
+            DashboardColors.primary,
+            selected == null,
+            () => onChanged(null),
+          ),
+          for (final status in _order)
+            _chip(
+              status.plural,
+              status.color,
+              selected == status,
+              () => onChanged(status),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(String label, Color color, bool active, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: active ? color.withAlpha(60) : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: active ? color : DashboardColors.outline),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: active ? color : DashboardColors.textSecondary,
+              fontSize: 12.5,
+              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

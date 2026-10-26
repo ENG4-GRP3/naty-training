@@ -80,10 +80,29 @@ flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
                   --dart-define=APP_ENV=prod
 ```
 
-The home screen has a **Check backend connection** button that probes the
-configured URL — use it first when requests are failing.
+Once sign-in goes through the API (see [Auth pipeline](#auth-pipeline)), an
+*Erro ao conectar com o servidor.* on login means the device cannot reach that
+URL — fix the base URL before debugging anything else.
+
+## Navigation
+
+`/` is the login screen. A successful sign-in replaces the whole stack with
+`/dashboard`, the [`AppShell`](lib/ui/shell/widgets/app_shell.dart): one page
+per `AppDestination` (Dashboard, Treinamentos, Tarefas, Perfil), switched by
+the [`AppNavigationBar`](lib/ui/core/ui/app_navigation_bar.dart). `/tasks`
+opens the same shell on Tarefas. Whenever the session ends — **Sair**, or a
+token refresh that fails — the shell sends the user back to login.
+
+To add a tab, add a value to `AppDestination` and a page for it in
+`AppShell._pageFor`.
 
 ## Auth pipeline
+
+> **Sign-in is mocked for now.** `configureDependencies` registers
+> `AuthRepositoryMock`, which accepts any username and password (the login
+> screen still requires both fields) and issues a fake session without
+> touching the network. Register `AuthRepositoryRemote` there again to get the
+> pipeline below.
 
 1. `AuthRepository.signIn` posts to `/auth/signin` and stores the returned pair.
 2. Roles come from the JWT `roles` claim, decoded (unverified) by `utils/jwt.dart`

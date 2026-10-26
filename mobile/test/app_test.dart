@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/app.dart';
 import 'package:training/config/providers.dart';
+import 'package:training/data/repositories/training/training_repository.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/routing/routes.dart';
-import 'package:training/ui/home/widgets/home_screen.dart';
-import 'package:training/utils/result.dart';
+import 'package:training/ui/core/ui/app_navigation_bar.dart';
+import 'package:training/ui/login/widgets/login_screen.dart';
+import 'package:training/ui/shell/widgets/app_shell.dart';
 
 import 'support/fakes.dart';
 
@@ -21,8 +23,8 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
-          backendStatusRepositoryProvider.overrideWithValue(
-            FakeBackendStatusRepository(const Result.ok('url')),
+          trainingRepositoryProvider.overrideWithValue(
+            TrainingRepositoryMock(latency: Duration.zero),
           ),
         ],
         child: const NatyTrainingApp(),
@@ -31,10 +33,55 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('boots to the home route', (tester) async {
+  Future<void> signIn(WidgetTester tester) async {
+    await tester.enterText(find.byType(TextField).first, 'naty');
+    await tester.enterText(find.byType(TextField).last, 'correct');
+    await tester.tap(find.text('Entrar'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('boots to the login screen', (tester) async {
     await pumpApp(tester);
 
-    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('signing in lands on the dashboard with nothing to go back to', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await signIn(tester);
+
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(
+      tester.state<NavigatorState>(find.byType(Navigator)).canPop(),
+      isFalse,
+    );
+  });
+
+  testWidgets('Perfil shows who signed in, and Sair returns to login', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signIn(tester);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppNavigationBar),
+        matching: find.text(AppDestination.profile.label),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('naty'), findsOneWidget);
+
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(AppShell), findsNothing);
+    expect(authRepository.currentSession, isNull);
   });
 
   testWidgets('an unknown route lands on the fallback screen', (tester) async {
@@ -48,11 +95,11 @@ void main() {
     expect(find.textContaining('/does-not-exist'), findsOneWidget);
   });
 
-  test('the router resolves the home route', () {
+  test('the router resolves the login route', () {
     final route = AppRouter.onGenerateRoute(
-      const RouteSettings(name: Routes.home),
+      const RouteSettings(name: Routes.login),
     );
 
-    expect(route.settings.name, Routes.home);
+    expect(route.settings.name, Routes.login);
   });
 }

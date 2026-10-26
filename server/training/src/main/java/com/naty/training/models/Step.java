@@ -1,6 +1,7 @@
 package com.naty.training.models;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -24,6 +25,12 @@ public class Step implements Serializable {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
+    @Column(name = "description", nullable = true, length = 255)
+    private String description;
+
+    @Column(name = "complete_at", nullable = true)
+    private LocalDateTime completeAt;
+
     @Column(name = "situation", nullable = false, length = 20)
     private String situation;
 
@@ -41,6 +48,22 @@ public class Step implements Serializable {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public LocalDateTime getCompleteAt() {
+        return completeAt;
+    }
+
+    public void setCompleteAt(LocalDateTime completeAt) {
+        this.completeAt = completeAt;
     }
 
     public String getSituation() {
@@ -67,6 +90,8 @@ public class Step implements Serializable {
         result = prime * result + ((id == null) ? 0 : id.hashCode());
         result = prime * result + ((name == null) ? 0 : name.hashCode());
         result = prime * result + ((situation == null) ? 0 : situation.hashCode());
+        result = prime * result + ((completeAt == null) ? 0 : completeAt.hashCode());
+        result = prime * result + ((description == null) ? 0 : description.hashCode());
         return result;
     }
 
@@ -93,6 +118,16 @@ public class Step implements Serializable {
             if (other.situation != null)
                 return false;
         } else if (!situation.equals(other.situation))
+            return false;
+        if (completeAt == null) {
+            if (other.completeAt != null)
+                return false;
+        } else if (!completeAt.equals(other.completeAt))
+            return false;
+        if (description == null) {
+            if (other.description != null)
+                return false;
+        } else if (!description.equals(other.description))
             return false;
         return true;
     }
