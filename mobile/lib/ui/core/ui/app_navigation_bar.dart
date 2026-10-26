@@ -5,6 +5,7 @@ enum AppDestination {
   dashboard('Dashboard', Icons.dashboard_outlined, Icons.dashboard_rounded),
   trainings('Treinamentos', Icons.school_outlined, Icons.school_rounded),
   tasks('Tarefas', Icons.view_kanban_outlined, Icons.view_kanban_rounded),
+  users('Usuários', Icons.group_outlined, Icons.group_rounded),
   profile('Perfil', Icons.person_outline_rounded, Icons.person_rounded);
 
   const AppDestination(this.label, this.icon, this.selectedIcon);

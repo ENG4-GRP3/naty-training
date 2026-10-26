@@ -11,6 +11,7 @@ import '../../dashboard/widgets/dashboard_screen.dart';
 import '../../dashboard/widgets/trainings_screen.dart';
 import '../../profile/widgets/profile_screen.dart';
 import '../../tasks/widgets/tasks_screen.dart';
+import '../../user/widgets/users_screen.dart';
 
 /// The signed-in app: one page per [AppDestination], switched by the
 /// [AppNavigationBar].
@@ -74,6 +75,20 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: TasksScreen(),
       ),
     ),
-    AppDestination.profile => const ProfileScreen(),
+    // Users and Profile also use a light palette, same as Tarefas.
+    AppDestination.users => Theme(
+      data: AppTheme.light,
+      child: const AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: UsersScreen(),
+      ),
+    ),
+    AppDestination.profile => Theme(
+      data: AppTheme.light,
+      child: const AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: ProfileScreen(),
+      ),
+    ),
   };
 }
