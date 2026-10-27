@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
+import '../data/repositories/me/me_repository.dart';
 import '../data/repositories/system/backend_status_repository.dart';
 import '../data/repositories/task/task_repository.dart';
 import '../domain/models/session.dart';
@@ -27,6 +28,10 @@ final taskRepositoryProvider = Provider<TaskRepository>(
 
 final lookupRepositoryProvider = Provider<LookupRepository>(
   (ref) => getIt<LookupRepository>(),
+);
+
+final meRepositoryProvider = Provider<MeRepository>(
+  (ref) => getIt<MeRepository>(),
 );
 
 /// The active session, kept in sync with the repository's stream.

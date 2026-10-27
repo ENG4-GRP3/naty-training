@@ -1,20 +1,22 @@
-// Caminho sugerido: lib/ui/change_password/widgets/change_password_screen.dart
-// Requer: google_fonts
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../view_model/change_password_view_model.dart';
 
 const _bgColor = Color(0xFFE6E3FF);
 const _primary = Color(0xFF7B61E8);
 
-class ChangePasswordScreen extends StatefulWidget {
+/// Alterar Senha, aberta pelo Perfil. O servidor confere a senha atual.
+class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
 
   @override
-  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+  ConsumerState<ChangePasswordScreen> createState() =>
+      _ChangePasswordScreenState();
 }
 
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   static const _minLength = 8;
 
   final _formKey = GlobalKey<FormState>();
@@ -25,7 +27,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   bool _hideCurrent = true;
   bool _hideNew = true;
   bool _hideConfirm = true;
-  bool _loading = false;
 
   @override
   void dispose() {
@@ -36,31 +37,34 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _loading = true);
-    try {
-      // TODO: chamar o repositório / ViewModel para redefinir a senha
-      await Future<void>.delayed(const Duration(seconds: 1));
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Senha alterada com sucesso!')),
-      );
-      Navigator.of(context).maybePop();
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+    final messenger = ScaffoldMessenger.of(context);
+    final changed = await ref
+        .read(changePasswordViewModelProvider.notifier)
+        .submit(
+          currentPassword: _currentController.text,
+          newPassword: _newController.text,
+        );
+    if (!changed || !mounted) return;
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Senha alterada com sucesso!')),
+    );
+    Navigator.of(context).maybePop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(changePasswordViewModelProvider);
+
     return Scaffold(
       backgroundColor: _bgColor,
       body: SafeArea(
         child: Column(
           children: [
             _buildTopBar(),
-            Expanded(child: _buildCard()),
+            Expanded(child: _buildCard(state)),
           ],
         ),
       ),
@@ -69,11 +73,15 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   Widget _buildTopBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      padding: const EdgeInsets.fromLTRB(4, 0, 12, 8),
       child: Row(
         children: [
-          const Icon(Icons.menu_open, color: Color(0xFF8E8BB0), size: 26),
-          const SizedBox(width: 6),
+          IconButton(
+            tooltip: 'Voltar',
+            color: const Color(0xFF8E8BB0),
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.arrow_back_rounded),
+          ),
           Text(
             'Alterar a Senha',
             style: GoogleFonts.poppins(
@@ -86,7 +94,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
   }
 
-  Widget _buildCard() {
+  Widget _buildCard(ChangePasswordState state) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 14),
@@ -153,8 +161,21 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   return null;
                 },
               ),
+              if (state.errorMessage case final message?) ...[
+                const SizedBox(height: 20),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    message,
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      color: Colors.redAccent,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 40),
-              Center(child: _buildSubmitButton()),
+              Center(child: _buildSubmitButton(state.isSubmitting)),
             ],
           ),
         ),
@@ -239,24 +260,24 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
   }
 
-  Widget _buildSubmitButton() {
+  Widget _buildSubmitButton(bool loading) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: _primary.withOpacity(0.45),
+            color: _primary.withValues(alpha: 0.45),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
         ],
       ),
       child: ElevatedButton(
-        onPressed: _loading ? null : _submit,
+        onPressed: loading ? null : _submit,
         style: ElevatedButton.styleFrom(
           backgroundColor: _primary,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: _primary.withOpacity(0.6),
+          disabledBackgroundColor: _primary.withValues(alpha: 0.6),
           elevation: 0,
           minimumSize: const Size(130, 38),
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -264,7 +285,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
         ),
-        child: _loading
+        child: loading
             ? const SizedBox(
                 width: 18,
                 height: 18,

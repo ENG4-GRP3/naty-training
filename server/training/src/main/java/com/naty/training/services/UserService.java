@@ -67,7 +67,8 @@ public class UserService {
 
             String encodedPassword = passwordEncoder.encode(user.getPassword());
 
-            user.setPassword(encodedPassword);
+            // Login reads the account's password; the person keeps no copy
+            user.setPassword(null);
 
             User savedperson = repository.save(user);
 
@@ -112,12 +113,8 @@ public class UserService {
 
         if (updateData.getName() != null)
             entity.setName(updateData.getName());
-        if (updateData.getPassword() != null && !updateData.getPassword().isBlank()) {
-            String encodedPassword = passwordEncoder.encode(updateData.getPassword());
-            entity.setPassword(encodedPassword);
-            if (account != null)
-                account.setPassword(encodedPassword);
-        }
+        if (updateData.getPassword() != null && !updateData.getPassword().isBlank() && account != null)
+            account.setPassword(passwordEncoder.encode(updateData.getPassword()));
         if (updateData.getEmail() != null)
             entity.setEmail(updateData.getEmail());
         if (updateData.getPhone() != null)

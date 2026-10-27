@@ -2,8 +2,8 @@
 
 Flutter client for the NatyTraining platform, talking to the same Spring Boot
 API as the Qwik frontend. Sign-in, Dashboard, Treinamentos, Tarefas (the
-Kanban board) and Canceladas read and write the API; Usuários and Perfil
-still show placeholder data, and the timeline is not built yet.
+Kanban board), Canceladas, Perfil and Alterar Senha read and write the API;
+Usuários still shows placeholder data, and the timeline is not built yet.
 
 - Package name: `training` — imports read `package:training/...`
 - Application id / bundle id: `com.naty.training`
@@ -173,6 +173,18 @@ racing requests could otherwise land out of order.
   no link to a user account yet.
 - **Roles.** `currentRoleProvider` hides Adicionar / Novo and Excluir from
   `COMMMON_USER`; the server remains the gate.
+
+## Profile
+
+[`profileProvider`](lib/ui/profile/view_model/profile_view_model.dart) loads
+`GET /user/me` for whoever is signed in and reloads when that changes. Perfil
+edits name, email and phone (`PUT /user/me`); the Dashboard greets with the
+profile's first name, falling back to the login if the profile cannot load.
+Renaming does not change the login (`username`), so sessions stay valid.
+
+Alterar Senha calls `PUT /user/me/password`. A wrong current password comes
+back as `400` with the server's reason ("Senha atual incorreta") — never `401`,
+which `AuthInterceptor` would treat as an expired session.
 
 ## Adding a feature
 

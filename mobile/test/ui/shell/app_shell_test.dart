@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/providers.dart';
 import 'package:training/data/repositories/lookup/lookup_repository.dart';
+import 'package:training/domain/models/profile.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/routing/routes.dart';
 import 'package:training/ui/core/ui/app_navigation_bar.dart';
@@ -33,6 +34,15 @@ void main() {
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
           taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
+          meRepositoryProvider.overrideWithValue(
+            FakeMeRepository(
+              profile: const Profile(
+                id: 'person-natalia',
+                username: 'Natália',
+                name: 'Natália Hang',
+              ),
+            ),
+          ),
           lookupRepositoryProvider.overrideWithValue(
             LookupRepositoryMock(latency: Duration.zero),
           ),
@@ -111,6 +121,7 @@ void main() {
   ) async {
     await pumpShell(tester);
 
+    // First name of the profile, not the login
     expect(find.text('Olá, Natália'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Pendentes: 3')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Agendados: 2')), findsOneWidget);

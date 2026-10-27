@@ -86,7 +86,6 @@ public class UserServiceTest {
 
         assertNotNull(createdUser);
         assertEquals("Joao", createdUser.getName());
-        assertEquals("654321", createdUser.getPassword());
         assertEquals("ativo", createdUser.getActive());
     }
 
@@ -181,6 +180,7 @@ public class UserServiceTest {
     }
 
     @Test
+    @DisplayName("The password is encoded onto the login account; the person keeps no copy")
     public void testUserPasswordIntegrity() {
         User userWithPassword = new User();
         userWithPassword.setId(testUuid);
@@ -188,12 +188,17 @@ public class UserServiceTest {
         userWithPassword.setPassword("999999");
         userWithPassword.setActive("ativo");
 
+        when(passwordEncoder.encode("999999")).thenReturn("encoded-999999");
         when(repository.save(any(User.class))).thenReturn(userWithPassword);
 
         User createdUser = service.createUser(userWithPassword);
 
         assertNotNull(createdUser);
-        assertEquals("999999", createdUser.getPassword());
+        assertNull(createdUser.getPassword());
+        ArgumentCaptor<Users> account = ArgumentCaptor.forClass(Users.class);
+        verify(usersRepository).save(account.capture());
+        assertEquals("encoded-999999", account.getValue().getPassword());
+        assertEquals(testUuid, account.getValue().getId_person());
         verify(repository, times(1)).save(any(User.class));
     }
 

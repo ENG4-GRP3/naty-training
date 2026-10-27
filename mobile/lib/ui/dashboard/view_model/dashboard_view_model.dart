@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
 import '../../../domain/models/task.dart';
+import '../../profile/view_model/profile_view_model.dart';
 import '../../tasks/view_model/task_list_view_model.dart';
 
 /// The four metric cards, matching the web dashboard's KPIs. Cancelled
@@ -95,8 +96,11 @@ final dashboardFiltersProvider =
 
 /// Resumo do Dashboard; falha ao carregar as tarefas vira AsyncError na tela.
 final dashboardSummaryProvider = Provider<AsyncValue<DashboardSummary>>((ref) {
-  // The login name is the person's name until `/user/me` exists
-  final userName = ref.watch(sessionProvider).value?.username;
+  // The profile's first name; the login name while it loads or if it fails,
+  // so a profile problem never blocks the Dashboard
+  final userName =
+      ref.watch(profileProvider).value?.firstName ??
+      ref.watch(sessionProvider).value?.username;
   return ref
       .watch(taskListProvider)
       .whenData(

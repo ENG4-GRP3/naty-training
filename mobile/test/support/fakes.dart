@@ -1,14 +1,71 @@
 import 'dart:async';
 
 import 'package:training/data/repositories/auth/auth_repository.dart';
+import 'package:training/data/repositories/me/me_repository.dart';
 import 'package:training/data/repositories/system/backend_status_repository.dart';
 import 'package:training/data/repositories/task/task_repository.dart';
 import 'package:training/data/repositories/task/task_repository_mock.dart';
 import 'package:training/domain/models/app_exception.dart';
+import 'package:training/domain/models/profile.dart';
 import 'package:training/domain/models/session.dart';
 import 'package:training/domain/models/task.dart';
 import 'package:training/domain/models/user_role.dart';
 import 'package:training/utils/result.dart';
+
+/// Profile endpoints over an in-memory profile. The current password is
+/// [currentPassword]; anything else is refused the way the server does.
+class FakeMeRepository implements MeRepository {
+  FakeMeRepository({Profile? profile})
+    : profile =
+          profile ??
+          const Profile(
+            id: 'person-1',
+            username: 'naty',
+            name: 'naty',
+            role: UserRole.admin,
+          );
+
+  Profile profile;
+  String currentPassword = 'senhaAtual1';
+
+  /// When set, saving the profile fails with this instead.
+  AppException? failure;
+
+  final List<String> newPasswords = [];
+
+  @override
+  Future<Result<Profile>> getProfile() async => Result.ok(profile);
+
+  @override
+  Future<Result<Profile>> updateProfile({
+    required String name,
+    required String email,
+    required String phone,
+  }) async {
+    if (failure != null) return Result.error(failure!);
+    profile = profile.copyWith(
+      name: name,
+      email: email.isEmpty ? null : email,
+      phone: phone.isEmpty ? null : phone,
+    );
+    return Result.ok(profile);
+  }
+
+  @override
+  Future<Result<void>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (currentPassword != this.currentPassword) {
+      return const Result.error(
+        ApiException('Senha atual incorreta', statusCode: 400),
+      );
+    }
+    this.currentPassword = newPassword;
+    newPasswords.add(newPassword);
+    return const Result.ok(null);
+  }
+}
 
 /// A signed-in session for [username] holding [role].
 Session sessionFor(String username, {UserRole role = UserRole.admin}) =>

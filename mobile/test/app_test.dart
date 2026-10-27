@@ -24,6 +24,7 @@ void main() {
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
           taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
+          meRepositoryProvider.overrideWithValue(FakeMeRepository()),
           lookupRepositoryProvider.overrideWithValue(
             LookupRepositoryMock(latency: Duration.zero),
           ),
@@ -75,8 +76,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('naty'), findsOneWidget);
+    expect(find.text('Olá, naty'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Sair'));
     await tester.tap(find.text('Sair'));
     await tester.pumpAndSettle();
 

@@ -1,76 +1,120 @@
-// pubspec.yaml -> dependencies:
-//   google_fonts: ^6.2.1
-//
-// Uso: MaterialApp(home: const MeuPerfilPage())
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'change_password_screen.dart';
+
+import '../../../domain/models/profile.dart';
+import '../../../routing/routes.dart';
+import '../../../utils/result.dart';
+import '../../core/error_message.dart';
+import '../../core/user_role_label.dart';
+import '../view_model/profile_view_model.dart';
 
 const _bgColor = Color(0xFFE6E3FF);
 const _primary = Color(0xFF7B61E8);
 const _navy = Color(0xFF1B1464);
 const _lineColor = Color(0xFF8A8A8A);
 
-class ProfileScreen extends StatefulWidget {
+/// Aba Perfil: dados do usuário logado, com nome, telefone e email editáveis.
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
-  final _nomeController = TextEditingController(text: 'Natália Hang');
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
+  bool _saving = false;
 
-  // Dados de exemplo (troque pelos dados reais da API)
-  final String? telefone = null;
-  final String? email = null;
-  final String? cpf = null;
-  final String? idConta = null;
-  final String? dataCadastro = null;
-  final String googleNome = 'Natália Hang';
-  final String cargoUsuario = 'Administrador';
-  final String departamento = 'N/A';
-  final String situacao = 'Ativo';
+  @override
+  void initState() {
+    super.initState();
+    // Fill the fields whenever a profile arrives, outside of build
+    ref.listenManual(profileProvider, (_, next) {
+      if (next.value case final profile?) _fill(profile);
+    }, fireImmediately: true);
+  }
+
+  void _fill(Profile profile) {
+    _nameController.text = profile.name;
+    _phoneController.text = profile.phone ?? '';
+    _emailController.text = profile.email ?? '';
+  }
 
   @override
   void dispose() {
-    _nomeController.dispose();
+    _nameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
     super.dispose();
+  }
+
+  Future<void> _save() async {
+    FocusScope.of(context).unfocus();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    final result = await ref
+        .read(profileProvider.notifier)
+        .save(
+          name: _nameController.text,
+          email: _emailController.text,
+          phone: _phoneController.text,
+        );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (result) {
+          Ok() => 'Perfil salvo!',
+          Error(:final error) => errorMessageFor(error),
+        }),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final profile = ref.watch(profileProvider);
+
     return Scaffold(
       backgroundColor: _bgColor,
       body: SafeArea(
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTopBar(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                  child: Text(
-                    'Olá, Natália',
-                    style: GoogleFonts.poppins(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF3A3A4A),
+        child: profile.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => _ErrorView(
+            message: errorMessageFor(error),
+            onRetry: () => ref.invalidate(profileProvider),
+          ),
+          data: (profile) => Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTopBar(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                    child: Text(
+                      'Olá, ${profile.firstName}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF3A3A4A),
+                      ),
                     ),
                   ),
-                ),
-                Expanded(child: _buildCard()),
-              ],
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 16,
-              child: Center(child: _buildSaveButton()),
-            ),
-          ],
+                  Expanded(child: _buildCard(profile)),
+                ],
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 16,
+                child: Center(child: _buildSaveButton()),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -97,7 +141,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // ---------- Card branco ----------
-  Widget _buildCard() {
+  Widget _buildCard(Profile profile) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -110,32 +154,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildAvatar(),
+            _buildAvatar(profile),
             const SizedBox(height: 18),
             _buildNameField(),
             const SizedBox(height: 22),
             _sectionTitle('Informações da Conta'),
-            _infoRow('Telefone:', telefone, trailing: _smallEditIcon()),
-            _infoRow('Email:', email, trailing: _smallEditIcon()),
-            _infoRow('CPF:', cpf),
-            _infoRow('Id da Conta:', idConta),
-            _infoRow('Data de Cadastro:', dataCadastro),
-            _googleRow(),
+            _editableRow(
+              'Telefone:',
+              _phoneController,
+              hint: 'DDD + número',
+              keyboard: TextInputType.phone,
+            ),
+            _editableRow(
+              'Email:',
+              _emailController,
+              hint: 'nome@empresa.com',
+              keyboard: TextInputType.emailAddress,
+            ),
+            _infoRow('Usuário (login):', profile.username),
             const SizedBox(height: 14),
             Center(
               child: OutlinedButton(
-                onPressed: () {},
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(Routes.changePassword),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _navy,
                   side: const BorderSide(color: _navy, width: 1),
                   shape: const RoundedRectangleBorder(),
-                  minimumSize: const Size(0, 22),
+                  minimumSize: const Size(0, 32),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
                 child: Text(
                   'Alterar Senha',
                   style: GoogleFonts.poppins(
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -143,60 +195,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 14),
             _sectionTitle('Cargo / Função'),
-            _infoRow('Usuário do Sistema:', cargoUsuario),
-            _infoRow('Departamento', departamento),
+            _infoRow('Usuário do Sistema:', profile.role?.label),
             const SizedBox(height: 14),
             _sectionTitle('Status'),
-            _infoRow('Situação:', situacao),
+            _infoRow('Situação:', profile.active ? 'Ativo' : 'Inativo'),
+            const SizedBox(height: 24),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => ref.read(profileProvider.notifier).signOut(),
+                style: TextButton.styleFrom(foregroundColor: _navy),
+                icon: const Icon(Icons.logout_rounded, size: 18),
+                label: Text('Sair', style: GoogleFonts.poppins(fontSize: 13)),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildAvatar() {
+  Widget _buildAvatar(Profile profile) {
+    final initials = profile.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
+
     return Center(
-      child: SizedBox(
-        width: 130,
-        height: 130,
-        child: Stack(
-          children: [
-            Container(
-              width: 124,
-              height: 124,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 4),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black26, blurRadius: 8),
-                ],
-              ),
-              child: const ClipOval(
-                child: ColoredBox(
-                  color: Color(0xFFD9D6F5),
-                  // Para usar foto: Image.network(url, fit: BoxFit.cover)
-                  child: Icon(Icons.person, size: 80, color: Colors.white),
-                ),
-              ),
-            ),
-            Positioned(
-              right: 4,
-              bottom: 4,
-              child: GestureDetector(
-                onTap: () {},
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF3A3A4A),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                  child: const Icon(Icons.edit, size: 14, color: Colors.white),
-                ),
-              ),
-            ),
-          ],
+      child: Container(
+        width: 124,
+        height: 124,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xFFD9D6F5),
+          border: Border.all(color: Colors.white, width: 4),
+          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
         ),
+        alignment: Alignment.center,
+        child: initials.isEmpty
+            ? const Icon(Icons.person, size: 80, color: Colors.white)
+            : Text(
+                initials,
+                style: GoogleFonts.poppins(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
       ),
     );
   }
@@ -211,8 +258,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 160),
               child: TextField(
-                controller: _nomeController,
+                controller: _nameController,
+                enabled: !_saving,
                 textAlign: TextAlign.center,
+                textCapitalization: TextCapitalization.words,
                 style: GoogleFonts.poppins(
                   fontSize: 20,
                   color: const Color(0xFF2E2E3A),
@@ -273,90 +322,86 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _infoRow(String label, String? value, {Widget? trailing}) {
+  Widget _label(String label) {
+    return SizedBox(
+      width: 105,
+      child: Text(
+        label,
+        style: GoogleFonts.poppins(fontSize: 9.5, color: const Color(0xFF333344)),
+      ),
+    );
+  }
+
+  Widget _infoRow(String label, String? value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          SizedBox(
-            width: 105,
-            child: Text(
-              label,
-              style: GoogleFonts.poppins(
-                fontSize: 9.5,
-                color: const Color(0xFF333344),
+          _label(label),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.only(left: 14, bottom: 2),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: _lineColor, width: 0.8)),
+              ),
+              child: Text(
+                value ?? 'Não Informado',
+                style: GoogleFonts.poppins(
+                  fontSize: 8.5,
+                  color: const Color(0xFF777788),
+                ),
               ),
             ),
           ),
-          Expanded(child: _underlinedValue(value ?? 'Não Informado')),
-          if (trailing != null) ...[const SizedBox(width: 4), trailing],
         ],
       ),
     );
   }
 
-  Widget _underlinedValue(String text) {
-    return Container(
-      padding: const EdgeInsets.only(left: 14, bottom: 2),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: _lineColor, width: 0.8)),
-      ),
-      child: Text(
-        text,
-        style: GoogleFonts.poppins(
-          fontSize: 8.5,
-          color: const Color(0xFF777788),
-        ),
-      ),
-    );
-  }
-
-  Widget _googleRow() {
+  /// [_infoRow] with an editable value, keeping the underlined look.
+  Widget _editableRow(
+    String label,
+    TextEditingController controller, {
+    required String hint,
+    required TextInputType keyboard,
+  }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          SizedBox(
-            width: 45,
-            child: Text(
-              'Google:',
+          _label(label),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              enabled: !_saving,
+              keyboardType: keyboard,
               style: GoogleFonts.poppins(
-                fontSize: 9.5,
-                color: const Color(0xFF333344),
+                fontSize: 10,
+                color: const Color(0xFF555566),
               ),
-            ),
-          ),
-          const CircleAvatar(
-            radius: 8,
-            backgroundColor: Color(0xFFD9D6F5),
-            child: Icon(Icons.person, size: 10, color: Colors.white),
-          ),
-          const SizedBox(width: 8),
-          Expanded(child: _underlinedValue(googleNome)),
-          const SizedBox(width: 12),
-          InkWell(
-            onTap: () {
-              Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => ChangePasswordScreen(),
-),
-  );},
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                border: Border.all(color: _navy, width: 1),
-              ),
-              child: Text(
-                'Desconectar',
-                style: GoogleFonts.poppins(
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.w600,
-                  color: _navy,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: hint,
+                hintStyle: GoogleFonts.poppins(
+                  fontSize: 9,
+                  color: const Color(0xFFB0B0BC),
+                ),
+                contentPadding: const EdgeInsets.only(left: 14, top: 6, bottom: 4),
+                enabledBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(color: _lineColor, width: 0.8),
+                ),
+                focusedBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(color: _primary, width: 1.2),
                 ),
               ),
             ),
+          ),
+          const SizedBox(width: 4),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: _smallEditIcon(),
           ),
         ],
       ),
@@ -368,15 +413,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       color: _primary,
       borderRadius: BorderRadius.circular(30),
       elevation: 6,
-      shadowColor: _primary.withOpacity(0.5),
+      shadowColor: _primary.withValues(alpha: 0.5),
       child: InkWell(
         borderRadius: BorderRadius.circular(30),
-        onTap: () {
-          // TODO: salvar alterações
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Perfil salvo!')),
-          );
-        },
+        onTap: _saving ? null : _save,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
           child: Row(
@@ -388,8 +428,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Icon(Icons.download_rounded,
-                    size: 16, color: _primary),
+                child: _saving
+                    ? const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: _primary,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.download_rounded,
+                        size: 16,
+                        color: _primary,
+                      ),
               ),
               const SizedBox(width: 10),
               Text(
@@ -402,6 +453,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  const _ErrorView({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: onRetry,
+              style: FilledButton.styleFrom(backgroundColor: _primary),
+              child: const Text('Tentar novamente'),
+            ),
+          ],
         ),
       ),
     );

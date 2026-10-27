@@ -3,6 +3,8 @@ package com.naty.training.models;
 import java.io.Serializable;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -24,13 +26,18 @@ public class User implements Serializable {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "password", nullable = false, length = 255)
+    // Only read from requests (the initial password); never stored here or
+    // sent back, since login reads the password from the Users account
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(name = "password", length = 255)
     private String password;
 
-    @Column(name = "email", nullable = false, length = 120)
+    // Optional, as in the database: without Bean Validation Hibernate enforces
+    // nullable = false itself, which made people without an email unsavable
+    @Column(name = "email", length = 120)
     private String email;
 
-    @Column(name = "phone", nullable = false, length = 20)
+    @Column(name = "phone", length = 20)
     private String phone;
 
     @Column(name = "active", nullable = false, length = 10)

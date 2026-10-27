@@ -7,12 +7,14 @@ import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/auth_repository_mock.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
+import '../data/repositories/me/me_repository.dart';
 import '../data/repositories/system/backend_status_repository.dart';
 import '../data/repositories/task/task_repository.dart';
 import '../data/repositories/task/task_repository_mock.dart';
 import '../data/repositories/task/task_repository_remote.dart';
 import '../data/services/api/auth_api_service.dart';
 import '../data/services/api/lookup_api_service.dart';
+import '../data/services/api/me_api_service.dart';
 import '../data/services/api/task_api_service.dart';
 import '../data/services/session_store.dart';
 import 'app_config.dart';
@@ -76,6 +78,14 @@ Future<void> configureDependencies() async {
     )
     ..registerLazySingleton<LookupApiService>(
       () => LookupApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
+    ..registerLazySingleton<MeApiService>(
+      () => MeApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
+    ..registerLazySingleton<MeRepository>(
+      () => AppConfig.useMocks
+          ? MeRepositoryMock(sessionStore: getIt<SessionStore>())
+          : MeRepositoryRemote(api: getIt<MeApiService>()),
     )
     ..registerLazySingleton<TaskRepository>(
       () => AppConfig.useMocks
