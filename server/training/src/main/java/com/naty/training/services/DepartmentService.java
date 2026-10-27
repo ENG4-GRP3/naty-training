@@ -19,6 +19,8 @@ public class DepartmentService {
     @Autowired
     private DepartmentRepository repository;
 
+    private static final String DEFAULT_SITUATION = "pendente";
+
     private Logger logger = Logger.getLogger(DepartmentService.class.getName());
 
     GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
@@ -42,14 +44,31 @@ public class DepartmentService {
 
         logger.info("Criando uma fila");
 
+        // situation is NOT NULL in the database, and the clients only send a name
+        if (departament.getSituation() == null) {
+            departament.setSituation(DEFAULT_SITUATION);
+        }
+
         return repository.save(departament);
     }
 
-    public Department updateRow(UUID id) {
+    public Department updateRow(UUID id, Department updateData) {
         logger.info("Atualizando uma fila");
 
         var entity = repository.findById(id)
                 .orElseThrow(() -> new DepartmentNotFoundException(id));
+
+        if (updateData != null) {
+            if (updateData.getName() != null) {
+                if (updateData.getName().isBlank()) {
+                    throw new BusinessException("O campo nome não pode estar vazio");
+                }
+                entity.setName(updateData.getName());
+            }
+            if (updateData.getSituation() != null)
+                entity.setSituation(updateData.getSituation());
+        }
+
         return repository.save(entity);
     }
 

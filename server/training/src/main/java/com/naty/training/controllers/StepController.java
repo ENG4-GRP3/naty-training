@@ -38,8 +38,8 @@ public class StepController {
     }
 
     @PutMapping("/{id}")
-    public Step updateStep(@PathVariable UUID id) {
-        return service.updateStep(id);
+    public Step updateStep(@PathVariable UUID id, @RequestBody Step step) {
+        return service.updateStep(id, step);
     }
 
 }

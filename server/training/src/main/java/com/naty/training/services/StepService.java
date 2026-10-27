@@ -46,11 +46,22 @@ public class StepService {
         return repository.save(step);
     }
 
-    public Step updateStep(UUID id) {
+    public Step updateStep(UUID id, Step updateData) {
         var entity = repository.findById(id)
                 .orElseThrow(() -> new StepNotFoundException(id));
 
-        if (entity.getName() == null) {
+        if (updateData != null) {
+            if (updateData.getName() != null)
+                entity.setName(updateData.getName());
+            if (updateData.getDescription() != null)
+                entity.setDescription(updateData.getDescription());
+            if (updateData.getSituation() != null)
+                entity.setSituation(updateData.getSituation());
+            if (updateData.getCompleteAt() != null)
+                entity.setCompleteAt(updateData.getCompleteAt());
+        }
+
+        if (entity.getName() == null || entity.getName().isBlank()) {
             throw new BusinessException("O nome não pode estar vazio");
         }
         logger.info("Atualizando uma etapa");

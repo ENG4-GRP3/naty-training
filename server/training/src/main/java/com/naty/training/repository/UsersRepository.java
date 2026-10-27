@@ -1,5 +1,7 @@
 package com.naty.training.repository;
 
+import java.util.UUID;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,5 +14,11 @@ public interface UsersRepository extends JpaRepository<Users, Long> {
 
     @Query("SELECT u FROM Users u JOIN FETCH u.permissions WHERE u.userName =:userName")
     Users findByUsername(@Param("userName") String userName);
+
+    boolean existsByUserName(String userName);
+
+    // `id_person` has an underscore, which derived queries read as a path separator
+    @Query("SELECT u FROM Users u WHERE u.id_person = :idPerson")
+    Users findByIdPerson(@Param("idPerson") UUID idPerson);
 
 }

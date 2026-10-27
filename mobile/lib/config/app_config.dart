@@ -25,6 +25,10 @@ abstract final class AppConfig {
 
   static bool get isProduction => environment == AppEnvironment.prod;
 
+  /// Serves canned data instead of calling the API, for UI work without a
+  /// backend: `flutter run --dart-define=USE_MOCKS=true`.
+  static const bool useMocks = bool.fromEnvironment('USE_MOCKS');
+
   /// Base URL of the Spring Boot API.
   static String get apiBaseUrl {
     if (_baseUrlOverride.isNotEmpty) return _baseUrlOverride;

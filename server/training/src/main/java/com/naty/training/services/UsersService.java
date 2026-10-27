@@ -23,11 +23,6 @@ public class UsersService implements UserDetailsService {
         var user = repository.findByUsername(username);
 
         if (user != null) {
-            System.out.println("USER: " + user.getUsername());
-            System.out.println("PERMISSIONS: " + user.getPermissions());
-            System.out.println("AUTHORITIES: " + user.getAuthorities());
-            user.getPermissions().forEach(p -> System.out.println("PERMISSION DESCRIPTION: " + p.getDescription()));
-
             return user;
         } else {
             throw new UsernameNotFoundException("Username " + username + " not found!");
