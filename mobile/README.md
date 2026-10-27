@@ -1,9 +1,9 @@
 # NatyTraining — Mobile
 
 Flutter client for the NatyTraining platform, talking to the same Spring Boot
-API as the Qwik frontend. This is a scaffold: the layering, dependency
-injection, networking and auth pipeline are in place, and the feature screens
-(Kanban board, timeline, training steps) are not yet built.
+API as the Qwik frontend. Sign-in, Dashboard, Treinamentos, Tarefas (the
+Kanban board) and Canceladas read and write the API; Usuários and Perfil
+still show placeholder data, and the timeline is not built yet.
 
 - Package name: `training` — imports read `package:training/...`
 - Application id / bundle id: `com.naty.training`
@@ -99,7 +99,8 @@ password sign in, and screens get canned data.
 `/` is the login screen, unless a session was restored at launch — then the
 app opens straight on `/dashboard`, with nothing underneath to go Back to. A
 successful sign-in replaces the whole stack with `/dashboard`, the [`AppShell`](lib/ui/shell/widgets/app_shell.dart): one page
-per `AppDestination` (Dashboard, Treinamentos, Tarefas, Perfil), switched by
+per `AppDestination` (Dashboard, Treinamentos, Tarefas, Usuários, Perfil),
+switched by
 the [`AppNavigationBar`](lib/ui/core/ui/app_navigation_bar.dart). `/tasks`
 opens the same shell on Tarefas. Whenever the session ends — **Sair**, or a
 token refresh that fails — the shell sends the user back to login.
@@ -146,6 +147,32 @@ both spellings so a backend fix will not break the app.
 
 `role.canManage(other)` encodes the hierarchy. UI checks are a convenience —
 the server enforces access, and the client must never be the only gate.
+
+## Tasks
+
+Dashboard, Treinamentos, Tarefas and Canceladas all read one list,
+[`taskListProvider`](lib/ui/tasks/view_model/task_list_view_model.dart), so a
+step ticked on the board is counted on the Dashboard at once. Its commands are
+optimistic: the list changes first, the request follows, and a failure puts
+the task back and returns the error for a SnackBar. Writes to the same task
+are sent one after another — `PUT /task/{id}` replaces the whole task, so two
+racing requests could otherwise land out of order.
+
+- **Wire format.** Steps travel as `"1::name|0::name"` in `task.step` and queues
+  as `"Suporte,Analista"` in `task.department`.
+  [`TaskWireFormat`](lib/data/services/api/model/task_wire_format.dart) must
+  match the web's `task-modal.tsx` and the backend's `AuditService`, which
+  reads the step string to label timeline events.
+- **Status rules** live on the domain model, mirroring the web board: finishing
+  every step trains a task, reopening a step of a trained task puts it back in
+  training (`Task.withStepToggled`), and the form picks the status of a saved
+  task (`TaskDraft.statusFor`).
+- **Dates** are sent as zone-less local time (`LocalDateTimeConverter`), which is
+  what Spring reads into a `LocalDateTime`.
+- **"Meus"** compares `responsible` with the signed-in name, because tasks have
+  no link to a user account yet.
+- **Roles.** `currentRoleProvider` hides Adicionar / Novo and Excluir from
+  `COMMMON_USER`; the server remains the gate.
 
 ## Adding a feature
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/training.dart';
+import '../../../domain/models/task.dart';
 import '../../core/themes/dashboard_theme.dart';
-import 'training_status_style.dart';
+import 'task_status_style.dart';
 
-/// Card de métrica (Agendados / Pendentes / Cancelados / Treinados), com a
-/// cor do status sobre a superfície escura.
+/// Card de métrica (Agendados / Pendentes / Em treinamento / Treinados), com
+/// a cor do status sobre a superfície escura.
 class MetricCard extends StatelessWidget {
   const MetricCard({
     required this.status,
@@ -15,7 +15,7 @@ class MetricCard extends StatelessWidget {
     super.key,
   });
 
-  final TrainingStatus status;
+  final TaskStatus status;
   final int value;
   final bool selected;
   final VoidCallback? onTap;

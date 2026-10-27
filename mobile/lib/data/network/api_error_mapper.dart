@@ -1,6 +1,20 @@
 import 'package:dio/dio.dart';
 
 import '../../domain/models/app_exception.dart';
+import '../../utils/result.dart';
+
+/// Runs one API call and reports the outcome as a [Result], so repositories
+/// never leak a [DioException] to the ViewModels.
+Future<Result<T>> guardApiCall<T>(Future<T> Function() call) async {
+  try {
+    return Result.ok(await call());
+  } on DioException catch (e, stackTrace) {
+    return Result.error(mapDioException(e), stackTrace);
+  } on Object catch (e, stackTrace) {
+    // Most likely a payload that did not match its DTO
+    return Result.error(UnknownException(e.toString()), stackTrace);
+  }
+}
 
 /// Turns a failed request into the [AppException] the UI renders.
 ///
@@ -19,10 +33,8 @@ AppException mapDioException(DioException e, {bool auth = false}) {
       403 when auth => const UnauthorizedException(),
       403 when message != null => ForbiddenException(message),
       403 => const ForbiddenException(),
-      _ => ApiException(
-        message ?? e.response?.statusMessage ?? 'Request failed.',
-        statusCode: status,
-      ),
+      // The HTTP reason phrase is English, so it is not used as a fallback
+      _ => ApiException(message ?? genericApiMessage, statusCode: status),
     };
   }
 
@@ -42,6 +54,9 @@ AppException mapDioException(DioException e, {bool auth = false}) {
     DioExceptionType.unknown => const NetworkException(),
   };
 }
+
+/// Shown when the server failed without saying why.
+const genericApiMessage = 'Não foi possível concluir a operação.';
 
 /// The `message` of the backend's `GlobalErrorMessage`, when the body is one.
 /// Those messages are written for end users (pt-BR), so they can be shown.

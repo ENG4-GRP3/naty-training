@@ -1,25 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:training/config/providers.dart';
+import 'package:training/data/repositories/lookup/lookup_repository.dart';
+import 'package:training/domain/models/app_exception.dart';
+import 'package:training/domain/models/task.dart';
+import 'package:training/domain/models/user_role.dart';
+import 'package:training/utils/result.dart';
 import 'package:training/ui/tasks/widgets/status_ribbon.dart';
 import 'package:training/ui/tasks/widgets/task_action_bar.dart';
 import 'package:training/ui/tasks/widgets/tasks_screen.dart';
 
+import '../../support/fakes.dart';
+
 void main() {
-  Widget buildTestableScreen() {
-    return const ProviderScope(child: MaterialApp(home: TasksScreen()));
+  late FakeAuthRepository authRepository;
+  late FakeTaskRepository taskRepository;
+
+  setUp(() {
+    authRepository = FakeAuthRepository(session: sessionFor('Natália'));
+    taskRepository = FakeTaskRepository();
+  });
+  tearDown(() => authRepository.dispose());
+
+  Future<void> pumpBoard(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepository),
+          taskRepositoryProvider.overrideWithValue(taskRepository),
+          lookupRepositoryProvider.overrideWithValue(
+            LookupRepositoryMock(latency: Duration.zero),
+          ),
+        ],
+        child: const MaterialApp(home: TasksScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
   }
 
   testWidgets('renders all Kanban stages and components', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    await tester.pumpWidget(buildTestableScreen());
-    await tester.pumpAndSettle();
+    await pumpBoard(tester);
 
     // Título e barra de ações
     expect(find.text('Tarefas'), findsOneWidget);
@@ -27,7 +52,7 @@ void main() {
     expect(find.text('Filtrar'), findsOneWidget);
     expect(find.text('Adicionar'), findsOneWidget);
 
-    // Card expandido inicial: tags de perfil e checklist de etapas
+    // Card expandido inicial: filas e checklist de etapas
     expect(find.text('Suporte'), findsOneWidget);
     expect(find.text('Administrador'), findsOneWidget);
     expect(find.text('Master'), findsOneWidget);
@@ -53,8 +78,7 @@ void main() {
   });
 
   testWidgets('Ver mais reveals the remaining steps', (tester) async {
-    await tester.pumpWidget(buildTestableScreen());
-    await tester.pump();
+    await pumpBoard(tester);
 
     expect(find.text('Ensinar a filtrar'), findsNothing);
     expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
@@ -68,18 +92,58 @@ void main() {
     expect(find.byIcon(Icons.keyboard_arrow_up), findsOneWidget);
   });
 
-  testWidgets('toggles checklist item on tap', (tester) async {
-    await tester.pumpWidget(buildTestableScreen());
+  testWidgets('ticking a step shows at once and is saved', (tester) async {
+    await pumpBoard(tester);
+
+    await tester.tap(find.text('Ensinar a adicionar'));
     await tester.pump();
 
-    // Clica na etapa "Ensinar a adicionar"
-    final stepFinder = find.text('Ensinar a adicionar');
-    expect(stepFinder, findsOneWidget);
+    // Optimistic: checked before the server answers
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    await tester.pumpAndSettle();
 
-    await tester.tap(stepFinder);
-    await tester.pump();
-
-    // Deve alternar o checkbox
+    final saved = taskRepository.writes.single;
+    expect(saved.name, 'Gestão de tarefas');
+    expect(saved.steps.first.done, isTrue);
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
+
+  testWidgets('a step the server rejects is unticked and explained', (
+    tester,
+  ) async {
+    await pumpBoard(tester);
+    taskRepository.failure = const NetworkException();
+
+    await tester.tap(find.text('Ensinar a adicionar'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.check), findsNothing);
+    expect(find.text('Erro ao conectar com o servidor.'), findsOneWidget);
+  });
+
+  testWidgets('a user who cannot create tasks gets no Adicionar', (
+    tester,
+  ) async {
+    authRepository = FakeAuthRepository(
+      session: sessionFor('Natália', role: UserRole.user),
+    );
+    await pumpBoard(tester);
+
+    expect(find.text('Filtrar'), findsOneWidget);
+    expect(find.text('Adicionar'), findsNothing);
+  });
+
+  testWidgets('a board that cannot load offers to try again', (tester) async {
+    taskRepository = _FailingLoad();
+    await pumpBoard(tester);
+
+    expect(find.text('Erro ao conectar com o servidor.'), findsOneWidget);
+    expect(find.text('Tentar novamente'), findsOneWidget);
+  });
+}
+
+class _FailingLoad extends FakeTaskRepository {
+  @override
+  Future<Result<List<Task>>> getTasks() async =>
+      const Result.error(NetworkException());
 }

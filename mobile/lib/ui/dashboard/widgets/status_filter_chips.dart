@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/training.dart';
+import '../../../domain/models/task.dart';
 import '../../core/themes/dashboard_theme.dart';
-import 'training_status_style.dart';
+import 'task_status_style.dart';
 
-/// Linha rolável de chips: Todos | Agendados | Treinados | Cancelados | Pendentes.
+/// Linha rolável de chips: Todos | Agendados | Pendentes | Em treinamento |
+/// Treinados | Cancelados, na ordem das abas da tabela web.
 /// `selected == null` significa "Todos".
 class StatusFilterChips extends StatelessWidget {
   const StatusFilterChips({
@@ -13,14 +14,15 @@ class StatusFilterChips extends StatelessWidget {
     super.key,
   });
 
-  final TrainingStatus? selected;
-  final ValueChanged<TrainingStatus?> onChanged;
+  final TaskStatus? selected;
+  final ValueChanged<TaskStatus?> onChanged;
 
   static const _order = [
-    TrainingStatus.scheduled,
-    TrainingStatus.trained,
-    TrainingStatus.cancelled,
-    TrainingStatus.pending,
+    TaskStatus.scheduled,
+    TaskStatus.pending,
+    TaskStatus.inTraining,
+    TaskStatus.trained,
+    TaskStatus.cancelled,
   ];
 
   @override

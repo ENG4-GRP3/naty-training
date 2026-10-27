@@ -2,9 +2,90 @@ import 'dart:async';
 
 import 'package:training/data/repositories/auth/auth_repository.dart';
 import 'package:training/data/repositories/system/backend_status_repository.dart';
+import 'package:training/data/repositories/task/task_repository.dart';
+import 'package:training/data/repositories/task/task_repository_mock.dart';
 import 'package:training/domain/models/app_exception.dart';
 import 'package:training/domain/models/session.dart';
+import 'package:training/domain/models/task.dart';
+import 'package:training/domain/models/user_role.dart';
 import 'package:training/utils/result.dart';
+
+/// A signed-in session for [username] holding [role].
+Session sessionFor(String username, {UserRole role = UserRole.admin}) =>
+    Session(
+      username: username,
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      expiresAt: DateTime.now().add(const Duration(hours: 1)),
+      roles: {role},
+    );
+
+/// [TaskRepository] over the seeded board whose writes the test controls:
+/// hold them with [gate], fail them with [failure], and inspect [writes].
+class FakeTaskRepository implements TaskRepository {
+  FakeTaskRepository({List<Task>? seed})
+    : _store = TaskRepositoryMock(latency: Duration.zero, seed: seed);
+
+  final TaskRepositoryMock _store;
+
+  /// Completed by the test to let pending writes through.
+  Completer<void>? gate;
+
+  /// When set, every write fails with this instead.
+  AppException? failure;
+
+  /// Tasks as each write sent them, in the order they reached the "server".
+  final List<Task> writes = [];
+
+  int loadCount = 0;
+
+  @override
+  Future<Result<List<Task>>> getTasks() {
+    loadCount++;
+    return _store.getTasks();
+  }
+
+  Future<Result<T>> _write<T>(
+    Task? sent,
+    Future<Result<T>> Function() apply,
+  ) async {
+    if (gate != null) await gate!.future;
+    if (sent != null) writes.add(sent);
+    if (failure != null) return Result.error(failure!);
+    return apply();
+  }
+
+  @override
+  Future<Result<Task>> create(TaskDraft draft) =>
+      _write(null, () => _store.create(draft));
+
+  @override
+  Future<Result<Task>> update(Task task) =>
+      _write(task, () => _store.update(task));
+
+  @override
+  Future<Result<Task>> setStatus(
+    Task task,
+    TaskStatus status, {
+    DateTime? completeAt,
+  }) {
+    final sent = task.copyWith(
+      status: status,
+      completeAt: completeAt ?? task.completeAt,
+    );
+    return _write(sent, () => _store.update(sent));
+  }
+
+  @override
+  Future<Result<Task>> toggleStep(Task task, int index) {
+    final sent = task.withStepToggled(index);
+    return _write(sent, () => _store.update(sent));
+  }
+
+  @override
+  Future<Result<void>> delete(String id) =>
+      _write(null, () => _store.delete(id));
+}
 
 /// Canned [BackendStatusRepository] whose answer each test decides up front.
 class FakeBackendStatusRepository implements BackendStatusRepository {

@@ -6,9 +6,14 @@ import '../data/network/dio_factory.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/auth_repository_mock.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
+import '../data/repositories/lookup/lookup_repository.dart';
 import '../data/repositories/system/backend_status_repository.dart';
-import '../data/repositories/training/training_repository.dart';
+import '../data/repositories/task/task_repository.dart';
+import '../data/repositories/task/task_repository_mock.dart';
+import '../data/repositories/task/task_repository_remote.dart';
 import '../data/services/api/auth_api_service.dart';
+import '../data/services/api/lookup_api_service.dart';
+import '../data/services/api/task_api_service.dart';
 import '../data/services/session_store.dart';
 import 'app_config.dart';
 
@@ -65,13 +70,23 @@ Future<void> configureDependencies() async {
       () =>
           BackendStatusRepositoryRemote(getIt<Dio>(instanceName: plainClient)),
     )
-    // Mock until the backend exposes training endpoints
-    ..registerLazySingleton<TrainingRepository>(TrainingRepositoryMock.new);
-
-  // Register feature API services against `authenticatedClient` here, e.g.
-  //   ..registerLazySingleton<TaskApiService>(
-  //     () => TaskApiService(getIt<Dio>(instanceName: authenticatedClient)),
-  //   );
+    // Feature API services go through `authenticatedClient`
+    ..registerLazySingleton<TaskApiService>(
+      () => TaskApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
+    ..registerLazySingleton<LookupApiService>(
+      () => LookupApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
+    ..registerLazySingleton<TaskRepository>(
+      () => AppConfig.useMocks
+          ? TaskRepositoryMock()
+          : TaskRepositoryRemote(api: getIt<TaskApiService>()),
+    )
+    ..registerLazySingleton<LookupRepository>(
+      () => AppConfig.useMocks
+          ? LookupRepositoryMock()
+          : LookupRepositoryRemote(api: getIt<LookupApiService>()),
+    );
 
   await getIt.allReady();
 }

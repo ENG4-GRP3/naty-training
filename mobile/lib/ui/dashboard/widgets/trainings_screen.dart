@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/error_message.dart';
 import '../../core/themes/dashboard_theme.dart';
+import '../../tasks/view_model/task_list_view_model.dart';
 import '../view_model/dashboard_view_model.dart';
 import 'training_card.dart';
 
@@ -16,14 +18,8 @@ class TrainingsScreen extends ConsumerStatefulWidget {
 class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
   bool _onlyMine = true;
 
-  Future<void> _reload() async {
-    try {
-      ref.invalidate(trainingsProvider(_onlyMine));
-      await ref.read(trainingsProvider(_onlyMine).future);
-    } catch (_) {
-      // A falha já aparece na tela pelo AsyncError
-    }
-  }
+  // A falha aparece na tela pelo AsyncError
+  Future<void> _reload() => ref.read(taskListProvider.notifier).refresh();
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +55,7 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '$error',
+                        errorMessageFor(error),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: DashboardColors.textSecondary,

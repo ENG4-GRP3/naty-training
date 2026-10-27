@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/app.dart';
 import 'package:training/config/providers.dart';
-import 'package:training/data/repositories/training/training_repository.dart';
+import 'package:training/data/repositories/lookup/lookup_repository.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/routing/routes.dart';
 import 'package:training/ui/core/ui/app_navigation_bar.dart';
@@ -23,8 +23,9 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
-          trainingRepositoryProvider.overrideWithValue(
-            TrainingRepositoryMock(latency: Duration.zero),
+          taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
+          lookupRepositoryProvider.overrideWithValue(
+            LookupRepositoryMock(latency: Duration.zero),
           ),
         ],
         child: const NatyTrainingApp(),

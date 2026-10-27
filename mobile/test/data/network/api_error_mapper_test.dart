@@ -51,7 +51,7 @@ void main() {
     final error = mapDioException(answered(500, 'boom')) as ApiException;
 
     expect(error.statusCode, 500);
-    expect(error.message, 'Request failed.');
+    expect(error.message, genericApiMessage);
   });
 
   test('no answer at all is a network problem', () {

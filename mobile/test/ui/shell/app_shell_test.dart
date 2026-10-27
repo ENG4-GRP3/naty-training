@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/providers.dart';
-import 'package:training/data/repositories/training/training_repository.dart';
+import 'package:training/data/repositories/lookup/lookup_repository.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/routing/routes.dart';
 import 'package:training/ui/core/ui/app_navigation_bar.dart';
@@ -14,7 +14,10 @@ import '../../support/fakes.dart';
 void main() {
   late FakeAuthRepository authRepository;
 
-  setUp(() => authRepository = FakeAuthRepository());
+  // Natália is responsible for four of the thirteen seeded tasks
+  setUp(
+    () => authRepository = FakeAuthRepository(session: sessionFor('Natália')),
+  );
   tearDown(() => authRepository.dispose());
 
   Future<void> pumpShell(
@@ -29,8 +32,9 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
-          trainingRepositoryProvider.overrideWithValue(
-            TrainingRepositoryMock(latency: Duration.zero),
+          taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
+          lookupRepositoryProvider.overrideWithValue(
+            LookupRepositoryMock(latency: Duration.zero),
           ),
         ],
         // Straight into the shell, but through the real router so that
@@ -90,7 +94,6 @@ void main() {
     });
 
     testWidgets('losing the session returns to login', (tester) async {
-      await authRepository.signIn(username: 'naty', password: 'correct');
       await pumpShell(tester);
 
       // What a failed token refresh does
@@ -111,18 +114,20 @@ void main() {
     expect(find.text('Olá, Natália'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Pendentes: 3')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Agendados: 2')), findsOneWidget);
-    expect(find.text('Onboarding do módulo financeiro'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Em treinamento: 2')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Treinados: 2')), findsOneWidget);
+    expect(find.text('Gestão de tarefas'), findsOneWidget);
   });
 
   testWidgets('tapping a metric card filters the list', (tester) async {
     await pumpShell(tester);
 
-    await tester.tap(find.bySemanticsLabel(RegExp('^Cancelados: 1')));
+    await tester.tap(find.bySemanticsLabel(RegExp('^Em treinamento: 2')));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 de 8 treinamentos'), findsOneWidget);
-    expect(find.text('Relatórios gerenciais'), findsOneWidget);
-    expect(find.text('Onboarding do módulo financeiro'), findsNothing);
+    expect(find.text('2 de 13 treinamentos'), findsOneWidget);
+    expect(find.text('Uso do Kanban'), findsOneWidget);
+    expect(find.text('Gestão de tarefas'), findsNothing);
   });
 
   testWidgets('search filters by company', (tester) async {
@@ -131,8 +136,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'grupo vale');
     await tester.pumpAndSettle();
 
-    expect(find.text('1 de 8 treinamentos'), findsOneWidget);
-    expect(find.text('Configuração de perfis de acesso'), findsOneWidget);
+    expect(find.text('2 de 13 treinamentos'), findsOneWidget);
+    expect(find.text('Configurar departamentos'), findsOneWidget);
+    expect(find.text('Navegação básica'), findsOneWidget);
   });
 
   testWidgets('trainings tab switches between mine and all', (tester) async {
@@ -141,12 +147,43 @@ void main() {
     await tester.tap(find.text('Treinamentos').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Atendimento via chat'), findsOneWidget);
-    expect(find.text('Rotinas de estoque'), findsNothing);
+    // "Meus" are the ones the signed-in user is responsible for
+    expect(find.text('Configurar departamentos'), findsOneWidget);
+    expect(find.text('Gestão de tarefas'), findsNothing);
 
     await tester.tap(find.text('Todos'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rotinas de estoque'), findsOneWidget);
+    expect(find.text('Gestão de tarefas'), findsOneWidget);
+  });
+
+  testWidgets('a step ticked on Tarefas is counted on the Dashboard', (
+    tester,
+  ) async {
+    await pumpShell(tester, route: Routes.tasks);
+
+    // The open card is "Gestão de tarefas", pending with five steps
+    for (final step in [
+      'Ensinar a adicionar',
+      'Ensinar a editar',
+      'Ensinar a remover',
+    ]) {
+      await tester.tap(find.text(step));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Ver mais'));
+    await tester.pumpAndSettle();
+    for (final step in ['Ensinar a filtrar', 'Ensinar a exportar relatório']) {
+      await tester.ensureVisible(find.text(step));
+      await tester.tap(find.text(step));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(barItem(AppDestination.dashboard));
+    await tester.pumpAndSettle();
+
+    // Every step done: the task moved from pending to trained
+    expect(find.bySemanticsLabel(RegExp('^Pendentes: 2')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Treinados: 3')), findsOneWidget);
   });
 }

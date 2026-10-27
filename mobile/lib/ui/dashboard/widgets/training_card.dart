@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/training.dart';
+import '../../../domain/models/task.dart';
 import '../../core/themes/dashboard_theme.dart';
-import 'training_status_style.dart';
+import 'task_status_style.dart';
 
 /// Cada linha da tabela web vira um card vertical no mobile.
 class TrainingCard extends StatelessWidget {
   const TrainingCard({required this.training, this.onTap, super.key});
 
-  final Training training;
+  final Task training;
   final VoidCallback? onTap;
 
   @override
@@ -31,7 +31,7 @@ class TrainingCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      training.title,
+                      training.name,
                       style: text.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -42,19 +42,19 @@ class TrainingCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              _InfoRow(icon: Icons.business_rounded, text: training.company),
+              _InfoRow(icon: Icons.business_rounded, text: training.businessName),
               const SizedBox(height: 6),
               _InfoRow(
                 icon: Icons.person_outline_rounded,
                 text: training.responsible,
               ),
-              if (training.departments.isNotEmpty) ...[
+              if (training.queues.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    for (final department in training.departments)
+                    for (final department in training.queues)
                       _DepartmentChip(department),
                   ],
                 ),
@@ -70,7 +70,7 @@ class TrainingCard extends StatelessWidget {
 class StatusPill extends StatelessWidget {
   const StatusPill({required this.status, super.key});
 
-  final TrainingStatus status;
+  final TaskStatus status;
 
   @override
   Widget build(BuildContext context) {
