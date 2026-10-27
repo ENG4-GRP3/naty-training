@@ -34,15 +34,18 @@ class TaskActionBar extends StatelessWidget {
           ),
           const SizedBox(width: 10),
 
-          // Botão Adicionar (com ícone de bloco/quadrado com lápis na diagonal)
-          Expanded(
-            child: TaskPillButton(
-              icon: TaskIcons.add,
-              label: 'Adicionar',
-              onTap: onAddTap,
+          // Botão Adicionar (com ícone de bloco/quadrado com lápis na diagonal);
+          // sem [onAddTap] o perfil não pode criar tarefas e o botão some
+          if (onAddTap != null) ...[
+            Expanded(
+              child: TaskPillButton(
+                icon: TaskIcons.add,
+                label: 'Adicionar',
+                onTap: onAddTap,
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
+            const SizedBox(width: 10),
+          ],
 
           // Botão Ícone de Configuração (engrenagem redonda dentada)
           _buildCircleButton(icon: TaskIcons.settings, onTap: onSettingsTap),

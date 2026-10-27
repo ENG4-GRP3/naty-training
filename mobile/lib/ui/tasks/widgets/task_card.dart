@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../domain/models/task_models.dart';
+import '../../../domain/models/task.dart';
 import '../../core/themes/task_colors.dart';
 import '../../core/themes/task_icons.dart';
 import '../../core/ui/inset_surface.dart';
@@ -10,17 +10,25 @@ import '../../core/ui/inset_surface.dart';
 class TaskCard extends StatelessWidget {
   const TaskCard({
     required this.task,
+    this.isExpanded = false,
+    this.showAllSteps = false,
     this.onToggleExpand,
     this.onEdit,
+    this.onActions,
     this.onToggleStep,
     this.onToggleShowAllSteps,
     this.headerColor = TaskColors.purpleHeader,
     super.key,
   });
 
-  final TaskItem task;
+  final Task task;
+  final bool isExpanded;
+  final bool showAllSteps;
   final VoidCallback? onToggleExpand;
   final VoidCallback? onEdit;
+
+  /// Opens the card's actions (mover, agendar, cancelar…); also on long press.
+  final VoidCallback? onActions;
   final ValueChanged<int>? onToggleStep;
   final VoidCallback? onToggleShowAllSteps;
   final Color headerColor;
@@ -54,10 +62,10 @@ class TaskCard extends StatelessWidget {
             // Cabeçalho com Título, Botão de Edição e Seta de Expansão
             _buildHeader(),
 
-            // Corpo expansível com tags de perfil e checklist de etapas
-            if (task.isExpanded) _buildExpandedBody(),
+            // Corpo expansível com filas e checklist de etapas
+            if (isExpanded) _buildExpandedBody(),
 
-            // Rodapé com a data da tarefa
+            // Rodapé com ações e a data da tarefa
             _buildFooter(),
           ],
         ),
@@ -70,6 +78,7 @@ class TaskCard extends StatelessWidget {
       color: headerColor,
       child: InkWell(
         onTap: onToggleExpand,
+        onLongPress: onActions,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
@@ -81,7 +90,7 @@ class TaskCard extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        task.title,
+                        task.name,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
@@ -90,21 +99,32 @@ class TaskCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: onEdit,
-                      child: SvgPicture.asset(
-                        TaskIcons.pencil,
-                        width: 9,
-                        height: 9,
+                    if (onEdit != null) ...[
+                      const SizedBox(width: 4),
+                      // Alvo de toque maior que o ícone de 9px do Figma
+                      Semantics(
+                        button: true,
+                        label: 'Editar tarefa',
+                        child: InkResponse(
+                          onTap: onEdit,
+                          radius: 16,
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: SvgPicture.asset(
+                              TaskIcons.pencil,
+                              width: 9,
+                              height: 9,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
               // Seta aponta para a direita no SVG; gira para baixo quando aberto
               RotatedBox(
-                quarterTurns: task.isExpanded ? 1 : 0,
+                quarterTurns: isExpanded ? 1 : 0,
                 child: SvgPicture.asset(TaskIcons.arrow, width: 6, height: 6),
               ),
             ],
@@ -115,13 +135,18 @@ class TaskCard extends StatelessWidget {
   }
 
   Widget _buildExpandedBody() {
+    final details = [
+      if (task.businessName.isNotEmpty) task.businessName,
+      if (task.responsible.isNotEmpty) 'Responsável: ${task.responsible}',
+    ].join(' • ');
+
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (task.roles.isNotEmpty) ...[
+          if (task.queues.isNotEmpty) ...[
             const Text(
               'Fixo',
               style: TextStyle(
@@ -144,7 +169,7 @@ class TaskCard extends StatelessWidget {
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 6,
-                    children: task.roles.map(_buildRoleChip).toList(),
+                    children: task.queues.map(_buildQueueChip).toList(),
                   ),
                 ),
               ),
@@ -177,11 +202,11 @@ class TaskCard extends StatelessWidget {
             if (task.steps.length > _collapsedStepCount) _buildShowMoreButton(),
             const SizedBox(height: 4),
           ],
-          if (task.description != null && task.description!.isNotEmpty) ...[
+          if (details.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),
               child: Text(
-                task.description!,
+                details,
                 style: const TextStyle(
                   fontSize: 10,
                   color: Color(0xFF9CA3AF),
@@ -189,13 +214,12 @@ class TaskCard extends StatelessWidget {
                 ),
               ),
             ),
-          ],
         ],
       ),
     );
   }
 
-  int get _visibleStepCount => task.showAllSteps
+  int get _visibleStepCount => showAllSteps
       ? task.steps.length
       : task.steps.length.clamp(0, _collapsedStepCount);
 
@@ -208,7 +232,7 @@ class TaskCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              task.showAllSteps ? 'Ver menos' : 'Ver mais',
+              showAllSteps ? 'Ver menos' : 'Ver mais',
               style: const TextStyle(
                 fontSize: 10,
                 color: Color(0xFF9CA3AF),
@@ -217,9 +241,7 @@ class TaskCard extends StatelessWidget {
             ),
             const SizedBox(width: 2),
             Icon(
-              task.showAllSteps
-                  ? Icons.keyboard_arrow_up
-                  : Icons.keyboard_arrow_down,
+              showAllSteps ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
               size: 12,
               color: const Color(0xFF9CA3AF),
             ),
@@ -229,16 +251,16 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Widget _buildRoleChip(TaskRoleTag role) {
+  Widget _buildQueueChip(String queue) {
     return InsetSurface(
-      color: Color(role.colorHex),
+      color: TaskColors.queue(queue),
       borderRadius: BorderRadius.circular(20),
       offsetY: 1,
       blurRadius: 2,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         child: Text(
-          role.label,
+          queue,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 11,
@@ -249,16 +271,16 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStepItem(TaskStepItem step, int index) {
+  Widget _buildStepItem(TaskStep step, int index) {
     return InkWell(
-      onTap: () => onToggleStep?.call(index),
+      onTap: onToggleStep == null ? null : () => onToggleStep!(index),
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: TaskColors.borderSubtle),
         ),
         child: Row(
           children: [
@@ -268,28 +290,26 @@ class TaskCard extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: step.isDone
+                  color: step.done
                       ? TaskColors.purpleHeader
                       : const Color(0xFF9CA3AF),
                   width: 1.5,
                 ),
-                color: step.isDone
-                    ? TaskColors.purpleHeader
-                    : Colors.transparent,
+                color: step.done ? TaskColors.purpleHeader : Colors.transparent,
               ),
-              child: step.isDone
+              child: step.done
                   ? const Icon(Icons.check, size: 10, color: Colors.white)
                   : null,
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                step.title,
+                step.name,
                 style: TextStyle(
                   fontSize: 11,
                   color: const Color(0xFF6B7280),
                   fontWeight: FontWeight.w400,
-                  decoration: step.isDone ? TextDecoration.lineThrough : null,
+                  decoration: step.done ? TextDecoration.lineThrough : null,
                 ),
               ),
             ),
@@ -300,25 +320,45 @@ class TaskCard extends StatelessWidget {
   }
 
   Widget _buildFooter() {
+    final date = task.completeAt ?? task.createdAt;
+
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(left: 4, right: 14),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(TaskIcons.calendar, width: 8, height: 9),
-          const SizedBox(width: 4),
-          Text(
-            'Data: ${task.date}',
-            style: const TextStyle(
-              fontSize: 11,
-              color: Color(0xFF9CA3AF),
-              fontWeight: FontWeight.w400,
+          if (onActions != null)
+            IconButton(
+              tooltip: 'Ações',
+              visualDensity: VisualDensity.compact,
+              iconSize: 18,
+              color: TaskColors.textMuted,
+              onPressed: onActions,
+              icon: const Icon(Icons.more_horiz_rounded),
+            )
+          else
+            const SizedBox(height: 32),
+          const Spacer(),
+          if (date != null) ...[
+            SvgPicture.asset(TaskIcons.calendar, width: 8, height: 9),
+            const SizedBox(width: 4),
+            Text(
+              'Data: ${formatTaskDate(date)}',
+              style: const TextStyle(
+                fontSize: 11,
+                color: Color(0xFF9CA3AF),
+                fontWeight: FontWeight.w400,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
   }
+}
+
+/// dd/MM/yyyy, as the web board shows dates.
+String formatTaskDate(DateTime date) {
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${two(date.day)}/${two(date.month)}/${date.year}';
 }

@@ -39,8 +39,8 @@ public class DepartmentController {
     }
 
     @PutMapping("/{id}")
-    public Department updateRow(@PathVariable UUID id) {
-        return service.updateRow(id);
+    public Department updateRow(@PathVariable UUID id, @RequestBody Department departament) {
+        return service.updateRow(id, departament);
     }
 
     @DeleteMapping("/{id}")

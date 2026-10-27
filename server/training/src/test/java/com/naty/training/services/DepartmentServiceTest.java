@@ -121,14 +121,44 @@ public class DepartmentServiceTest {
     }
 
     @Test
+    public void testCreateDefaultsSituation() {
+        Department newDepartment = new Department();
+        newDepartment.setName("Suporte");
+
+        when(repository.save(any(Department.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Department createdDepartment = service.createRow(newDepartment);
+
+        assertEquals("pendente", createdDepartment.getSituation());
+    }
+
+    @Test
     public void testUpdateSuccess() {
         when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
-        when(repository.save(any(Department.class))).thenReturn(testDepartment);
+        when(repository.save(any(Department.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Department result = service.updateRow(testUuid);
+        Department changes = new Department();
+        changes.setName("Renamed Department");
+
+        Department result = service.updateRow(testUuid, changes);
 
         assertNotNull(result);
         assertEquals(testUuid, result.getId());
+        assertEquals("Renamed Department", result.getName());
+        // Fields left out of the request keep their value
+        assertEquals("pendente", result.getSituation());
+    }
+
+    @Test
+    public void testUpdateWithBlankName() {
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+
+        Department changes = new Department();
+        changes.setName("  ");
+
+        assertThrows(BusinessException.class, () -> {
+            service.updateRow(testUuid, changes);
+        });
     }
 
     @Test
@@ -137,7 +167,7 @@ public class DepartmentServiceTest {
         when(repository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThrows(DepartmentNotFoundException.class, () -> {
-            service.updateRow(nonExistentId);
+            service.updateRow(nonExistentId, new Department());
         });
     }
 

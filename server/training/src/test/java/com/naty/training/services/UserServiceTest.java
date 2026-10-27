@@ -1,14 +1,18 @@
 package com.naty.training.services;
 
+import com.naty.training.exception.BusinessException;
+import com.naty.training.exception.ConflictException;
 import com.naty.training.exception.UserNotFoundException;
 import com.naty.training.models.Permission;
 import com.naty.training.models.User;
+import com.naty.training.models.Users;
 import com.naty.training.repository.PermissionRepository;
 import com.naty.training.repository.UserRepository;
 import com.naty.training.repository.UsersRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -82,7 +86,6 @@ public class UserServiceTest {
 
         assertNotNull(createdUser);
         assertEquals("Joao", createdUser.getName());
-        assertEquals("654321", createdUser.getPassword());
         assertEquals("ativo", createdUser.getActive());
     }
 
@@ -177,6 +180,7 @@ public class UserServiceTest {
     }
 
     @Test
+    @DisplayName("The password is encoded onto the login account; the person keeps no copy")
     public void testUserPasswordIntegrity() {
         User userWithPassword = new User();
         userWithPassword.setId(testUuid);
@@ -184,13 +188,108 @@ public class UserServiceTest {
         userWithPassword.setPassword("999999");
         userWithPassword.setActive("ativo");
 
+        when(passwordEncoder.encode("999999")).thenReturn("encoded-999999");
         when(repository.save(any(User.class))).thenReturn(userWithPassword);
 
         User createdUser = service.createUser(userWithPassword);
 
         assertNotNull(createdUser);
-        assertEquals("999999", createdUser.getPassword());
+        assertNull(createdUser.getPassword());
+        ArgumentCaptor<Users> account = ArgumentCaptor.forClass(Users.class);
+        verify(usersRepository).save(account.capture());
+        assertEquals("encoded-999999", account.getValue().getPassword());
+        assertEquals(testUuid, account.getValue().getId_person());
         verify(repository, times(1)).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("A login name that is already taken is a conflict, not a server error")
+    public void testCreateUserDuplicateName() {
+        User duplicate = new User();
+        duplicate.setName("Joabe");
+        duplicate.setPassword("123456");
+        duplicate.setActive("ativo");
+
+        when(usersRepository.existsByUserName("Joabe")).thenReturn(true);
+
+        assertThrows(ConflictException.class, () -> service.createUser(duplicate));
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("An inactive user's account is created disabled")
+    public void testCreateInactiveUserIsDisabled() {
+        User inactive = new User();
+        inactive.setName("Pedro");
+        inactive.setPassword("123456");
+        inactive.setActive("desativado");
+
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User result = service.createUser(inactive);
+
+        assertEquals("inativo", result.getActive());
+        ArgumentCaptor<Users> account = ArgumentCaptor.forClass(Users.class);
+        verify(usersRepository).save(account.capture());
+        assertFalse(account.getValue().getEnabled());
+    }
+
+    @Test
+    @DisplayName("A new password is encoded and lands on the account login reads")
+    public void testUpdatePasswordReachesAccount() {
+        Users account = new Users();
+        account.setPassword("old-hash");
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+        when(usersRepository.findByIdPerson(testUuid)).thenReturn(account);
+        when(passwordEncoder.encode("novaSenha123")).thenReturn("new-hash");
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User changes = new User();
+        changes.setPassword("novaSenha123");
+        service.updateUser(testUuid, changes);
+
+        assertEquals("new-hash", account.getPassword());
+        verify(usersRepository).save(account);
+    }
+
+    @Test
+    @DisplayName("Deactivating a user disables their login")
+    public void testDeactivateDisablesAccount() {
+        Users account = new Users();
+        account.setEnabled(true);
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+        when(usersRepository.findByIdPerson(testUuid)).thenReturn(account);
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User changes = new User();
+        changes.setActive("desativado");
+        User result = service.updateUser(testUuid, changes);
+
+        assertEquals("inativo", result.getActive());
+        assertFalse(account.getEnabled());
+    }
+
+    @Test
+    public void testUpdateWithUnknownSituation() {
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+
+        User changes = new User();
+        changes.setActive("pendente");
+
+        assertThrows(BusinessException.class, () -> service.updateUser(testUuid, changes));
+    }
+
+    @Test
+    @DisplayName("Deleting a person also removes their login account")
+    public void testDeleteUserRemovesAccount() {
+        Users account = new Users();
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+        when(usersRepository.findByIdPerson(testUuid)).thenReturn(account);
+
+        service.deleteUser(testUuid);
+
+        verify(usersRepository).delete(account);
+        verify(repository).delete(testUser);
     }
 
     @Test

@@ -8,10 +8,18 @@ import '../../core/ui/inset_surface.dart';
 /// Estrutura das telas de Tarefas: menu + título no topo e o painel com
 /// sombra interna onde a lista rola.
 class TasksPage extends StatelessWidget {
-  const TasksPage({required this.title, required this.children, super.key});
+  const TasksPage({
+    required this.title,
+    required this.children,
+    this.onRefresh,
+    super.key,
+  });
 
   final String title;
   final List<Widget> children;
+
+  /// Pull-to-refresh, when the page shows server data.
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -30,12 +38,16 @@ class TasksPage extends StatelessWidget {
                     top: Radius.circular(22),
                   ),
                   offsetY: 4,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                  child: _withRefresh(
+                    ListView(
+                      // Pull-to-refresh must work even when the list is short
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      children: children,
                     ),
-                    children: children,
                   ),
                 ),
               ),
@@ -43,6 +55,16 @@ class TasksPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _withRefresh(Widget list) {
+    final refresh = onRefresh;
+    if (refresh == null) return list;
+    return RefreshIndicator(
+      color: TaskColors.purpleHeader,
+      onRefresh: refresh,
+      child: list,
     );
   }
 

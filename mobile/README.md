@@ -1,9 +1,9 @@
 # NatyTraining — Mobile
 
 Flutter client for the NatyTraining platform, talking to the same Spring Boot
-API as the Qwik frontend. This is a scaffold: the layering, dependency
-injection, networking and auth pipeline are in place, and the feature screens
-(Kanban board, timeline, training steps) are not yet built.
+API as the Qwik frontend. Sign-in, Dashboard, Treinamentos, Tarefas (the
+Kanban board), Canceladas, Perfil and Alterar Senha read and write the API;
+Usuários still shows placeholder data, and the timeline is not built yet.
 
 - Package name: `training` — imports read `package:training/...`
 - Application id / bundle id: `com.naty.training`
@@ -80,15 +80,27 @@ flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
                   --dart-define=APP_ENV=prod
 ```
 
-Once sign-in goes through the API (see [Auth pipeline](#auth-pipeline)), an
-*Erro ao conectar com o servidor.* on login means the device cannot reach that
-URL — fix the base URL before debugging anything else.
+Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
+login means the device cannot reach that URL — fix the base URL before
+debugging anything else.
+
+### Working without a backend
+
+```sh
+flutter run --dart-define=USE_MOCKS=true
+```
+
+[`AppConfig.useMocks`](lib/config/app_config.dart) swaps every repository
+registered in `configureDependencies` for its `…Mock`: any username and
+password sign in, and screens get canned data.
 
 ## Navigation
 
-`/` is the login screen. A successful sign-in replaces the whole stack with
-`/dashboard`, the [`AppShell`](lib/ui/shell/widgets/app_shell.dart): one page
-per `AppDestination` (Dashboard, Treinamentos, Tarefas, Perfil), switched by
+`/` is the login screen, unless a session was restored at launch — then the
+app opens straight on `/dashboard`, with nothing underneath to go Back to. A
+successful sign-in replaces the whole stack with `/dashboard`, the [`AppShell`](lib/ui/shell/widgets/app_shell.dart): one page
+per `AppDestination` (Dashboard, Treinamentos, Tarefas, Usuários, Perfil),
+switched by
 the [`AppNavigationBar`](lib/ui/core/ui/app_navigation_bar.dart). `/tasks`
 opens the same shell on Tarefas. Whenever the session ends — **Sair**, or a
 token refresh that fails — the shell sends the user back to login.
@@ -97,12 +109,6 @@ To add a tab, add a value to `AppDestination` and a page for it in
 `AppShell._pageFor`.
 
 ## Auth pipeline
-
-> **Sign-in is mocked for now.** `configureDependencies` registers
-> `AuthRepositoryMock`, which accepts any username and password (the login
-> screen still requires both fields) and issues a fake session without
-> touching the network. Register `AuthRepositoryRemote` there again to get the
-> pipeline below.
 
 1. `AuthRepository.signIn` posts to `/auth/signin` and stores the returned pair.
 2. Roles come from the JWT `roles` claim, decoded (unverified) by `utils/jwt.dart`
@@ -118,9 +124,19 @@ Refresh and replay both run on a **second Dio without the interceptor**
 (`plainClient` in [`config/dependencies.dart`](lib/config/dependencies.dart)),
 so a 401 during refresh cannot recurse.
 
-> **Sessions are in memory only.** `InMemorySessionStore` loses the token on
-> restart. Before shipping, swap in a `flutter_secure_storage` implementation of
-> `SessionStore` — that is the single seam that needs to change.
+Sessions survive restarts: `SecureSessionStore` keeps the pair in the
+Keychain / Android Keystore (`flutter_secure_storage`) and is restored before
+the first frame. A restored access token may have expired; the first `401`
+renews it as above. An entry that can no longer be read is discarded, which
+just means signing in again. Tests use `InMemorySessionStore`.
+
+### Errors
+
+[`mapDioException`](lib/data/network/api_error_mapper.dart) turns every failed
+request into an `AppException`, and `guardApiCall` wraps a repository call so
+it returns a `Result` instead of throwing. Outside sign-in, `403` is a
+`ForbiddenException` (role check), and the backend's `GlobalErrorMessage`
+text — written for end users, in Portuguese — becomes the exception message.
 
 ### RBAC
 
@@ -131,6 +147,44 @@ both spellings so a backend fix will not break the app.
 
 `role.canManage(other)` encodes the hierarchy. UI checks are a convenience —
 the server enforces access, and the client must never be the only gate.
+
+## Tasks
+
+Dashboard, Treinamentos, Tarefas and Canceladas all read one list,
+[`taskListProvider`](lib/ui/tasks/view_model/task_list_view_model.dart), so a
+step ticked on the board is counted on the Dashboard at once. Its commands are
+optimistic: the list changes first, the request follows, and a failure puts
+the task back and returns the error for a SnackBar. Writes to the same task
+are sent one after another — `PUT /task/{id}` replaces the whole task, so two
+racing requests could otherwise land out of order.
+
+- **Wire format.** Steps travel as `"1::name|0::name"` in `task.step` and queues
+  as `"Suporte,Analista"` in `task.department`.
+  [`TaskWireFormat`](lib/data/services/api/model/task_wire_format.dart) must
+  match the web's `task-modal.tsx` and the backend's `AuditService`, which
+  reads the step string to label timeline events.
+- **Status rules** live on the domain model, mirroring the web board: finishing
+  every step trains a task, reopening a step of a trained task puts it back in
+  training (`Task.withStepToggled`), and the form picks the status of a saved
+  task (`TaskDraft.statusFor`).
+- **Dates** are sent as zone-less local time (`LocalDateTimeConverter`), which is
+  what Spring reads into a `LocalDateTime`.
+- **"Meus"** compares `responsible` with the signed-in name, because tasks have
+  no link to a user account yet.
+- **Roles.** `currentRoleProvider` hides Adicionar / Novo and Excluir from
+  `COMMMON_USER`; the server remains the gate.
+
+## Profile
+
+[`profileProvider`](lib/ui/profile/view_model/profile_view_model.dart) loads
+`GET /user/me` for whoever is signed in and reloads when that changes. Perfil
+edits name, email and phone (`PUT /user/me`); the Dashboard greets with the
+profile's first name, falling back to the login if the profile cannot load.
+Renaming does not change the login (`username`), so sessions stay valid.
+
+Alterar Senha calls `PUT /user/me/password`. A wrong current password comes
+back as `400` with the server's reason ("Senha atual incorreta") — never `401`,
+which `AuthInterceptor` would treat as an expired session.
 
 ## Adding a feature
 

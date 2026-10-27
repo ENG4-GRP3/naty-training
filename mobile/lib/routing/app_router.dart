@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../ui/core/themes/app_theme.dart';
 import '../ui/core/ui/app_navigation_bar.dart';
 import '../ui/login/widgets/login_screen.dart';
+import '../ui/profile/widgets/change_password_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
 import '../ui/tasks/widgets/cancelled_tasks_screen.dart';
 import 'routes.dart';
@@ -35,6 +36,16 @@ abstract final class AppRouter {
           child: const AnnotatedRegion<SystemUiOverlayStyle>(
             value: SystemUiOverlayStyle.dark,
             child: CancelledTasksScreen(),
+          ),
+        ),
+        settings: settings,
+      ),
+      Routes.changePassword => MaterialPageRoute<void>(
+        builder: (_) => Theme(
+          data: AppTheme.light,
+          child: const AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: ChangePasswordScreen(),
           ),
         ),
         settings: settings,

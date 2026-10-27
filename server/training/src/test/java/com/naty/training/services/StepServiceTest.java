@@ -121,12 +121,16 @@ public class StepServiceTest {
     @Test
     public void testUpdateStepSuccess() {
         when(repository.findById(testUuid)).thenReturn(Optional.of(testStep));
-        when(repository.save(any(Step.class))).thenReturn(testStep);
+        when(repository.save(any(Step.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Step result = service.updateStep(testUuid);
+        Step changes = new Step();
+        changes.setName("Renamed Step");
+
+        Step result = service.updateStep(testUuid, changes);
 
         assertNotNull(result);
         assertEquals(testUuid, result.getId());
+        assertEquals("Renamed Step", result.getName());
     }
 
     @Test
@@ -135,7 +139,7 @@ public class StepServiceTest {
         when(repository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThrows(StepNotFoundException.class, () -> {
-            service.updateStep(nonExistentId);
+            service.updateStep(nonExistentId, new Step());
         });
     }
 
@@ -148,7 +152,7 @@ public class StepServiceTest {
         when(repository.findById(testUuid)).thenReturn(Optional.of(stepWithNullName));
 
         assertThrows(BusinessException.class, () -> {
-            service.updateStep(testUuid);
+            service.updateStep(testUuid, new Step());
         });
     }
 

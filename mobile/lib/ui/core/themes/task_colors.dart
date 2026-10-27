@@ -29,11 +29,31 @@ abstract final class TaskColors {
     end: Alignment.centerRight,
   );
 
-  // Chips de perfis / tags
-  static const Color chipSuporte = Color(0xFFC5C038);
-  static const Color chipAdmin = Color(0xFFD32F2F);
-  static const Color chipMaster = Color(0xFF3F51B5);
-  static const Color chipAnalista = Color(0xFF4CAF50);
+  // Chips das filas (cores do Figma); filas novas recebem uma cor estável
+  static const Map<String, Color> _queueColors = {
+    'suporte': Color(0xFFB5B544),
+    'administrador': Color(0xFFB54446),
+    'master': Color(0xFF445EB5),
+    'analista': Color(0xFF5BB544),
+    'comercial': Color(0xFF3498DB),
+  };
+
+  static const List<Color> _fallbackQueueColors = [
+    Color(0xFF8E44AD),
+    Color(0xFF16A085),
+    Color(0xFFD35400),
+    Color(0xFF2C3E50),
+    Color(0xFFC0392B),
+  ];
+
+  static Color queue(String name) {
+    final key = name.trim().toLowerCase();
+    final known = _queueColors[key];
+    if (known != null) return known;
+    // Sum of code units, so a queue keeps its colour across launches
+    final seed = key.codeUnits.fold<int>(0, (sum, unit) => sum + unit);
+    return _fallbackQueueColors[seed % _fallbackQueueColors.length];
+  }
 
   // Textos e ícones
   static const Color textDark = Color(0xFF2D3142);

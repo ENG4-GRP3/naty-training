@@ -1,25 +1,47 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/app_config.dart';
 import 'package:training/config/dependencies.dart';
 import 'package:training/data/network/auth_interceptor.dart';
 import 'package:training/data/repositories/auth/auth_repository.dart';
-import 'package:training/data/repositories/auth/auth_repository_mock.dart';
+import 'package:training/data/repositories/auth/auth_repository_remote.dart';
 import 'package:training/data/repositories/system/backend_status_repository.dart';
 import 'package:training/data/services/session_store.dart';
+import 'package:training/domain/models/session.dart';
 
 void main() {
-  setUp(configureDependencies);
+  setUp(() async {
+    FlutterSecureStorage.setMockInitialValues({});
+    await configureDependencies();
+  });
   tearDown(resetDependencies);
 
   test('resolves the data layer', () {
-    expect(getIt<SessionStore>(), isA<SessionStore>());
+    expect(getIt<SessionStore>(), isA<SecureSessionStore>());
     expect(getIt<AuthRepository>(), isA<AuthRepository>());
     expect(getIt<BackendStatusRepository>(), isA<BackendStatusRepository>());
   });
 
-  test('sign-in is mocked until the app consumes the API', () {
-    expect(getIt<AuthRepository>(), isA<AuthRepositoryMock>());
+  test('signs in against the API unless USE_MOCKS is set', () {
+    expect(AppConfig.useMocks, isFalse);
+    expect(getIt<AuthRepository>(), isA<AuthRepositoryRemote>());
+  });
+
+  test('the session saved by the last launch is restored', () async {
+    final session = Session(
+      username: 'naty',
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      expiresAt: DateTime.utc(2099),
+    );
+    await getIt<SessionStore>().save(session);
+
+    // What the next launch does
+    await resetDependencies();
+    await configureDependencies();
+
+    expect(getIt<AuthRepository>().currentSession, session);
   });
 
   test('repositories are singletons', () {

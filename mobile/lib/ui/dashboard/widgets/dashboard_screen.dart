@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/models/training.dart';
+import '../../../config/providers.dart';
+import '../../../domain/models/user_role.dart';
+import '../../core/error_message.dart';
 import '../../core/themes/dashboard_theme.dart';
+import '../../tasks/view_model/task_list_view_model.dart';
+import '../../tasks/widgets/task_form_sheet.dart';
 import '../view_model/dashboard_view_model.dart';
 import 'metric_card.dart';
 import 'status_filter_chips.dart';
@@ -25,14 +29,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     super.dispose();
   }
 
-  Future<void> _reload() async {
-    try {
-      ref.invalidate(dashboardSummaryProvider);
-      await ref.read(dashboardSummaryProvider.future);
-    } catch (_) {
-      // A falha já aparece na tela pelo AsyncError
-    }
-  }
+  // A falha aparece na tela pelo AsyncError
+  Future<void> _reload() => ref.read(taskListProvider.notifier).refresh();
 
   void _clearFilters() {
     _searchController.clear();
@@ -142,7 +140,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               crossAxisSpacing: 12,
               childAspectRatio: 1.55,
               children: [
-                for (final status in TrainingStatus.values)
+                for (final status in dashboardMetrics)
                   MetricCard(
                     status: status,
                     value: summary.countFor(status),
@@ -217,17 +215,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
-                      FilledButton.icon(
-                        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Novo treinamento: ainda sem endpoint no backend.',
-                            ),
-                          ),
+                      if (ref.watch(currentRoleProvider) != UserRole.user)
+                        FilledButton.icon(
+                          onPressed: () => showTaskForm(context),
+                          icon: const Icon(Icons.add_rounded, size: 20),
+                          label: const Text('Novo'),
                         ),
-                        icon: const Icon(Icons.add_rounded, size: 20),
-                        label: const Text('Novo'),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -314,7 +307,7 @@ class _ErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              '$error',
+              errorMessageFor(error),
               textAlign: TextAlign.center,
               style: const TextStyle(color: DashboardColors.textSecondary),
             ),

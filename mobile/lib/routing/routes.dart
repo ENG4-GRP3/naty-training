@@ -14,6 +14,9 @@ abstract final class Routes {
   /// its own button is the way back.
   static const String cancelledTasks = '/tasks/cancelled';
 
+  /// Opened from Perfil, outside the shell; Back returns to it.
+  static const String changePassword = '/profile/password';
+
   // Planned, as the features land:
   // static const String board = '/board';
   // static const String taskDetail = '/task';
