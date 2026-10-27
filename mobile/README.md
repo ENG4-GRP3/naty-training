@@ -80,14 +80,25 @@ flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
                   --dart-define=APP_ENV=prod
 ```
 
-Once sign-in goes through the API (see [Auth pipeline](#auth-pipeline)), an
-*Erro ao conectar com o servidor.* on login means the device cannot reach that
-URL — fix the base URL before debugging anything else.
+Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
+login means the device cannot reach that URL — fix the base URL before
+debugging anything else.
+
+### Working without a backend
+
+```sh
+flutter run --dart-define=USE_MOCKS=true
+```
+
+[`AppConfig.useMocks`](lib/config/app_config.dart) swaps every repository
+registered in `configureDependencies` for its `…Mock`: any username and
+password sign in, and screens get canned data.
 
 ## Navigation
 
-`/` is the login screen. A successful sign-in replaces the whole stack with
-`/dashboard`, the [`AppShell`](lib/ui/shell/widgets/app_shell.dart): one page
+`/` is the login screen, unless a session was restored at launch — then the
+app opens straight on `/dashboard`, with nothing underneath to go Back to. A
+successful sign-in replaces the whole stack with `/dashboard`, the [`AppShell`](lib/ui/shell/widgets/app_shell.dart): one page
 per `AppDestination` (Dashboard, Treinamentos, Tarefas, Perfil), switched by
 the [`AppNavigationBar`](lib/ui/core/ui/app_navigation_bar.dart). `/tasks`
 opens the same shell on Tarefas. Whenever the session ends — **Sair**, or a
@@ -97,12 +108,6 @@ To add a tab, add a value to `AppDestination` and a page for it in
 `AppShell._pageFor`.
 
 ## Auth pipeline
-
-> **Sign-in is mocked for now.** `configureDependencies` registers
-> `AuthRepositoryMock`, which accepts any username and password (the login
-> screen still requires both fields) and issues a fake session without
-> touching the network. Register `AuthRepositoryRemote` there again to get the
-> pipeline below.
 
 1. `AuthRepository.signIn` posts to `/auth/signin` and stores the returned pair.
 2. Roles come from the JWT `roles` claim, decoded (unverified) by `utils/jwt.dart`
@@ -118,9 +123,19 @@ Refresh and replay both run on a **second Dio without the interceptor**
 (`plainClient` in [`config/dependencies.dart`](lib/config/dependencies.dart)),
 so a 401 during refresh cannot recurse.
 
-> **Sessions are in memory only.** `InMemorySessionStore` loses the token on
-> restart. Before shipping, swap in a `flutter_secure_storage` implementation of
-> `SessionStore` — that is the single seam that needs to change.
+Sessions survive restarts: `SecureSessionStore` keeps the pair in the
+Keychain / Android Keystore (`flutter_secure_storage`) and is restored before
+the first frame. A restored access token may have expired; the first `401`
+renews it as above. An entry that can no longer be read is discarded, which
+just means signing in again. Tests use `InMemorySessionStore`.
+
+### Errors
+
+[`mapDioException`](lib/data/network/api_error_mapper.dart) turns every failed
+request into an `AppException`, and `guardApiCall` wraps a repository call so
+it returns a `Result` instead of throwing. Outside sign-in, `403` is a
+`ForbiddenException` (role check), and the backend's `GlobalErrorMessage`
+text — written for end users, in Portuguese — becomes the exception message.
 
 ### RBAC
 
