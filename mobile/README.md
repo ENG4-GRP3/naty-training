@@ -84,6 +84,33 @@ Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
 login means the device cannot reach that URL — fix the base URL before
 debugging anything else.
 
+### Running the web app with Docker Compose
+
+The Compose `mobile` service builds the Flutter web app and serves it with
+Nginx at <http://localhost:8081>. The app calls the API at
+`http://localhost:8080` by default, so start both services with:
+
+```sh
+docker compose up --build
+```
+
+The API origin `http://localhost:8081` is allowed by the development backend's
+CORS configuration. To use a different API URL for the web build, set
+`MOBILE_API_BASE_URL` when building:
+
+```powershell
+$env:MOBILE_API_BASE_URL = "https://api.example.com"
+docker compose build mobile
+docker compose up backend mobile
+```
+
+This serves the browser version only. Android and iOS builds still run through
+Flutter tooling or their platform IDEs, outside Docker Compose.
+
+Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
+login means the device cannot reach that URL — fix the base URL before
+debugging anything else.
+
 ### Working without a backend
 
 ```sh

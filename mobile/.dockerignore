@@ -1,0 +1,8 @@
+.dart_tool/
+.git/
+.idea/
+build/
+ios/Pods/
+android/.gradle/
+.flutter-plugins-dependencies
+training.iml

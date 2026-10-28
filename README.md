@@ -82,7 +82,7 @@ npm run dev
 cd mobile
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080 || flutter run --dart-define=API_BASE_URL=http://localhost:8080
 ```
 
 **Docker Setup:**
@@ -90,7 +90,11 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
 2. Build and run the application using Docker Compose:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
-This will set up both the frontend and backend services as defined in the docker-compose.yml file.
+This starts the frontend, backend, database, and Flutter mobile web app.
 
+Open the Flutter web app at `http://localhost:8081`.
+Open the Frontend web at `http://localhost:5173`.
+
+Android/iOS builds still run outside Docker Compose; see [`mobile/README.md`](mobile/README.md).
