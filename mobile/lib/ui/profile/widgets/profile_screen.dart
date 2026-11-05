@@ -270,7 +270,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(vertical: 4),
                   enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF2E2E3A), width: 1.5),
+                    borderSide: BorderSide(
+                      color: Color(0xFF2E2E3A),
+                      width: 1.5,
+                    ),
                   ),
                   focusedBorder: UnderlineInputBorder(
                     borderSide: BorderSide(color: _primary, width: 1.5),
@@ -327,7 +330,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       width: 105,
       child: Text(
         label,
-        style: GoogleFonts.poppins(fontSize: 9.5, color: const Color(0xFF333344)),
+        style: GoogleFonts.poppins(
+          fontSize: 9.5,
+          color: const Color(0xFF333344),
+        ),
       ),
     );
   }
@@ -343,7 +349,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: Container(
               padding: const EdgeInsets.only(left: 14, bottom: 2),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: _lineColor, width: 0.8)),
+                border: Border(
+                  bottom: BorderSide(color: _lineColor, width: 0.8),
+                ),
               ),
               child: Text(
                 value ?? 'Não Informado',
@@ -388,7 +396,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   fontSize: 9,
                   color: const Color(0xFFB0B0BC),
                 ),
-                contentPadding: const EdgeInsets.only(left: 14, top: 6, bottom: 4),
+                contentPadding: const EdgeInsets.only(
+                  left: 14,
+                  top: 6,
+                  bottom: 4,
+                ),
                 enabledBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: _lineColor, width: 0.8),
                 ),

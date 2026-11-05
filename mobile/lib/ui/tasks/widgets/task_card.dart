@@ -241,7 +241,9 @@ class TaskCard extends StatelessWidget {
             ),
             const SizedBox(width: 2),
             Icon(
-              showAllSteps ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+              showAllSteps
+                  ? Icons.keyboard_arrow_up
+                  : Icons.keyboard_arrow_down,
               size: 12,
               color: const Color(0xFF9CA3AF),
             ),

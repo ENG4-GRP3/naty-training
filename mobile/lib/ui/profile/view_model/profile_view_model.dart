@@ -30,7 +30,11 @@ class ProfileViewModel extends AsyncNotifier<Profile> {
   }) async {
     final result = await ref
         .read(meRepositoryProvider)
-        .updateProfile(name: name.trim(), email: email.trim(), phone: phone.trim());
+        .updateProfile(
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+        );
     if (result case Ok(:final value)) state = AsyncData(value);
     return result;
   }

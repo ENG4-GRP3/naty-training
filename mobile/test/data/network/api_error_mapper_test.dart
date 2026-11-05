@@ -47,19 +47,24 @@ void main() {
     expect(error.message, 'Já existe um usuário com o nome Ana');
   });
 
-  test('a body that is not a GlobalErrorMessage falls back to a generic text', () {
-    final error = mapDioException(answered(500, 'boom')) as ApiException;
+  test(
+    'a body that is not a GlobalErrorMessage falls back to a generic text',
+    () {
+      final error = mapDioException(answered(500, 'boom')) as ApiException;
 
-    expect(error.statusCode, 500);
-    expect(error.message, genericApiMessage);
-  });
+      expect(error.statusCode, 500);
+      expect(error.message, genericApiMessage);
+    },
+  );
 
   test('no answer at all is a network problem', () {
     expect(
-      mapDioException(DioException.connectionError(
-        requestOptions: request,
-        reason: 'refused',
-      )),
+      mapDioException(
+        DioException.connectionError(
+          requestOptions: request,
+          reason: 'refused',
+        ),
+      ),
       isA<NetworkException>(),
     );
   });

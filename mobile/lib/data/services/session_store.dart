@@ -58,8 +58,9 @@ class InMemorySessionStore implements SessionStore {
 /// Call [restore] once before anything reads [session]. A restored access
 /// token may already be expired; `AuthInterceptor` renews it on the first 401.
 class SecureSessionStore implements SessionStore {
-  SecureSessionStore({FlutterSecureStorage storage = const FlutterSecureStorage()})
-    : _storage = storage;
+  SecureSessionStore({
+    FlutterSecureStorage storage = const FlutterSecureStorage(),
+  }) : _storage = storage;
 
   static const _key = 'session';
 

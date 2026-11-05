@@ -165,8 +165,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                 onRetry: () => ref.invalidate(businessesProvider),
               ),
               data: (list) => DropdownButtonFormField<String>(
-                initialValue:
-                    list.any((b) => b.id == _businessId) ? _businessId : null,
+                initialValue: list.any((b) => b.id == _businessId)
+                    ? _businessId
+                    : null,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Empresa'),
                 items: [
@@ -317,13 +318,17 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            date == null ? 'Sem data agendada' : 'Agendado para ${formatTaskDate(date)}',
+            date == null
+                ? 'Sem data agendada'
+                : 'Agendado para ${formatTaskDate(date)}',
           ),
         ),
         if (date != null)
           IconButton(
             tooltip: 'Remover data',
-            onPressed: _saving ? null : () => setState(() => _scheduledFor = null),
+            onPressed: _saving
+                ? null
+                : () => setState(() => _scheduledFor = null),
             icon: const Icon(Icons.close_rounded),
           ),
         TextButton(

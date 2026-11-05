@@ -12,7 +12,10 @@ import 'task_form_sheet.dart';
 
 /// Shows why a task change did not stick. The board has already put the
 /// task back, so this only has to explain.
-void reportTaskFailure(ScaffoldMessengerState messenger, Result<Object?> result) {
+void reportTaskFailure(
+  ScaffoldMessengerState messenger,
+  Result<Object?> result,
+) {
   if (result case Error(:final error)) {
     messenger.showSnackBar(SnackBar(content: Text(errorMessageFor(error))));
   }
@@ -168,7 +171,8 @@ Future<void> showTaskActions(
       final confirmed = await _confirm(
         context,
         title: 'Excluir tarefa?',
-        message: 'A tarefa e suas etapas serão apagadas. Isso não pode ser desfeito.',
+        message:
+            'A tarefa e suas etapas serão apagadas. Isso não pode ser desfeito.',
         action: 'Excluir',
       );
       if (!confirmed) return;

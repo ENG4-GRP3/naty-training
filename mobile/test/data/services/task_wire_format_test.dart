@@ -59,7 +59,10 @@ void main() {
         status,
       );
     }
-    expect(TaskWireFormat.encodeStatus(TaskStatus.inTraining), 'em treinamento');
+    expect(
+      TaskWireFormat.encodeStatus(TaskStatus.inTraining),
+      'em treinamento',
+    );
     expect(TaskWireFormat.encodeStatus(TaskStatus.trained), 'concluido');
   });
 

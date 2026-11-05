@@ -45,7 +45,8 @@ void main() {
   }
 
   final redHeaders = find.byWidgetPredicate(
-    (widget) => widget is Material && widget.color == TaskColors.cancelledHeader,
+    (widget) =>
+        widget is Material && widget.color == TaskColors.cancelledHeader,
   );
 
   testWidgets('shows only the filter and red cards', (tester) async {

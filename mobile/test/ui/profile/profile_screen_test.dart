@@ -71,7 +71,10 @@ void main() {
     await pumpProfile(tester);
 
     await tester.enterText(field('Natália Hang'), 'Natália H.');
-    await tester.enterText(find.widgetWithText(TextField, 'DDD + número'), '45999991234');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'DDD + número'),
+      '45999991234',
+    );
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
 
@@ -81,9 +84,7 @@ void main() {
     expect(find.text('Olá, Natália'), findsOneWidget);
   });
 
-  testWidgets('a refused save explains why and keeps the edit', (
-    tester,
-  ) async {
+  testWidgets('a refused save explains why and keeps the edit', (tester) async {
     meRepository.failure = const ApiException(
       'Informe um email válido',
       statusCode: 400,
@@ -117,9 +118,7 @@ void main() {
     expect(authRepository.currentSession, isNull);
   });
 
-  testWidgets('a profile that cannot load offers to try again', (
-    tester,
-  ) async {
+  testWidgets('a profile that cannot load offers to try again', (tester) async {
     meRepository = _UnreachableMe();
     await pumpProfile(tester);
 

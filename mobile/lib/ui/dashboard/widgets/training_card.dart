@@ -42,7 +42,10 @@ class TrainingCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              _InfoRow(icon: Icons.business_rounded, text: training.businessName),
+              _InfoRow(
+                icon: Icons.business_rounded,
+                text: training.businessName,
+              ),
               const SizedBox(height: 6),
               _InfoRow(
                 icon: Icons.person_outline_rounded,

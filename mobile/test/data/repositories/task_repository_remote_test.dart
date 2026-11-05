@@ -65,18 +65,19 @@ void main() {
     final (:repository, :adapter) = build(
       (options) => FakeResponse(200, bodyOf(options)..['id'] = 'task-1'),
     );
-    final task = (await build((_) => FakeResponse(200, [taskJson()]))
-            .repository
-            .getTasks())
-        .valueOrNull!
-        .single;
+    final task = (await build(
+      (_) => FakeResponse(200, [taskJson()]),
+    ).repository.getTasks()).valueOrNull!.single;
 
     final result = await repository.toggleStep(task, 0);
 
     final request = adapter.requests.single;
     expect(request.method, 'PUT');
     expect(request.path, '/task/task-1');
-    expect(bodyOf(request), containsPair('step', '1::Mover cards|0::Ver histórico'));
+    expect(
+      bodyOf(request),
+      containsPair('step', '1::Mover cards|0::Ver histórico'),
+    );
     // Fields the toggle did not touch are sent too: PUT replaces them all
     expect(bodyOf(request), containsPair('businessId', 'b1'));
     expect(bodyOf(request), containsPair('department', 'Suporte'));
