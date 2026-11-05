@@ -229,8 +229,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           filled: true,
           fillColor: Colors.white,
           isDense: true,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 14,
+          ),
           suffixIcon: IconButton(
             iconSize: 18,
             splashRadius: 18,

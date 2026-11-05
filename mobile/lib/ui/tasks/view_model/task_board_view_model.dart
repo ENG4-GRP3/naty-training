@@ -32,7 +32,10 @@ class TaskFilters {
   final DateTime? to;
 
   bool get isActive =>
-      query.trim().isNotEmpty || businessId != null || from != null || to != null;
+      query.trim().isNotEmpty ||
+      businessId != null ||
+      from != null ||
+      to != null;
 
   bool matches(Task task) {
     if (businessId != null && task.businessId != businessId) return false;
@@ -47,9 +50,11 @@ class TaskFilters {
     }
     final search = query.trim().toLowerCase();
     if (search.isEmpty) return true;
-    return [task.name, task.businessName, task.responsible].any(
-      (field) => field.toLowerCase().contains(search),
-    );
+    return [
+      task.name,
+      task.businessName,
+      task.responsible,
+    ].any((field) => field.toLowerCase().contains(search));
   }
 
   static DateTime _day(DateTime date) =>
@@ -132,9 +137,7 @@ class KanbanSection {
 
 /// The Kanban board: every column, even an empty one, so cards always have
 /// somewhere to be moved to.
-final kanbanSectionsProvider = Provider<AsyncValue<List<KanbanSection>>>((
-  ref,
-) {
+final kanbanSectionsProvider = Provider<AsyncValue<List<KanbanSection>>>((ref) {
   final filters = ref.watch(
     taskBoardProvider(TaskBoard.kanban).select((s) => s.filters),
   );
@@ -158,10 +161,13 @@ final cancelledTasksProvider = Provider<AsyncValue<List<Task>>>((ref) {
   final filters = ref.watch(
     taskBoardProvider(TaskBoard.cancelled).select((s) => s.filters),
   );
-  return ref.watch(taskListProvider).whenData(
-    (tasks) => [
-      for (final task in tasks)
-        if (task.status == TaskStatus.cancelled && filters.matches(task)) task,
-    ],
-  );
+  return ref
+      .watch(taskListProvider)
+      .whenData(
+        (tasks) => [
+          for (final task in tasks)
+            if (task.status == TaskStatus.cancelled && filters.matches(task))
+              task,
+        ],
+      );
 });

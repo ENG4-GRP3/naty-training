@@ -42,15 +42,26 @@ class LookupRepositoryMock implements LookupRepository {
     await Future<void>.delayed(latency);
     final byId = {
       for (final task in seedTasks())
-        task.businessId!: Business(id: task.businessId!, name: task.businessName),
+        task.businessId!: Business(
+          id: task.businessId!,
+          name: task.businessName,
+        ),
     };
-    return Result.ok(byId.values.toList()..sort((a, b) => a.name.compareTo(b.name)));
+    return Result.ok(
+      byId.values.toList()..sort((a, b) => a.name.compareTo(b.name)),
+    );
   }
 
   @override
   Future<Result<List<Department>>> getDepartments() async {
     await Future<void>.delayed(latency);
-    const names = ['Administrador', 'Analista', 'Comercial', 'Master', 'Suporte'];
+    const names = [
+      'Administrador',
+      'Analista',
+      'Comercial',
+      'Master',
+      'Suporte',
+    ];
     return Result.ok([
       for (final name in names) Department(id: 'department-$name', name: name),
     ]);

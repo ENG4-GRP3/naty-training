@@ -78,13 +78,15 @@ class _UsersScreenState extends State<UsersScreen> {
     if (data == null) return;
     // TODO: enviar para a API; aqui só adiciona na lista local
     setState(() {
-      _users.add(AppUser(
-        name: data.name,
-        phone: data.phone,
-        email: data.email,
-        role: data.accessLevel,
-        active: true,
-      ));
+      _users.add(
+        AppUser(
+          name: data.name,
+          phone: data.phone,
+          email: data.email,
+          role: data.accessLevel,
+          active: true,
+        ),
+      );
     });
   }
 
@@ -124,9 +126,13 @@ class _UsersScreenState extends State<UsersScreen> {
         children: [
           const Icon(Icons.menu_open, color: Color(0xFF8E8BB0), size: 26),
           const SizedBox(width: 6),
-          Text('Usuários',
-              style: GoogleFonts.poppins(
-                  fontSize: 13, color: const Color(0xFF9E9BB8))),
+          Text(
+            'Usuários',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              color: const Color(0xFF9E9BB8),
+            ),
+          ),
         ],
       ),
     );
@@ -191,9 +197,13 @@ class _UsersScreenState extends State<UsersScreen> {
           Expanded(
             child: users.isEmpty
                 ? Center(
-                    child: Text('Nenhum usuário encontrado',
-                        style: GoogleFonts.poppins(
-                            fontSize: 11, color: Colors.black45)),
+                    child: Text(
+                      'Nenhum usuário encontrado',
+                      style: GoogleFonts.poppins(
+                        fontSize: 11,
+                        color: Colors.black45,
+                      ),
+                    ),
                   )
                 : ListView.separated(
                     padding: EdgeInsets.zero,
@@ -219,11 +229,18 @@ class _UsersScreenState extends State<UsersScreen> {
               decoration: InputDecoration(
                 hintText: 'Search',
                 hintStyle: GoogleFonts.poppins(
-                    fontSize: 10, color: const Color(0xFFB0B0BC)),
-                prefixIcon: const Icon(Icons.search,
-                    size: 14, color: Color(0xFFB0B0BC)),
-                prefixIconConstraints:
-                    const BoxConstraints(minWidth: 30, minHeight: 0),
+                  fontSize: 10,
+                  color: const Color(0xFFB0B0BC),
+                ),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  size: 14,
+                  color: Color(0xFFB0B0BC),
+                ),
+                prefixIconConstraints: const BoxConstraints(
+                  minWidth: 30,
+                  minHeight: 0,
+                ),
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
                 border: InputBorder.none,
@@ -237,8 +254,11 @@ class _UsersScreenState extends State<UsersScreen> {
           child: _shadowBox(
             child: const Padding(
               padding: EdgeInsets.all(7),
-              child: Icon(Icons.filter_alt_outlined,
-                  size: 16, color: Color(0xFF3A3A4A)),
+              child: Icon(
+                Icons.filter_alt_outlined,
+                size: 16,
+                color: Color(0xFF3A3A4A),
+              ),
             ),
           ),
         ),
@@ -253,9 +273,13 @@ class _UsersScreenState extends State<UsersScreen> {
                 children: [
                   const Icon(Icons.add, size: 12),
                   const SizedBox(width: 4),
-                  Text('Novo',
-                      style: GoogleFonts.poppins(
-                          fontSize: 10, fontWeight: FontWeight.w500)),
+                  Text(
+                    'Novo',
+                    style: GoogleFonts.poppins(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -272,7 +296,10 @@ class _UsersScreenState extends State<UsersScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2)),
+            color: Color(0x33000000),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: child,
@@ -306,8 +333,10 @@ class _UsersScreenState extends State<UsersScreen> {
             color: color,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Text(label,
-              style: GoogleFonts.poppins(fontSize: 7, color: Colors.white)),
+          child: Text(
+            label,
+            style: GoogleFonts.poppins(fontSize: 7, color: Colors.white),
+          ),
         ),
       ),
     );
@@ -315,16 +344,30 @@ class _UsersScreenState extends State<UsersScreen> {
 
   Widget _buildTableHeader() {
     final style = GoogleFonts.poppins(
-        fontSize: 8, fontWeight: FontWeight.w600, color: Colors.black87);
+      fontSize: 8,
+      fontWeight: FontWeight.w600,
+      color: Colors.black87,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Expanded(flex: 3, child: Center(child: Text('USUÁRIO', style: style))),
-          Expanded(flex: 4, child: Center(child: Text('CONTATO', style: style))),
-          Expanded(flex: 4, child: Center(child: Text('CARGO', style: style))),
           Expanded(
-              flex: 3, child: Center(child: Text('SITUAÇÃO', style: style))),
+            flex: 3,
+            child: Center(child: Text('USUÁRIO', style: style)),
+          ),
+          Expanded(
+            flex: 4,
+            child: Center(child: Text('CONTATO', style: style)),
+          ),
+          Expanded(
+            flex: 4,
+            child: Center(child: Text('CARGO', style: style)),
+          ),
+          Expanded(
+            flex: 3,
+            child: Center(child: Text('SITUAÇÃO', style: style)),
+          ),
         ],
       ),
     );
@@ -356,28 +399,37 @@ class _StatCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2)),
+            color: Color(0x33000000),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              maxLines: 2,
-              style: GoogleFonts.poppins(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                  height: 1.2)),
+          Text(
+            title,
+            maxLines: 2,
+            style: GoogleFonts.poppins(
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+              height: 1.2,
+            ),
+          ),
           const Spacer(),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('$value',
-                  style: GoogleFonts.poppins(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white)),
+              Text(
+                '$value',
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+              ),
               const Spacer(),
               Container(
                 width: 32,
@@ -417,14 +469,18 @@ class _UserRow extends StatelessWidget {
                   CircleAvatar(
                     radius: 7,
                     backgroundColor: _green,
-                    child: Text(user.name[0],
-                        style: const TextStyle(
-                            fontSize: 7, color: Colors.white)),
+                    child: Text(
+                      user.name[0],
+                      style: const TextStyle(fontSize: 7, color: Colors.white),
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(user.name,
-                        overflow: TextOverflow.ellipsis, style: small),
+                    child: Text(
+                      user.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: small,
+                    ),
                   ),
                 ],
               ),
@@ -439,21 +495,24 @@ class _UserRow extends StatelessWidget {
             ),
             Expanded(
               flex: 4,
-              child:
-                  Text(user.role, textAlign: TextAlign.center, style: small),
+              child: Text(user.role, textAlign: TextAlign.center, style: small),
             ),
             Expanded(
               flex: 3,
               child: Center(
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: user.active ? _green : _red,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: (user.active ? _green : _red).withOpacity(0.5),
+                        color: (user.active ? _green : _red).withValues(
+                          alpha: 0.5,
+                        ),
                         blurRadius: 4,
                       ),
                     ],

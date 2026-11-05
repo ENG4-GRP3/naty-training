@@ -62,8 +62,10 @@ void main() {
         );
 
     test('a date schedules a new task; no date leaves it pending', () {
-      expect(draft(scheduledFor: DateTime(2026, 11)).statusFor(),
-          TaskStatus.scheduled);
+      expect(
+        draft(scheduledFor: DateTime(2026, 11)).statusFor(),
+        TaskStatus.scheduled,
+      );
       expect(draft().statusFor(), TaskStatus.pending);
     });
 
@@ -76,17 +78,19 @@ void main() {
 
     test('a task already in training keeps its status when edited', () {
       expect(
-        draft(scheduledFor: DateTime(2026, 11), done: [false])
-            .statusFor(current: TaskStatus.inTraining),
+        draft(
+          scheduledFor: DateTime(2026, 11),
+          done: [false],
+        ).statusFor(current: TaskStatus.inTraining),
         TaskStatus.inTraining,
       );
     });
 
     test('a pending task gains a date and becomes scheduled', () {
       expect(
-        draft(scheduledFor: DateTime(2026, 11)).statusFor(
-          current: TaskStatus.pending,
-        ),
+        draft(
+          scheduledFor: DateTime(2026, 11),
+        ).statusFor(current: TaskStatus.pending),
         TaskStatus.scheduled,
       );
     });

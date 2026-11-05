@@ -95,11 +95,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 4),
-            _buildBody(),
-          ],
+          children: [_buildHeader(), const SizedBox(height: 4), _buildBody()],
         ),
       ),
     );
@@ -119,16 +115,18 @@ class _UserFormDialogState extends State<UserFormDialog> {
             height: 26,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [Color(0xFF4FA8E8), _primary],
-              ),
+              gradient: LinearGradient(colors: [Color(0xFF4FA8E8), _primary]),
             ),
             child: const Icon(Icons.star, size: 14, color: Colors.white),
           ),
           const SizedBox(width: 8),
-          Text('Usuário',
-              style: GoogleFonts.poppins(
-                  fontSize: 11, fontWeight: FontWeight.w500)),
+          Text(
+            'Usuário',
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
           const Spacer(),
           InkWell(
             onTap: _save,
@@ -143,11 +141,14 @@ class _UserFormDialogState extends State<UserFormDialog> {
                 children: [
                   const Icon(Icons.save_alt, size: 12, color: _green),
                   const SizedBox(width: 4),
-                  Text('Salvar',
-                      style: GoogleFonts.poppins(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w500,
-                          color: _green)),
+                  Text(
+                    'Salvar',
+                    style: GoogleFonts.poppins(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w500,
+                      color: _green,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -184,38 +185,68 @@ class _UserFormDialogState extends State<UserFormDialog> {
             _avatar(),
             const SizedBox(height: 18),
             _textField(_name, 'Nome', required: true),
-            _textField(_phone, 'Telefone',
-                required: true, keyboard: TextInputType.phone),
-            _textField(_email, 'Email',
-                required: true,
-                keyboard: TextInputType.emailAddress,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Obrigatório';
-                  if (!v.contains('@')) return 'Email inválido';
-                  return null;
-                }),
-            _dropdown('Nível de Acesso', _accessLevels, _accessLevel,
-                (v) => setState(() => _accessLevel = v),
-                required: true),
-            _dropdown('Empresa', _companies, _company,
-                (v) => setState(() => _company = v),
-                onEdit: () {}, onAdd: () {}),
-            _dropdown('Fila', _queues, _queue,
-                (v) => setState(() => _queue = v),
-                onEdit: () {}, onAdd: () {}),
-            _textField(_password, 'Senha', obscure: true, required: true,
-                validator: (v) {
-              if (v == null || v.isEmpty) return 'Obrigatório';
-              if (v.length < 8) return 'Mínimo 8 caracteres';
-              return null;
-            }),
-            _textField(_confirm, 'Confirmar Senha',
-                obscure: true,
-                required: true, validator: (v) {
-              if (v == null || v.isEmpty) return 'Obrigatório';
-              if (v != _password.text) return 'As senhas não coincidem';
-              return null;
-            }),
+            _textField(
+              _phone,
+              'Telefone',
+              required: true,
+              keyboard: TextInputType.phone,
+            ),
+            _textField(
+              _email,
+              'Email',
+              required: true,
+              keyboard: TextInputType.emailAddress,
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) return 'Obrigatório';
+                if (!v.contains('@')) return 'Email inválido';
+                return null;
+              },
+            ),
+            _dropdown(
+              'Nível de Acesso',
+              _accessLevels,
+              _accessLevel,
+              (v) => setState(() => _accessLevel = v),
+              required: true,
+            ),
+            _dropdown(
+              'Empresa',
+              _companies,
+              _company,
+              (v) => setState(() => _company = v),
+              onEdit: () {},
+              onAdd: () {},
+            ),
+            _dropdown(
+              'Fila',
+              _queues,
+              _queue,
+              (v) => setState(() => _queue = v),
+              onEdit: () {},
+              onAdd: () {},
+            ),
+            _textField(
+              _password,
+              'Senha',
+              obscure: true,
+              required: true,
+              validator: (v) {
+                if (v == null || v.isEmpty) return 'Obrigatório';
+                if (v.length < 8) return 'Mínimo 8 caracteres';
+                return null;
+              },
+            ),
+            _textField(
+              _confirm,
+              'Confirmar Senha',
+              obscure: true,
+              required: true,
+              validator: (v) {
+                if (v == null || v.isEmpty) return 'Obrigatório';
+                if (v != _password.text) return 'As senhas não coincidem';
+                return null;
+              },
+            ),
           ],
         ),
       ),
@@ -276,7 +307,10 @@ class _UserFormDialogState extends State<UserFormDialog> {
           borderRadius: BorderRadius.circular(10),
           boxShadow: const [
             BoxShadow(
-                color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2)),
+              color: Color(0x33000000),
+              blurRadius: 4,
+              offset: Offset(0, 2),
+            ),
           ],
         ),
         child: child,
@@ -287,8 +321,10 @@ class _UserFormDialogState extends State<UserFormDialog> {
   InputDecoration _decoration(String hint, {Widget? suffix}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle:
-          GoogleFonts.poppins(fontSize: 11, color: const Color(0xFF8A8A98)),
+      hintStyle: GoogleFonts.poppins(
+        fontSize: 11,
+        color: const Color(0xFF8A8A98),
+      ),
       filled: true,
       fillColor: Colors.white,
       isDense: true,
@@ -316,9 +352,9 @@ class _UserFormDialogState extends State<UserFormDialog> {
   }
 
   Widget _requiredMark() => const Padding(
-        padding: EdgeInsets.only(right: 10),
-        child: Icon(Icons.add_circle_outline, size: 12, color: _red),
-      );
+    padding: EdgeInsets.only(right: 10),
+    child: Icon(Icons.add_circle_outline, size: 12, color: _red),
+  );
 
   Widget _textField(
     TextEditingController controller,
@@ -334,8 +370,12 @@ class _UserFormDialogState extends State<UserFormDialog> {
         obscureText: obscure,
         keyboardType: keyboard,
         style: GoogleFonts.poppins(fontSize: 11),
-        decoration: _decoration(hint, suffix: required ? _requiredMark() : null),
-        validator: validator ??
+        decoration: _decoration(
+          hint,
+          suffix: required ? _requiredMark() : null,
+        ),
+        validator:
+            validator ??
             (required
                 ? (v) => (v == null || v.trim().isEmpty) ? 'Obrigatório' : null
                 : null),
@@ -354,7 +394,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
   }) {
     return _fieldShell(
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         isExpanded: true,
         icon: const SizedBox.shrink(),
         style: GoogleFonts.poppins(fontSize: 11, color: Colors.black87),
@@ -368,14 +408,19 @@ class _UserFormDialogState extends State<UserFormDialog> {
                 if (onEdit != null)
                   InkWell(
                     onTap: onEdit,
-                    child: const Icon(Icons.edit_note,
-                        size: 14, color: Color(0xFF555566)),
+                    child: const Icon(
+                      Icons.edit_note,
+                      size: 14,
+                      color: Color(0xFF555566),
+                    ),
                   ),
                 if (onEdit != null) const SizedBox(width: 6),
                 InkWell(
                   onTap: onAdd,
                   child: Icon(
-                    required ? Icons.keyboard_arrow_down : Icons.add_circle_outline,
+                    required
+                        ? Icons.keyboard_arrow_down
+                        : Icons.add_circle_outline,
                     size: 14,
                     color: required ? const Color(0xFF555566) : _red,
                   ),

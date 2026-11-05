@@ -32,8 +32,8 @@ class _TaskFilterSheet extends ConsumerStatefulWidget {
 class _TaskFilterSheetState extends ConsumerState<_TaskFilterSheet> {
   late final _query = TextEditingController(text: widget.current.query);
   late String? _businessId = widget.current.businessId;
-  late DateTimeRange? _range = widget.current.from == null &&
-          widget.current.to == null
+  late DateTimeRange? _range =
+      widget.current.from == null && widget.current.to == null
       ? null
       : DateTimeRange(
           start: widget.current.from ?? widget.current.to!,
@@ -87,7 +87,10 @@ class _TaskFilterSheetState extends ConsumerState<_TaskFilterSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Filtrar tarefas', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Filtrar tarefas',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: _query,
@@ -106,14 +109,20 @@ class _TaskFilterSheetState extends ConsumerState<_TaskFilterSheet> {
               items: [
                 const DropdownMenuItem(value: null, child: Text('Todas')),
                 for (final business in businesses.value ?? const [])
-                  DropdownMenuItem(value: business.id, child: Text(business.name)),
+                  DropdownMenuItem(
+                    value: business.id,
+                    child: Text(business.name),
+                  ),
               ],
               onChanged: (value) => setState(() => _businessId = value),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                const Icon(Icons.date_range_rounded, color: TaskColors.textMuted),
+                const Icon(
+                  Icons.date_range_rounded,
+                  color: TaskColors.textMuted,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -129,7 +138,10 @@ class _TaskFilterSheetState extends ConsumerState<_TaskFilterSheet> {
                     onPressed: () => setState(() => _range = null),
                     icon: const Icon(Icons.close_rounded),
                   ),
-                TextButton(onPressed: _pickRange, child: const Text('Escolher')),
+                TextButton(
+                  onPressed: _pickRange,
+                  child: const Text('Escolher'),
+                ),
               ],
             ),
             const SizedBox(height: 24),
@@ -137,7 +149,8 @@ class _TaskFilterSheetState extends ConsumerState<_TaskFilterSheet> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context, const TaskFilters()),
+                    onPressed: () =>
+                        Navigator.pop(context, const TaskFilters()),
                     child: const Text('Limpar'),
                   ),
                 ),

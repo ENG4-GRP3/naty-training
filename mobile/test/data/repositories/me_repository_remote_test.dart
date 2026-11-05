@@ -24,8 +24,9 @@ void main() {
     );
   }
 
-  Object? bodyOf(RequestOptions request) =>
-      request.data is String ? jsonDecode(request.data as String) : request.data;
+  Object? bodyOf(RequestOptions request) => request.data is String
+      ? jsonDecode(request.data as String)
+      : request.data;
 
   // Shape of com.naty.training.dto.MeResponse
   final me = {
