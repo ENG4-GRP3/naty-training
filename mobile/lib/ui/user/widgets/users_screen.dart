@@ -510,7 +510,9 @@ class _UserRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: (user.active ? _green : _red).withOpacity(0.5),
+                        color: (user.active ? _green : _red).withValues(
+                          alpha: 0.5,
+                        ),
                         blurRadius: 4,
                       ),
                     ],

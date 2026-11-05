@@ -394,7 +394,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
   }) {
     return _fieldShell(
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         isExpanded: true,
         icon: const SizedBox.shrink(),
         style: GoogleFonts.poppins(fontSize: 11, color: Colors.black87),
