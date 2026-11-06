@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,6 +45,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           password: _passwordController.text,
         );
     if (!signedIn || !mounted) return;
+    _openDashboard();
+  }
+
+  Future<void> _submitGoogle() async {
+    FocusScope.of(context).unfocus();
+    final signedIn = await ref
+        .read(loginViewModelProvider.notifier)
+        .signInWithGoogle();
+    if (!signedIn || !mounted) return;
+    _openDashboard();
+  }
+
+  void _openDashboard() {
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(Routes.dashboard, (_) => false);
@@ -105,6 +119,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _buildPanel(LoginState state) {
     final enabled = !state.isSubmitting;
+    final supportsNativeGoogleSignIn =
+        !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
 
     return Container(
       width: double.infinity,
@@ -176,6 +194,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ],
             const SizedBox(height: 32),
             _SubmitButton(loading: state.isSubmitting, onPressed: _submit),
+            if (supportsNativeGoogleSignIn) ...[
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  const Expanded(child: Divider(color: Colors.white38)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Text(
+                      'ou',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ),
+                  const Expanded(child: Divider(color: Colors.white38)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: enabled ? _submitGoogle : null,
+                icon: const Icon(Icons.g_mobiledata, size: 28),
+                label: const Text('Continuar com Google'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(50),
+                  side: const BorderSide(color: Colors.white70),
+                  shape: const StadiumBorder(),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,20 +14,27 @@ import '../../support/fakes.dart';
 void main() {
   late FakeAuthRepository authRepository;
 
-  setUp(() => authRepository = FakeAuthRepository());
+  setUp(() {
+    authRepository = FakeAuthRepository();
+  });
   tearDown(() => authRepository.dispose());
 
   Future<void> pumpLogin(WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [authRepositoryProvider.overrideWithValue(authRepository)],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const LoginScreen(),
-          routes: {Routes.dashboard: (_) => const Text('dashboard stub')},
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(authRepository)],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const LoginScreen(),
+            routes: {Routes.dashboard: (_) => const Text('dashboard stub')},
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   }
 
   final usernameField = find.byType(TextField).first;
@@ -44,6 +52,20 @@ void main() {
     expect(find.text('Usuário'), findsOneWidget);
     expect(find.text('Senha'), findsOneWidget);
     expect(find.text('Entrar'), findsOneWidget);
+    expect(find.text('Continuar com Google'), findsOneWidget);
+  });
+
+  testWidgets('Google registration replaces the stack with the dashboard', (
+    tester,
+  ) async {
+    await pumpLogin(tester);
+
+    await tester.tap(find.text('Continuar com Google'));
+    await tester.pumpAndSettle();
+
+    expect(authRepository.googleSignInCount, 1);
+    expect(find.text('dashboard stub'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
   });
 
   testWidgets('submitting empty fields asks for both', (tester) async {

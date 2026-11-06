@@ -3,6 +3,7 @@
 # Build args control where the app is mounted and how it reaches the API:
 #   BASE_PATH       sub-path the app is served from   (default "/naty/")
 #   PUBLIC_API_URL  origin-relative backend base path (default "/naty/api")
+#   PUBLIC_GOOGLE_CLIENT_ID  OAuth client ID for browser sign-in
 
 # ---------- Build stage ----------
 FROM node:20-bookworm-slim AS builder
@@ -17,11 +18,12 @@ COPY . .
 
 ARG BASE_PATH=/naty/
 ARG PUBLIC_API_URL=/naty/api
+ARG PUBLIC_GOOGLE_CLIENT_ID=
 # BASE_PATH is read by vite.config.ts (Node process env) to set `base`.
 ENV BASE_PATH=$BASE_PATH
 # PUBLIC_API_URL must reach the client bundle via import.meta.env, so write it to
 # an env file that Vite loads at build time (.env.local wins over .env).
-RUN printf 'PUBLIC_API_URL=%s\n' "$PUBLIC_API_URL" > .env.local
+RUN printf 'PUBLIC_API_URL=%s\nPUBLIC_GOOGLE_CLIENT_ID=%s\n' "$PUBLIC_API_URL" "$PUBLIC_GOOGLE_CLIENT_ID" > .env.local
 
 # Produces dist/ (client assets) and server/entry.node-server.js (SSR server).
 # We invoke the client + server builds directly instead of `npm run build`

@@ -170,12 +170,15 @@ class FakeAuthRepository implements AuthRepository {
   Session? _session;
 
   int signInCount = 0;
+  int googleSignInCount = 0;
 
   /// Completed by the test to control when [signIn] returns.
   Completer<void>? gate;
+  Completer<void>? googleGate;
 
   /// When set, every sign-in fails with this instead.
   AppException? failure;
+  bool cancelGoogleSignIn = false;
 
   @override
   Session? get currentSession => _session;
@@ -199,6 +202,24 @@ class FakeAuthRepository implements AuthRepository {
     }
     final session = Session(
       username: username,
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      expiresAt: DateTime.now().add(const Duration(hours: 1)),
+    );
+    _session = session;
+    _controller.add(session);
+    return Result.ok(session);
+  }
+
+  @override
+  Future<Result<Session?>> signInWithGoogle() async {
+    googleSignInCount++;
+    if (googleGate != null) await googleGate!.future;
+    if (failure != null) return Result.error(failure!);
+    if (cancelGoogleSignIn) return const Result.ok(null);
+
+    final session = Session(
+      username: 'google@example.com',
       accessToken: 'access',
       refreshToken: 'refresh',
       expiresAt: DateTime.now().add(const Duration(hours: 1)),

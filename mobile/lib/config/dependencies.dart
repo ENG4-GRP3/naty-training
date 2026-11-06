@@ -16,6 +16,7 @@ import '../data/services/api/auth_api_service.dart';
 import '../data/services/api/lookup_api_service.dart';
 import '../data/services/api/me_api_service.dart';
 import '../data/services/api/task_api_service.dart';
+import '../data/services/google_identity_service.dart';
 import '../data/services/session_store.dart';
 import 'app_config.dart';
 
@@ -47,12 +48,21 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<AuthApiService>(
       () => AuthApiService(getIt<Dio>(instanceName: plainClient)),
     )
+    ..registerLazySingleton<GoogleIdentityService>(
+      () => GoogleSignInIdentityService(
+        serverClientId: AppConfig.googleServerClientId,
+        iosClientId: AppConfig.googleIosClientId.isEmpty
+            ? null
+            : AppConfig.googleIosClientId,
+      ),
+    )
     // USE_MOCKS=true signs in with any username and password, offline
     ..registerLazySingleton<AuthRepository>(
       () => AppConfig.useMocks
           ? AuthRepositoryMock(sessionStore: getIt<SessionStore>())
           : AuthRepositoryRemote(
               api: getIt<AuthApiService>(),
+              googleIdentityService: getIt<GoogleIdentityService>(),
               sessionStore: getIt<SessionStore>(),
             ),
     )

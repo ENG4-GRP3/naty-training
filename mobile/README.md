@@ -77,8 +77,35 @@ it for a device on the LAN:
 ```sh
 flutter run --dart-define=API_BASE_URL=http://192.168.0.10:8080
 flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
-                  --dart-define=APP_ENV=prod
+                  --dart-define=APP_ENV=prod \
+                  --dart-define=GOOGLE_SERVER_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
 ```
+
+### Google account creation (Android and iOS)
+
+Create OAuth clients in the same Google Cloud project used by the backend:
+
+- **Web application:** its client ID must match the backend `GOOGLE_CLIENT_ID`.
+  Pass it to the app as `GOOGLE_SERVER_CLIENT_ID`; Google uses it as the audience
+  for the ID token that the backend verifies.
+- **Android:** register package `com.naty.training` with the SHA-1 fingerprints
+  for each signing key in use. No `google-services.json` is required.
+- **iOS:** create an iOS OAuth client for the app's bundle ID and pass its ID as
+  `GOOGLE_IOS_CLIENT_ID`. Add the iOS client's `REVERSED_CLIENT_ID` as a URL
+  scheme under `CFBundleURLTypes` in `ios/Runner/Info.plist`.
+
+For both platforms, provide the same web client ID used by the backend. Example:
+
+```sh
+flutter run \
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=your-web-client-id.apps.googleusercontent.com \
+  --dart-define=GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
+```
+
+The first Google sign-in creates an active account with the standard user role;
+it is not associated with a company or team until an administrator assigns it.
+Existing accounts with the same verified email are linked to Google instead of
+duplicated. The Google account selector is only shown on native platforms.
 
 Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
 login means the device cannot reach that URL — fix the base URL before

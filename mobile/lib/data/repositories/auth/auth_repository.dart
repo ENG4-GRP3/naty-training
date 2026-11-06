@@ -19,6 +19,10 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  /// Creates or signs in to an account using the platform's Google identity
+  /// flow. A successful result with `null` means the user cancelled sign-in.
+  Future<Result<Session?>> signInWithGoogle();
+
   /// Exchanges a refresh token for a new pair. Returns `null` when the refresh
   /// token itself is no longer valid, which means the user must sign in again.
   Future<Session?> refresh(String refreshToken);

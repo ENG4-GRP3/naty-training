@@ -39,6 +39,14 @@ class AuthRepositoryMock implements AuthRepository {
   }
 
   @override
+  Future<Result<Session?>> signInWithGoogle() async {
+    await Future<void>.delayed(latency);
+    final session = _sessionFor('google@example.com');
+    await _sessionStore.save(session);
+    return Result.ok(session);
+  }
+
+  @override
   Future<Session?> refresh(String refreshToken) async {
     final current = _sessionStore.session;
     if (current == null) return null;
