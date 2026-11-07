@@ -81,35 +81,53 @@ flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
                   --dart-define=GOOGLE_SERVER_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
 ```
 
-### Google account creation (Android and iOS)
+### Google account sign-in (Android, iOS and Web)
 
 Create OAuth clients in the same Google Cloud project used by the backend:
 
 - **Web application:** its client ID must match the backend `GOOGLE_CLIENT_ID`.
-  Pass it to the app as `GOOGLE_SERVER_CLIENT_ID`; Google uses it as the audience
-  for the ID token that the backend verifies.
+  Pass it to the app as `GOOGLE_SERVER_CLIENT_ID`; on Web this is also the
+  browser client ID. Google uses it as the audience for the ID token that the
+  backend verifies.
 - **Android:** register package `com.naty.training` with the SHA-1 fingerprints
   for each signing key in use. No `google-services.json` is required.
 - **iOS:** create an iOS OAuth client for the app's bundle ID and pass its ID as
   `GOOGLE_IOS_CLIENT_ID`. Add the iOS client's `REVERSED_CLIENT_ID` as a URL
   scheme under `CFBundleURLTypes` in `ios/Runner/Info.plist`.
+- **Web:** add the app's origins to the Web OAuth client's authorized
+  JavaScript origins. For local Flutter development with the command below,
+  add `http://localhost:7357`; for the Docker-served web app, add
+  `http://localhost:8081`.
 
-For both platforms, provide the same web client ID used by the backend. Example:
+Provide the same web client ID to the backend and the Flutter app. For Edge
+development, start the API with the ID in its environment, then launch Flutter
+with the matching compile-time define:
 
-```sh
-flutter run \
-  --dart-define=GOOGLE_SERVER_CLIENT_ID=your-web-client-id.apps.googleusercontent.com \
-  --dart-define=GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
+```powershell
+$env:GOOGLE_CLIENT_ID = "your-web-client-id.apps.googleusercontent.com"
+docker compose up --build backend db
 ```
 
-The first Google sign-in creates an active account with the standard user role;
+In another terminal, from `mobile/`:
+
+```powershell
+flutter run `
+  -d edge `
+  --web-hostname localhost `
+  --web-port 7357 `
+  --dart-define=API_BASE_URL=http://localhost:8080 `
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+```
+
+The ID must match `GOOGLE_SERVER_CLIENT_ID`. The first Google sign-in creates
+an active account with the standard user role;
 it is not associated with a company or team until an administrator assigns it.
 Existing accounts with the same verified email are linked to Google instead of
-duplicated. The Google account selector is only shown on native platforms.
+duplicated. The Web app uses Google's official sign-in button; Android and iOS
+use the native account selector.
 
 Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
-login means the device cannot reach that URL — fix the base URL before
-debugging anything else.
+login means the API is not running or the app cannot reach the configured URL.
 
 ### Running the web app with Docker Compose
 
@@ -127,12 +145,15 @@ CORS configuration. To use a different API URL for the web build, set
 
 ```powershell
 $env:MOBILE_API_BASE_URL = "https://api.example.com"
+$env:GOOGLE_CLIENT_ID = "your-web-client-id.apps.googleusercontent.com"
 docker compose build mobile
 docker compose up backend mobile
 ```
 
-This serves the browser version only. Android and iOS builds still run through
-Flutter tooling or their platform IDEs, outside Docker Compose.
+The same `GOOGLE_CLIENT_ID` configures backend token verification and the
+Flutter Web build. This serves the browser version only. Android and iOS builds
+still run through Flutter tooling or their platform IDEs, outside Docker
+Compose, with `GOOGLE_SERVER_CLIENT_ID` passed using `--dart-define`.
 
 Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
 login means the device cannot reach that URL — fix the base URL before

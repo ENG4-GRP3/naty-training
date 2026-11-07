@@ -38,6 +38,16 @@ class AuthRepositoryRemote implements AuthRepository {
   Stream<Session?> get sessionChanges => _sessionStore.changes;
 
   @override
+  bool get isGoogleSignInConfigured => _googleIdentityService.isConfigured;
+
+  @override
+  Future<void> initializeGoogleSignIn() => _googleIdentityService.initialize();
+
+  @override
+  Stream<String> get googleSignInWebIdTokens =>
+      _googleIdentityService.webIdTokens;
+
+  @override
   Future<Result<Session>> signIn({
     required String username,
     required String password,
@@ -57,9 +67,9 @@ class AuthRepositoryRemote implements AuthRepository {
   }
 
   @override
-  Future<Result<Session?>> signInWithGoogle() async {
+  Future<Result<Session?>> signInWithGoogle({String? idToken}) async {
     try {
-      final credential = await _googleIdentityService.authenticate();
+      final credential = idToken ?? await _googleIdentityService.authenticate();
       if (credential == null) return const Result.ok(null);
 
       final token = await _api.signInWithGoogle({'credential': credential});

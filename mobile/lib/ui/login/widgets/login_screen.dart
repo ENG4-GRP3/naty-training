@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../config/providers.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_images.dart';
 import '../../core/themes/login_colors.dart';
 import '../../core/ui/raised_surface.dart';
+import 'google_sign_in_button.dart';
 import '../view_model/login_state.dart';
 import '../view_model/login_view_model.dart';
 
@@ -48,11 +52,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _openDashboard();
   }
 
-  Future<void> _submitGoogle() async {
+  Future<void> _submitGoogle({String? idToken}) async {
     FocusScope.of(context).unfocus();
     final signedIn = await ref
         .read(loginViewModelProvider.notifier)
-        .signInWithGoogle();
+        .signInWithGoogle(idToken: idToken);
     if (!signedIn || !mounted) return;
     _openDashboard();
   }
@@ -119,10 +123,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _buildPanel(LoginState state) {
     final enabled = !state.isSubmitting;
+    final googleSignInConfigured = ref.watch(googleSignInConfiguredProvider);
     final supportsNativeGoogleSignIn =
         !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS);
+    final supportsGoogleSignIn = supportsNativeGoogleSignIn || kIsWeb;
+
+    final googleSignInWebState = kIsWeb && googleSignInConfigured
+        ? ref.watch(googleSignInWebIdTokenProvider)
+        : null;
+
+    if (googleSignInWebState != null) {
+      ref.listen(googleSignInWebIdTokenProvider, (previous, next) {
+        next.whenData((idToken) => unawaited(_submitGoogle(idToken: idToken)));
+      });
+    }
 
     return Container(
       width: double.infinity,
@@ -194,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ],
             const SizedBox(height: 32),
             _SubmitButton(loading: state.isSubmitting, onPressed: _submit),
-            if (supportsNativeGoogleSignIn) ...[
+            if (supportsGoogleSignIn && googleSignInConfigured) ...[
               const SizedBox(height: 20),
               Row(
                 children: [
@@ -212,17 +228,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: enabled ? _submitGoogle : null,
-                icon: const Icon(Icons.g_mobiledata, size: 28),
-                label: const Text('Continuar com Google'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(50),
-                  side: const BorderSide(color: Colors.white70),
-                  shape: const StadiumBorder(),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w600),
+              if (kIsWeb)
+                const GoogleSignInButton()
+              else
+                OutlinedButton.icon(
+                  onPressed: enabled ? _submitGoogle : null,
+                  icon: const Icon(Icons.g_mobiledata, size: 28),
+                  label: const Text('Continuar com Google'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(50),
+                    side: const BorderSide(color: Colors.white70),
+                    shape: const StadiumBorder(),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
+              if (googleSignInWebState?.hasError ?? false) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'Não foi possível iniciar o login com Google. Verifique a configuração do OAuth.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: LoginColors.error, fontSize: 13),
+                ),
+              ],
+            ] else if (supportsGoogleSignIn) ...[
+              const SizedBox(height: 20),
+              const Text(
+                'Login com Google indisponível: configure o client ID OAuth.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
             ],
           ],

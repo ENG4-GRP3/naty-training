@@ -18,6 +18,15 @@ class _FakeGoogleIdentityService implements GoogleIdentityService {
   int authenticateCount = 0;
 
   @override
+  bool get isConfigured => true;
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Stream<String> get webIdTokens => const Stream.empty();
+
+  @override
   Future<String?> authenticate() async {
     authenticateCount++;
     return credential;
@@ -128,6 +137,21 @@ void main() {
       expect(adapter.requests.single.data, {'credential': 'google-id-token'});
     },
   );
+
+  test('web Google sign-in exchanges the provided ID token', () async {
+    final (:repository, :adapter, :googleIdentityService) = build(
+      (_) => FakeResponse(200, tokenPayload()),
+    );
+
+    final result = await repository.signInWithGoogle(
+      idToken: 'web-google-id-token',
+    );
+
+    expect(result, isA<Ok<Session?>>());
+    expect(googleIdentityService.authenticateCount, 0);
+    expect(adapter.requests.single.path, '/auth/google');
+    expect(adapter.requests.single.data, {'credential': 'web-google-id-token'});
+  });
 
   test(
     'cancelling Google sign-in does not call the API or save a session',

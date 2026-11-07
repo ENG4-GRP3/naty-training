@@ -171,6 +171,8 @@ class FakeAuthRepository implements AuthRepository {
 
   int signInCount = 0;
   int googleSignInCount = 0;
+  final List<String?> googleIdTokens = [];
+  bool googleSignInConfigured = true;
 
   /// Completed by the test to control when [signIn] returns.
   Completer<void>? gate;
@@ -188,6 +190,15 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Stream<Session?> get sessionChanges => _controller.stream;
+
+  @override
+  bool get isGoogleSignInConfigured => googleSignInConfigured;
+
+  @override
+  Future<void> initializeGoogleSignIn() async {}
+
+  @override
+  Stream<String> get googleSignInWebIdTokens => const Stream.empty();
 
   @override
   Future<Result<Session>> signIn({
@@ -212,8 +223,9 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<Session?>> signInWithGoogle() async {
+  Future<Result<Session?>> signInWithGoogle({String? idToken}) async {
     googleSignInCount++;
+    googleIdTokens.add(idToken);
     if (googleGate != null) await googleGate!.future;
     if (failure != null) return Result.error(failure!);
     if (cancelGoogleSignIn) return const Result.ok(null);

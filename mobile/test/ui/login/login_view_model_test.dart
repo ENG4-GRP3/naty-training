@@ -70,6 +70,15 @@ void main() {
     },
   );
 
+  test('web Google ID token is sent to the repository', () async {
+    final signedIn = await viewModel().signInWithGoogle(
+      idToken: 'web-google-id-token',
+    );
+
+    expect(signedIn, isTrue);
+    expect(authRepository.googleIdTokens, ['web-google-id-token']);
+  });
+
   test('cancelling Google sign-in does not show an error', () async {
     authRepository.cancelGoogleSignIn = true;
 

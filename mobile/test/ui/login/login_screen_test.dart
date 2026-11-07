@@ -55,6 +55,17 @@ void main() {
     expect(find.text('Continuar com Google'), findsOneWidget);
   });
 
+  testWidgets('explains when Google sign-in is not configured', (tester) async {
+    authRepository.googleSignInConfigured = false;
+    await pumpLogin(tester);
+
+    expect(find.text('Continuar com Google'), findsNothing);
+    expect(
+      find.text('Login com Google indisponível: configure o client ID OAuth.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Google registration replaces the stack with the dashboard', (
     tester,
   ) async {

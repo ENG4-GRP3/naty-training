@@ -13,6 +13,8 @@ class LoginViewModel extends Notifier<LoginState> {
 
   AuthRepository get _repository => ref.read(authRepositoryProvider);
 
+  bool get isGoogleSignInConfigured => _repository.isGoogleSignInConfigured;
+
   /// Signs in and reports whether it worked, so the View can navigate. On
   /// failure the reason is left in [LoginState.errorMessage].
   Future<bool> signIn({
@@ -39,11 +41,11 @@ class LoginViewModel extends Notifier<LoginState> {
     return result.isOk;
   }
 
-  Future<bool> signInWithGoogle() async {
+  Future<bool> signInWithGoogle({String? idToken}) async {
     if (state.isSubmitting) return false;
 
     state = const LoginState(isSubmitting: true);
-    final result = await _repository.signInWithGoogle();
+    final result = await _repository.signInWithGoogle(idToken: idToken);
 
     state = switch (result) {
       Ok() => const LoginState(),
