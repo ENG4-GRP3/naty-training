@@ -84,6 +84,11 @@ Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
 login means the device cannot reach that URL — fix the base URL before
 debugging anything else.
 
+Password recovery uses the backend's `/forgotPassword` endpoints. The account
+must have a registered email, and the backend must be configured with
+`MAIL_USERNAME` and `MAIL_PASSWORD` for its SMTP provider. Recovery codes expire
+after five minutes.
+
 ### Running the web app with Docker Compose
 
 The Compose `mobile` service builds the Flutter web app and serves it with

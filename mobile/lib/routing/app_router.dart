@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../ui/core/themes/app_theme.dart';
 import '../ui/core/ui/app_navigation_bar.dart';
+import '../ui/login/widgets/forgot_password_screen.dart';
 import '../ui/login/widgets/login_screen.dart';
 import '../ui/profile/widgets/change_password_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
@@ -18,6 +19,10 @@ abstract final class AppRouter {
     return switch (settings.name) {
       Routes.login => MaterialPageRoute<void>(
         builder: (_) => const LoginScreen(),
+        settings: settings,
+      ),
+      Routes.forgotPassword => MaterialPageRoute<void>(
+        builder: (_) => const ForgotPasswordScreen(),
         settings: settings,
       ),
       Routes.dashboard => MaterialPageRoute<void>(

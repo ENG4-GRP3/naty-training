@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import '../data/network/auth_interceptor.dart';
 import '../data/network/dio_factory.dart';
 import '../data/repositories/auth/auth_repository.dart';
+import '../data/repositories/auth/forgot_password_repository.dart';
 import '../data/repositories/auth/auth_repository_mock.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
@@ -13,6 +14,7 @@ import '../data/repositories/task/task_repository.dart';
 import '../data/repositories/task/task_repository_mock.dart';
 import '../data/repositories/task/task_repository_remote.dart';
 import '../data/services/api/auth_api_service.dart';
+import '../data/services/api/forgot_password_api_service.dart';
 import '../data/services/api/lookup_api_service.dart';
 import '../data/services/api/me_api_service.dart';
 import '../data/services/api/task_api_service.dart';
@@ -46,6 +48,14 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<Dio>(DioFactory.create, instanceName: plainClient)
     ..registerLazySingleton<AuthApiService>(
       () => AuthApiService(getIt<Dio>(instanceName: plainClient)),
+    )
+    ..registerLazySingleton<ForgotPasswordApiService>(
+      () => ForgotPasswordApiService(getIt<Dio>(instanceName: plainClient)),
+    )
+    ..registerLazySingleton<ForgotPasswordRepository>(
+      () => ForgotPasswordRepositoryRemote(
+        api: getIt<ForgotPasswordApiService>(),
+      ),
     )
     // USE_MOCKS=true signs in with any username and password, offline
     ..registerLazySingleton<AuthRepository>(

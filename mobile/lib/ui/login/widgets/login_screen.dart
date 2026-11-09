@@ -127,7 +127,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(Routes.forgotPassword),
                   style: TextButton.styleFrom(
                     foregroundColor: LoginColors.inputText,
                     padding: const EdgeInsets.symmetric(horizontal: 4),

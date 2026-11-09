@@ -17,6 +17,9 @@ abstract final class Routes {
   /// Opened from Perfil, outside the shell; Back returns to it.
   static const String changePassword = '/profile/password';
 
+  /// Password recovery, opened from the sign-in screen.
+  static const String forgotPassword = '/forgot-password';
+
   // Planned, as the features land:
   // static const String board = '/board';
   // static const String taskDetail = '/task';

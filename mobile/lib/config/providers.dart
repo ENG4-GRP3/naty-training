@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
+import '../data/repositories/auth/forgot_password_repository.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
 import '../data/repositories/me/me_repository.dart';
 import '../data/repositories/system/backend_status_repository.dart';
@@ -16,6 +17,10 @@ import 'dependencies.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => getIt<AuthRepository>(),
+);
+
+final forgotPasswordRepositoryProvider = Provider<ForgotPasswordRepository>(
+  (ref) => getIt<ForgotPasswordRepository>(),
 );
 
 final backendStatusRepositoryProvider = Provider<BackendStatusRepository>(

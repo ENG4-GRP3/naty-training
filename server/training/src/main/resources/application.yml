@@ -18,8 +18,8 @@ spring:
   mail:
     host: sandbox.smtp.mailtrap.io
     port: 587
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: 6caadb06773731 #${MAIL_USERNAME} temp
+    password: 1012f640565e67 #${MAIL_PASSWORD}
     properties:
       mail:
         properties:

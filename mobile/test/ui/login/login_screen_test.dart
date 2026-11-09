@@ -23,7 +23,10 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: const LoginScreen(),
-          routes: {Routes.dashboard: (_) => const Text('dashboard stub')},
+          routes: {
+            Routes.dashboard: (_) => const Text('dashboard stub'),
+            Routes.forgotPassword: (_) => const Text('forgot password stub'),
+          },
         ),
       ),
     );
@@ -69,8 +72,9 @@ void main() {
     );
 
     await tester.tap(recoveryButton);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(authRepository.signInCount, 0);
+    expect(find.text('forgot password stub'), findsOneWidget);
   });
 
   testWidgets('submitting empty fields asks for both', (tester) async {

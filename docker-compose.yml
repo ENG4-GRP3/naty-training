@@ -37,7 +37,7 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/naty_training
       - SPRING_DATASOURCE_USERNAME=naty
       - SPRING_DATASOURCE_PASSWORD=admin
-      - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:5005,http://localhost:8081
+      - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:5005,http://localhost:8081,http://localhost:*
     depends_on:
       db:
         condition: service_healthy
