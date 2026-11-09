@@ -1,7 +1,11 @@
 package com.naty.training.services;
 
+import com.naty.training.dto.AssigneeRequest;
+import com.naty.training.dto.QuizRequest;
 import com.naty.training.dto.TaskRequest;
+import com.naty.training.exception.BusinessException;
 import com.naty.training.exception.BusinessNotFoundException;
+import com.naty.training.exception.ForbiddenException;
 import com.naty.training.exception.TaskNotFoundException;
 import com.naty.training.models.Business;
 import com.naty.training.models.Task;
@@ -23,6 +27,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 public class TaskServiceTest {
@@ -32,6 +37,15 @@ public class TaskServiceTest {
 
     @Mock
     private BusinessRepository businessRepository;
+
+    @Mock
+    private AssignmentService assignmentService;
+
+    @Mock
+    private QuizService quizService;
+
+    @Mock
+    private CurrentUserService currentUser;
 
     @InjectMocks
     private TaskService service;
@@ -84,6 +98,91 @@ public class TaskServiceTest {
         assertNotNull(createdTask);
         assertEquals("New Task", createdTask.getName());
         assertEquals("Joabe", createdTask.getResponsible());
+    }
+
+    private static QuizRequest oneQuestionQuiz() {
+        return new QuizRequest(List.of(new QuizRequest.Question("Onde fica o cadastro?",
+                List.of(new QuizRequest.Option("No menu", true), new QuizRequest.Option("Na busca", false)))));
+    }
+
+    @Test
+    @DisplayName("A plain task needs no admin and touches neither quiz nor assignments")
+    public void testCreatePlainTaskSkipsQuizAndAssignment() {
+        TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null);
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.createTask(request);
+
+        verify(currentUser, never()).requireAdmin();
+        verifyNoInteractions(quizService, assignmentService);
+    }
+
+    @Test
+    @DisplayName("Creating a task with a quiz or an assignee is for admins only")
+    public void testCreateTaskWithQuizNeedsAdmin() {
+        TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null,
+                null, oneQuestionQuiz());
+        when(currentUser.requireAdmin()).thenThrow(new ForbiddenException("Apenas administradores podem fazer isso."));
+
+        assertThrows(ForbiddenException.class, () -> service.createTask(request));
+        verify(repository, never()).save(any(Task.class));
+    }
+
+    @Test
+    @DisplayName("The quiz is checked before the task is saved, then written and the assignees synced")
+    public void testCreateTaskWithQuizAndAssignee() {
+        AssigneeRequest assignee = new AssigneeRequest("QUEUE", null, UUID.randomUUID());
+        QuizRequest quiz = oneQuestionQuiz();
+        TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null,
+                assignee, quiz);
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> {
+            Task task = invocation.getArgument(0);
+            task.setId(testUuid);
+            return task;
+        });
+
+        Task created = service.createTask(request);
+
+        var order = inOrder(currentUser, assignmentService, quizService, repository);
+        order.verify(currentUser).requireAdmin();
+        order.verify(assignmentService).applyAssignee(any(Task.class), eq(assignee));
+        order.verify(quizService).validate(quiz);
+        order.verify(repository).save(any(Task.class));
+        order.verify(quizService).writeQuiz(testUuid, quiz);
+        order.verify(assignmentService).syncTask(created);
+    }
+
+    @Test
+    @DisplayName("An invalid quiz leaves no task behind")
+    public void testCreateTaskWithInvalidQuiz() {
+        QuizRequest quiz = oneQuestionQuiz();
+        TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null,
+                null, quiz);
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
+        doThrow(new BusinessException("Escreva o enunciado da pergunta 1.")).when(quizService).validate(quiz);
+
+        assertThrows(BusinessException.class, () -> service.createTask(request));
+        verify(repository, never()).save(any(Task.class));
+    }
+
+    @Test
+    @DisplayName("Updating a task never touches its assignee")
+    public void testUpdateTaskKeepsAssignee() {
+        UUID personId = UUID.randomUUID();
+        testTask.setAssigneeType("USER");
+        testTask.setAssigneePersonId(personId);
+        TaskRequest request = new TaskRequest("Updated Task", "Henrique", businessUuid, "Step 2", "HR", "pendente",
+                null);
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testTask));
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Task result = service.updateTask(testUuid, request);
+
+        assertEquals("USER", result.getAssigneeType());
+        assertEquals(personId, result.getAssigneePersonId());
     }
 
     @Test

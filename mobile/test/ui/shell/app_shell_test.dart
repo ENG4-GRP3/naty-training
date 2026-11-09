@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/providers.dart';
 import 'package:training/data/repositories/lookup/lookup_repository.dart';
+import 'package:training/data/repositories/settings/settings_repository.dart';
 import 'package:training/domain/models/profile.dart';
+import 'package:training/domain/models/user_role.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/routing/routes.dart';
 import 'package:training/ui/core/ui/app_navigation_bar.dart';
@@ -33,6 +35,9 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
+          settingsRepositoryProvider.overrideWithValue(
+            SettingsRepositoryMemory(),
+          ),
           taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
           meRepositoryProvider.overrideWithValue(
             FakeMeRepository(
@@ -46,6 +51,11 @@ void main() {
           lookupRepositoryProvider.overrideWithValue(
             LookupRepositoryMock(latency: Duration.zero),
           ),
+          assignmentRepositoryProvider.overrideWithValue(
+            FakeAssignmentRepository(),
+          ),
+          personRepositoryProvider.overrideWithValue(FakePersonRepository()),
+          historyRepositoryProvider.overrideWithValue(FakeHistoryRepository()),
         ],
         // Straight into the shell, but through the real router so that
         // leaving it for login works
@@ -93,6 +103,44 @@ void main() {
 
       expect(currentTab(tester), AppDestination.tasks.index);
       expect(tasksBoard, findsOneWidget);
+    });
+
+    testWidgets('a USER gets their assigned tasks under Tarefas', (
+      tester,
+    ) async {
+      authRepository = FakeAuthRepository(
+        session: sessionFor('Maria', role: UserRole.user),
+      );
+      await pumpShell(tester, route: Routes.tasks);
+
+      expect(find.text('Minhas Tarefas'), findsOneWidget);
+      expect(find.text('Uso do Kanban'), findsOneWidget);
+      expect(tasksBoard, findsNothing);
+    });
+
+    testWidgets('Usuários lists the people with their role and queues', (
+      tester,
+    ) async {
+      await pumpShell(tester);
+
+      await tester.tap(barItem(AppDestination.users));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Marina'), findsOneWidget);
+      expect(find.text('Supervisor'), findsOneWidget);
+      expect(find.text('Novo').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('the Dashboard opens the Histórico', (tester) async {
+      await pumpShell(tester);
+
+      await tester.tap(find.byTooltip('Histórico'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Questionário 100% · Aprovado'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppShell), findsOneWidget);
     });
 
     testWidgets('the tasks route opens the shell on Tarefas', (tester) async {

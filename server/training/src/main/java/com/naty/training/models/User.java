@@ -1,16 +1,27 @@
 package com.naty.training.models;
 
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "person")
@@ -42,6 +53,25 @@ public class User implements Serializable {
 
     @Column(name = "active", nullable = false, length = 10)
     private String active;
+
+    // The queues this person belongs to; a task assigned to a queue reaches them.
+    // Sent back as objects, but changed only through `departmentIds`.
+    @ManyToMany(fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
+    @JoinTable(name = "person_department", joinColumns = @JoinColumn(name = "id_person"),
+            inverseJoinColumns = @JoinColumn(name = "id_department"))
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Set<Department> departments = new HashSet<>();
+
+    // The new set of queues, when a request changes them; null leaves them as they are
+    @Transient
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private List<UUID> departmentIds;
+
+    // The login account's highest role. It lives on `users`, so it is filled in by
+    // UserService on the way out, and read from requests that create or change it.
+    @Transient
+    private String role;
 
     public User(UUID id, String name, String password, String email, String phone, String active) {
         this.id = id;
@@ -101,6 +131,30 @@ public class User implements Serializable {
 
     public void setActive(String active) {
         this.active = active;
+    }
+
+    public Set<Department> getDepartments() {
+        return departments;
+    }
+
+    public void setDepartments(Set<Department> departments) {
+        this.departments = departments;
+    }
+
+    public List<UUID> getDepartmentIds() {
+        return departmentIds;
+    }
+
+    public void setDepartmentIds(List<UUID> departmentIds) {
+        this.departmentIds = departmentIds;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     @Override
