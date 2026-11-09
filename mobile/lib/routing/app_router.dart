@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../ui/core/themes/app_theme.dart';
+import '../ui/core/themes/dashboard_theme.dart';
+import '../ui/history/widgets/history_screen.dart';
 import '../ui/core/ui/app_navigation_bar.dart';
 import '../ui/login/widgets/login_screen.dart';
 import '../ui/profile/widgets/change_password_screen.dart';
+import '../ui/quiz/widgets/quiz_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
 import '../ui/tasks/widgets/cancelled_tasks_screen.dart';
 import 'routes.dart';
@@ -46,6 +49,27 @@ abstract final class AppRouter {
           child: const AnnotatedRegion<SystemUiOverlayStyle>(
             value: SystemUiOverlayStyle.dark,
             child: ChangePasswordScreen(),
+          ),
+        ),
+        settings: settings,
+      ),
+      // Same dark palette as the Dashboard it is opened from
+      Routes.history => MaterialPageRoute<void>(
+        builder: (_) => Theme(
+          data: DashboardTheme.dark,
+          child: const AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light,
+            child: HistoryScreen(),
+          ),
+        ),
+        settings: settings,
+      ),
+      Routes.quiz when settings.arguments is String => MaterialPageRoute<void>(
+        builder: (_) => Theme(
+          data: AppTheme.light,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: QuizScreen(assignmentId: settings.arguments! as String),
           ),
         ),
         settings: settings,

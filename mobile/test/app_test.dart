@@ -28,6 +28,11 @@ void main() {
           lookupRepositoryProvider.overrideWithValue(
             LookupRepositoryMock(latency: Duration.zero),
           ),
+          assignmentRepositoryProvider.overrideWithValue(
+            FakeAssignmentRepository(),
+          ),
+          personRepositoryProvider.overrideWithValue(FakePersonRepository()),
+          historyRepositoryProvider.overrideWithValue(FakeHistoryRepository()),
         ],
         child: const NatyTrainingApp(),
       ),

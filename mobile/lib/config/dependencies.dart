@@ -3,18 +3,28 @@ import 'package:get_it/get_it.dart';
 
 import '../data/network/auth_interceptor.dart';
 import '../data/network/dio_factory.dart';
+import '../data/repositories/assignment/assignment_repository.dart';
+import '../data/repositories/assignment/assignment_repository_mock.dart';
+import '../data/repositories/assignment/assignment_repository_remote.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/auth_repository_mock.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
+import '../data/repositories/history/history_repository.dart';
+import '../data/repositories/history/history_repository_mock.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
 import '../data/repositories/me/me_repository.dart';
+import '../data/repositories/person/person_repository.dart';
+import '../data/repositories/person/person_repository_mock.dart';
 import '../data/repositories/system/backend_status_repository.dart';
 import '../data/repositories/task/task_repository.dart';
 import '../data/repositories/task/task_repository_mock.dart';
 import '../data/repositories/task/task_repository_remote.dart';
+import '../data/services/api/assignment_api_service.dart';
 import '../data/services/api/auth_api_service.dart';
+import '../data/services/api/history_api_service.dart';
 import '../data/services/api/lookup_api_service.dart';
 import '../data/services/api/me_api_service.dart';
+import '../data/services/api/person_api_service.dart';
 import '../data/services/api/task_api_service.dart';
 import '../data/services/session_store.dart';
 import 'app_config.dart';
@@ -82,6 +92,15 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<MeApiService>(
       () => MeApiService(getIt<Dio>(instanceName: authenticatedClient)),
     )
+    ..registerLazySingleton<AssignmentApiService>(
+      () => AssignmentApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
+    ..registerLazySingleton<PersonApiService>(
+      () => PersonApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
+    ..registerLazySingleton<HistoryApiService>(
+      () => HistoryApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
     ..registerLazySingleton<MeRepository>(
       () => AppConfig.useMocks
           ? MeRepositoryMock(sessionStore: getIt<SessionStore>())
@@ -96,6 +115,21 @@ Future<void> configureDependencies() async {
       () => AppConfig.useMocks
           ? LookupRepositoryMock()
           : LookupRepositoryRemote(api: getIt<LookupApiService>()),
+    )
+    ..registerLazySingleton<AssignmentRepository>(
+      () => AppConfig.useMocks
+          ? AssignmentRepositoryMock()
+          : AssignmentRepositoryRemote(api: getIt<AssignmentApiService>()),
+    )
+    ..registerLazySingleton<PersonRepository>(
+      () => AppConfig.useMocks
+          ? PersonRepositoryMock()
+          : PersonRepositoryRemote(api: getIt<PersonApiService>()),
+    )
+    ..registerLazySingleton<HistoryRepository>(
+      () => AppConfig.useMocks
+          ? HistoryRepositoryMock()
+          : HistoryRepositoryRemote(api: getIt<HistoryApiService>()),
     );
 
   await getIt.allReady();

@@ -17,6 +17,13 @@ abstract final class Routes {
   /// Opened from Perfil, outside the shell; Back returns to it.
   static const String changePassword = '/profile/password';
 
+  /// The quiz of one assignment, opened from Minhas Tarefas. Its argument is
+  /// the assignment id.
+  static const String quiz = '/quiz';
+
+  /// The deployment timeline, opened from the Dashboard; Back returns to it.
+  static const String history = '/history';
+
   // Planned, as the features land:
   // static const String board = '/board';
   // static const String taskDetail = '/task';

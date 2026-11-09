@@ -1,5 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'assignment.dart';
+import 'quiz.dart';
+
 part 'task.freezed.dart';
 
 /// Where a task is in the deployment journey, in Kanban order.
@@ -35,11 +38,22 @@ abstract class Task with _$Task {
 
     /// Scheduled date while open; completion date once trained.
     DateTime? completeAt,
+
+    /// Who the task is assigned to; null when nobody is.
+    TaskAssignee? assignee,
+
+    /// How many questions its quiz has; 0 when it has none.
+    @Default(0) int quizQuestionCount,
+
+    /// How many people it reaches and how many of them passed the quiz.
+    @Default(TaskProgress()) TaskProgress progress,
   }) = _Task;
 
   const Task._();
 
   bool get allStepsDone => steps.isNotEmpty && steps.every((s) => s.done);
+
+  bool get hasQuiz => quizQuestionCount > 0;
 
   /// Whether [username] is responsible for this task. `responsible` is free
   /// text with no link to an account yet, so this matches on the name.
@@ -74,9 +88,23 @@ abstract class TaskDraft with _$TaskDraft {
     @Default(<String>[]) List<String> queues,
     @Default(<TaskStep>[]) List<TaskStep> steps,
     DateTime? scheduledFor,
+
+    /// Who the task should be assigned to; null means nobody.
+    TaskAssignee? assignee,
+
+    /// The quiz to save with the task. On an edit, null leaves the quiz as it
+    /// is; an empty draft removes it.
+    QuizDraft? quiz,
   }) = _TaskDraft;
 
   const TaskDraft._();
+
+  /// Whether saving this draft over [task] changes who it is assigned to.
+  bool changesAssigneeOf(Task task) {
+    final current = task.assignee;
+    if (assignee == null) return current != null;
+    return !assignee!.sameTargetAs(current);
+  }
 
   /// The status a saved draft gets, following the web task form: all steps
   /// done means trained; a task already in training or beyond keeps its

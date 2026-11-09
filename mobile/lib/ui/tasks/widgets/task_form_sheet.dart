@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/models/assignment.dart';
 import '../../../domain/models/lookups.dart';
+import '../../../domain/models/quiz.dart';
 import '../../../domain/models/task.dart';
 import '../../../utils/result.dart';
 import '../../core/error_message.dart';
@@ -9,6 +11,8 @@ import '../../core/themes/app_theme.dart';
 import '../../core/themes/task_colors.dart';
 import '../view_model/lookups_view_model.dart';
 import '../view_model/task_list_view_model.dart';
+import '../view_model/task_progress_view_model.dart';
+import 'quiz_editor.dart';
 import 'task_actions.dart';
 import 'task_card.dart';
 
@@ -49,6 +53,9 @@ class _StepField {
   bool done;
 }
 
+/// Who the form assigns the task to.
+enum _AssignMode { none, user, queue }
+
 class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   late final _name = TextEditingController(text: widget.editing?.name);
   late final _responsible = TextEditingController(
@@ -62,10 +69,60 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   ];
   late DateTime? _scheduledFor = widget.editing?.completeAt;
 
+  late _AssignMode _assignMode = switch (widget.editing?.assignee?.type) {
+    null => _AssignMode.none,
+    AssigneeType.user => _AssignMode.user,
+    AssigneeType.queue => _AssignMode.queue,
+  };
+  late String? _personId = widget.editing?.assignee?.type == AssigneeType.user
+      ? widget.editing?.assignee?.id
+      : null;
+  late String? _queueId = widget.editing?.assignee?.type == AssigneeType.queue
+      ? widget.editing?.assignee?.id
+      : null;
+
+  final List<QuizQuestionField> _questions = [];
+
+  /// Whether the quiz on screen is the one to save. A new task's always is;
+  /// an edited task's only once its saved quiz has loaded.
+  late bool _quizReady = !_editsSavedQuiz;
+
+  /// Whether the user changed the quiz; an edit only sends it then.
+  bool _quizTouched = false;
+
+  /// Someone already answered the saved quiz, so it can't change.
+  QuizDraft? _lockedQuiz;
+
   String? _error;
   bool _saving = false;
 
   bool get _isEditing => widget.editing != null;
+
+  bool get _editsSavedQuiz => widget.editing?.hasQuiz ?? false;
+
+  @override
+  void initState() {
+    super.initState();
+    final editing = widget.editing;
+    if (editing != null && editing.hasQuiz) {
+      // Fill the editor once with the saved quiz
+      ref.listenManual(taskQuizProvider(editing.id), (_, next) {
+        if (_quizReady || !mounted) return;
+        if (next case AsyncData(:final value)) {
+          setState(() {
+            _quizReady = true;
+            if (value.locked) {
+              _lockedQuiz = value.quiz;
+            } else {
+              _questions.addAll(
+                value.quiz.questions.map(QuizQuestionField.fromDraft),
+              );
+            }
+          });
+        }
+      }, fireImmediately: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -74,10 +131,52 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     for (final step in _steps) {
       step.controller.dispose();
     }
+    for (final question in _questions) {
+      question.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> _save(List<Business> businesses) async {
+  /// The assignee the form describes, named from the lookups.
+  TaskAssignee? _assignee(List<Person> people, List<Department> queues) {
+    switch (_assignMode) {
+      case _AssignMode.none:
+        return null;
+      case _AssignMode.user:
+        final id = _personId!;
+        final name = people.where((p) => p.id == id).firstOrNull?.name;
+        return TaskAssignee(
+          type: AssigneeType.user,
+          id: id,
+          name: name ?? widget.editing?.assignee?.name ?? '',
+        );
+      case _AssignMode.queue:
+        final id = _queueId!;
+        final name = queues.where((q) => q.id == id).firstOrNull?.name;
+        return TaskAssignee(
+          type: AssigneeType.queue,
+          id: id,
+          name: name ?? widget.editing?.assignee?.name ?? '',
+        );
+    }
+  }
+
+  QuizDraft get _quizDraft =>
+      QuizDraft(questions: [for (final q in _questions) q.toDraft()]);
+
+  /// What to send as the quiz: on a new task, whatever was written; on an
+  /// edit, only a change, and never over a locked quiz.
+  QuizDraft? get _quizToSave {
+    if (!_isEditing) return _questions.isEmpty ? null : _quizDraft;
+    if (_lockedQuiz != null || !_quizTouched) return null;
+    return _quizDraft;
+  }
+
+  Future<void> _save(
+    List<Business> businesses,
+    List<Person> people,
+    List<Department> departments,
+  ) async {
     // Same checks, same order, as the web task form
     final name = _name.text.trim();
     final String? problem;
@@ -87,8 +186,14 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       problem = 'Selecione uma empresa para a tarefa.';
     } else if (_queues.isEmpty) {
       problem = 'Selecione pelo menos uma fila.';
+    } else if (_assignMode == _AssignMode.user && _personId == null) {
+      problem = 'Selecione o usuário que vai receber a tarefa.';
+    } else if (_assignMode == _AssignMode.queue && _queueId == null) {
+      problem = 'Selecione a fila que vai receber a tarefa.';
+    } else if (!_quizReady) {
+      problem = 'Aguarde o questionário carregar.';
     } else {
-      problem = null;
+      problem = _quizToSave?.problem;
     }
     if (problem != null) {
       setState(() => _error = problem);
@@ -108,6 +213,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             TaskStep(name: step.controller.text.trim(), done: step.done),
       ],
       scheduledFor: _scheduledFor,
+      assignee: _assignee(people, departments),
+      quiz: _quizToSave,
     );
 
     setState(() {
@@ -136,6 +243,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   Widget build(BuildContext context) {
     final businesses = ref.watch(businessesProvider);
     final departments = ref.watch(departmentsProvider);
+    final people = ref.watch(peopleProvider);
     final text = Theme.of(context).textTheme;
 
     return Padding(
@@ -190,6 +298,10 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               decoration: const InputDecoration(labelText: 'Responsável'),
             ),
             const SizedBox(height: 20),
+            Text('Atribuir a', style: text.titleSmall),
+            const SizedBox(height: 8),
+            _buildAssignment(people, departments),
+            const SizedBox(height: 20),
             Text('Filas', style: text.titleSmall),
             const SizedBox(height: 8),
             departments.when(
@@ -219,6 +331,10 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               ),
             ),
             const SizedBox(height: 12),
+            Text('Questionário', style: text.titleSmall),
+            const SizedBox(height: 8),
+            _buildQuiz(),
+            const SizedBox(height: 12),
             _buildSchedule(),
             if (_error case final error?) ...[
               const SizedBox(height: 16),
@@ -234,7 +350,11 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             FilledButton(
               onPressed: _saving
                   ? null
-                  : () => _save(businesses.value ?? const []),
+                  : () => _save(
+                      businesses.value ?? const [],
+                      people.value ?? const [],
+                      departments.value ?? const [],
+                    ),
               style: FilledButton.styleFrom(
                 backgroundColor: TaskColors.purpleHeader,
                 minimumSize: const Size.fromHeight(48),
@@ -252,6 +372,128 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildAssignment(
+    AsyncValue<List<Person>> people,
+    AsyncValue<List<Department>> departments,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<_AssignMode>(
+          segments: const [
+            ButtonSegment(value: _AssignMode.none, label: Text('Ninguém')),
+            ButtonSegment(
+              value: _AssignMode.user,
+              icon: Icon(Icons.person_outline_rounded),
+              label: Text('Usuário'),
+            ),
+            ButtonSegment(
+              value: _AssignMode.queue,
+              icon: Icon(Icons.groups_outlined),
+              label: Text('Fila'),
+            ),
+          ],
+          selected: {_assignMode},
+          showSelectedIcon: false,
+          onSelectionChanged: _saving
+              ? null
+              : (selection) => setState(() => _assignMode = selection.first),
+        ),
+        if (_assignMode == _AssignMode.user) ...[
+          const SizedBox(height: 12),
+          people.when(
+            loading: () => const LinearProgressIndicator(),
+            error: (error, _) => _LookupError(
+              message: 'Não foi possível carregar os usuários.',
+              onRetry: () => ref.invalidate(peopleProvider),
+            ),
+            data: (list) {
+              final offered = [
+                for (final person in list)
+                  // Someone inactive stays listed only if already assigned
+                  if (person.active || person.id == _personId) person,
+              ];
+              return DropdownButtonFormField<String>(
+                key: const ValueKey('assign-person'),
+                initialValue: offered.any((p) => p.id == _personId)
+                    ? _personId
+                    : null,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Usuário'),
+                items: [
+                  for (final person in offered)
+                    DropdownMenuItem(
+                      value: person.id,
+                      child: Text(person.name),
+                    ),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(() => _personId = value),
+              );
+            },
+          ),
+        ],
+        if (_assignMode == _AssignMode.queue) ...[
+          const SizedBox(height: 12),
+          departments.when(
+            loading: () => const LinearProgressIndicator(),
+            error: (error, _) => _LookupError(
+              message: 'Não foi possível carregar as filas.',
+              onRetry: () => ref.invalidate(departmentsProvider),
+            ),
+            data: (list) => DropdownButtonFormField<String>(
+              key: const ValueKey('assign-queue'),
+              initialValue: list.any((q) => q.id == _queueId) ? _queueId : null,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Fila',
+                helperText: 'Todos da fila recebem a tarefa.',
+              ),
+              items: [
+                for (final queue in list)
+                  DropdownMenuItem(value: queue.id, child: Text(queue.name)),
+              ],
+              onChanged: _saving
+                  ? null
+                  : (value) => setState(() {
+                      _queueId = value;
+                      // The queue it goes to is also one it is tagged with
+                      final name = list
+                          .where((q) => q.id == value)
+                          .firstOrNull
+                          ?.name;
+                      if (name != null) _queues.add(name);
+                    }),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildQuiz() {
+    final editing = widget.editing;
+    if (!_quizReady && editing != null) {
+      final saved = ref.watch(taskQuizProvider(editing.id));
+      if (saved case AsyncError()) {
+        return _LookupError(
+          message: 'Não foi possível carregar o questionário.',
+          onRetry: () => ref.invalidate(taskQuizProvider(editing.id)),
+        );
+      }
+      return const LinearProgressIndicator();
+    }
+    if (_lockedQuiz case final locked?) {
+      return LockedQuizSummary(quiz: locked);
+    }
+    return QuizEditor(
+      questions: _questions,
+      enabled: !_saving,
+      onChanged: () => setState(() => _quizTouched = true),
     );
   }
 

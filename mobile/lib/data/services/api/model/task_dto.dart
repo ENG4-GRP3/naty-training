@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../domain/models/assignment.dart';
 import '../../../../domain/models/task.dart';
+import 'assignment_dtos.dart';
 import 'nullable_flexible_date_time_converter.dart';
 import 'task_wire_format.dart';
 
@@ -21,6 +23,9 @@ abstract class TaskDto with _$TaskDto {
     String? department,
     @NullableFlexibleDateTimeConverter() DateTime? createdAt,
     @NullableFlexibleDateTimeConverter() DateTime? completeAt,
+    TaskAssigneeDto? assignee,
+    @Default(0) int quizQuestionCount,
+    TaskProgressDto? progress,
   }) = _TaskDto;
 
   const TaskDto._();
@@ -39,5 +44,8 @@ abstract class TaskDto with _$TaskDto {
     steps: TaskWireFormat.decodeSteps(step),
     createdAt: createdAt,
     completeAt: completeAt,
+    assignee: assignee?.toDomain(),
+    quizQuestionCount: quizQuestionCount,
+    progress: progress?.toDomain() ?? const TaskProgress(),
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../domain/models/assignment.dart';
 import '../../../domain/models/task.dart';
 import '../../core/themes/task_colors.dart';
 import '../../core/themes/task_icons.dart';
@@ -17,6 +18,7 @@ class TaskCard extends StatelessWidget {
     this.onActions,
     this.onToggleStep,
     this.onToggleShowAllSteps,
+    this.onShowProgress,
     this.headerColor = TaskColors.purpleHeader,
     super.key,
   });
@@ -31,6 +33,9 @@ class TaskCard extends StatelessWidget {
   final VoidCallback? onActions;
   final ValueChanged<int>? onToggleStep;
   final VoidCallback? onToggleShowAllSteps;
+
+  /// Opens who the task reaches and how far each of them has got.
+  final VoidCallback? onShowProgress;
   final Color headerColor;
 
   // Fundo das caixas Fixo/Etapas no Figma
@@ -61,6 +66,9 @@ class TaskCard extends StatelessWidget {
           children: [
             // Cabeçalho com Título, Botão de Edição e Seta de Expansão
             _buildHeader(),
+
+            // Para quem a tarefa foi atribuída e quantos já foram aprovados
+            if (task.assignee != null || task.hasQuiz) _buildAssignment(),
 
             // Corpo expansível com filas e checklist de etapas
             if (isExpanded) _buildExpandedBody(),
@@ -128,6 +136,87 @@ class TaskCard extends StatelessWidget {
                 child: SvgPicture.asset(TaskIcons.arrow, width: 6, height: 6),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "Fila Suporte · 2 de 5 aprovados" with a bar, always visible so the
+  /// admin follows progress without opening the card.
+  Widget _buildAssignment() {
+    final assignee = task.assignee;
+    final progress = task.progress;
+    final summary = [
+      if (assignee != null) assignee.label else 'Sem atribuição',
+      if (task.hasQuiz && progress.assigned > 0)
+        '${progress.completed} de ${progress.assigned} '
+            '${progress.assigned == 1 ? 'aprovado' : 'aprovados'}'
+      else if (task.hasQuiz)
+        'Questionário com ${task.quizQuestionCount} '
+            '${task.quizQuestionCount == 1 ? 'pergunta' : 'perguntas'}',
+    ].join(' · ');
+
+    return Material(
+      color: Colors.white,
+      child: InkWell(
+        onTap: assignee == null ? null : onShowProgress,
+        child: Semantics(
+          button: assignee != null && onShowProgress != null,
+          label: assignee != null && onShowProgress != null
+              ? 'Ver progresso: $summary'
+              : null,
+          excludeSemantics: assignee != null && onShowProgress != null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      switch (assignee?.type) {
+                        AssigneeType.queue => Icons.groups_outlined,
+                        AssigneeType.user => Icons.person_outline_rounded,
+                        null => Icons.quiz_outlined,
+                      },
+                      size: 16,
+                      color: TaskColors.purpleHeader,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        summary,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: TaskColors.textDark,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (assignee != null && onShowProgress != null)
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: TaskColors.textMuted,
+                      ),
+                  ],
+                ),
+                if (task.hasQuiz && progress.assigned > 0) ...[
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress.fraction,
+                      minHeight: 6,
+                      backgroundColor: TaskColors.borderSubtle,
+                      color: TaskColors.purpleHeader,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
