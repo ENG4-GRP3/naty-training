@@ -37,13 +37,40 @@ void main() {
     await tester.enterText(passwordField, password);
   }
 
-  testWidgets('shows the welcome panel and both fields', (tester) async {
+  testWidgets('shows the branded login fields and sign-in options', (
+    tester,
+  ) async {
     await pumpLogin(tester);
 
-    expect(find.text('Seja Bem Vindo!'), findsOneWidget);
     expect(find.text('Usuário'), findsOneWidget);
     expect(find.text('Senha'), findsOneWidget);
+    expect(find.text('Esqueci a senha'), findsOneWidget);
+    expect(find.text('ou'), findsOneWidget);
+    expect(find.text('Entrar com o Google'), findsOneWidget);
     expect(find.text('Entrar'), findsOneWidget);
+  });
+
+  testWidgets('password recovery has a large centered tap target', (
+    tester,
+  ) async {
+    await pumpLogin(tester);
+
+    final recoveryButton = find.ancestor(
+      of: find.text('Esqueci a senha'),
+      matching: find.byType(TextButton),
+    );
+    final buttonRect = tester.getRect(recoveryButton);
+    final passwordFieldRect = tester.getRect(passwordField);
+
+    expect(buttonRect.height, greaterThanOrEqualTo(48));
+    expect(
+      (buttonRect.center.dy - passwordFieldRect.center.dy).abs(),
+      lessThanOrEqualTo(4),
+    );
+
+    await tester.tap(recoveryButton);
+    await tester.pump();
+    expect(authRepository.signInCount, 0);
   });
 
   testWidgets('submitting empty fields asks for both', (tester) async {
