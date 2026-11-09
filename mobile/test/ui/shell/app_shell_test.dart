@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/providers.dart';
 import 'package:training/data/repositories/lookup/lookup_repository.dart';
+import 'package:training/data/repositories/settings/settings_repository.dart';
 import 'package:training/domain/models/profile.dart';
 import 'package:training/domain/models/user_role.dart';
 import 'package:training/routing/app_router.dart';
@@ -34,6 +35,9 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
+          settingsRepositoryProvider.overrideWithValue(
+            SettingsRepositoryMemory(),
+          ),
           taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
           meRepositoryProvider.overrideWithValue(
             FakeMeRepository(

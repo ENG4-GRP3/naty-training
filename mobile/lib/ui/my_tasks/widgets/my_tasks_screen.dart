@@ -111,7 +111,7 @@ class _AssignmentCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
-        color: TaskColors.cardBackground,
+        color: TaskColors.of(context).cardBackground,
         borderRadius: BorderRadius.circular(10),
         boxShadow: const [
           BoxShadow(
@@ -172,9 +172,9 @@ class _AssignmentCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             assignment.businessName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: TaskColors.textDark,
+                              color: TaskColors.of(context).textDark,
                             ),
                           ),
                         ),
@@ -184,9 +184,9 @@ class _AssignmentCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       _quizLine,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: TaskColors.textMuted,
+                        color: TaskColors.of(context).textMuted,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -201,9 +201,9 @@ class _AssignmentCard extends StatelessWidget {
                                   ' em ${formatTaskDate(date)}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: Color(0xFF9CA3AF),
+                                    color: TaskColors.of(context).textSubtle,
                                   ),
                                 ),
                         ),

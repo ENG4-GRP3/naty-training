@@ -3,16 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../domain/models/profile.dart';
+import '../../../domain/models/theme_preference.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/result.dart';
 import '../../core/error_message.dart';
+import '../../core/themes/profile_colors.dart';
 import '../../core/user_role_label.dart';
+import '../../core/view_model/theme_view_model.dart';
 import '../view_model/profile_view_model.dart';
 
-const _bgColor = Color(0xFFE6E3FF);
 const _primary = Color(0xFF7B61E8);
-const _navy = Color(0xFF1B1464);
-const _lineColor = Color(0xFF8A8A8A);
 
 /// Aba Perfil: dados do usuário logado, com nome, telefone e email editáveis.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -79,7 +79,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final profile = ref.watch(profileProvider);
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: ProfileColors.of(context).background,
       body: SafeArea(
         child: profile.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -100,7 +100,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       style: GoogleFonts.poppins(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF3A3A4A),
+                        color: ProfileColors.of(context).heading,
                       ),
                     ),
                   ),
@@ -145,8 +145,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: ProfileColors.of(context).card,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
@@ -178,8 +178,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onPressed: () =>
                     Navigator.of(context).pushNamed(Routes.changePassword),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: _navy,
-                  side: const BorderSide(color: _navy, width: 1),
+                  foregroundColor: ProfileColors.of(context).navy,
+                  side: BorderSide(
+                    color: ProfileColors.of(context).navy,
+                    width: 1,
+                  ),
                   shape: const RoundedRectangleBorder(),
                   minimumSize: const Size(0, 32),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -199,11 +202,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 14),
             _sectionTitle('Status'),
             _infoRow('Situação:', profile.active ? 'Ativo' : 'Inativo'),
+            const SizedBox(height: 14),
+            _sectionTitle('Aparência'),
+            _buildThemePicker(),
             const SizedBox(height: 24),
             Center(
               child: TextButton.icon(
                 onPressed: () => ref.read(profileProvider.notifier).signOut(),
-                style: TextButton.styleFrom(foregroundColor: _navy),
+                style: TextButton.styleFrom(
+                  foregroundColor: ProfileColors.of(context).navy,
+                ),
                 icon: const Icon(Icons.logout_rounded, size: 18),
                 label: Text('Sair', style: GoogleFonts.poppins(fontSize: 13)),
               ),
@@ -229,8 +237,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         height: 124,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: const Color(0xFFD9D6F5),
-          border: Border.all(color: Colors.white, width: 4),
+          color: ProfileColors.of(context).avatarFill,
+          border: Border.all(color: ProfileColors.of(context).card, width: 4),
           boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
         ),
         alignment: Alignment.center,
@@ -264,14 +272,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 textCapitalization: TextCapitalization.words,
                 style: GoogleFonts.poppins(
                   fontSize: 20,
-                  color: const Color(0xFF2E2E3A),
+                  color: ProfileColors.of(context).strong,
                 ),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(vertical: 4),
                   enabledBorder: UnderlineInputBorder(
                     borderSide: BorderSide(
-                      color: Color(0xFF2E2E3A),
+                      color: ProfileColors.of(context).strong,
                       width: 1.5,
                     ),
                   ),
@@ -303,11 +311,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             text,
             style: GoogleFonts.poppins(
               fontSize: 15,
-              color: const Color(0xFF555566),
+              color: ProfileColors.of(context).section,
             ),
           ),
           const SizedBox(height: 2),
-          const Divider(height: 1, thickness: 1.2, color: _lineColor),
+          Divider(
+            height: 1,
+            thickness: 1.2,
+            color: ProfileColors.of(context).line,
+          ),
         ],
       ),
     );
@@ -317,8 +329,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Container(
       width: 14,
       height: 14,
-      decoration: const BoxDecoration(
-        color: Color(0xFF3A3A4A),
+      decoration: BoxDecoration(
+        color: ProfileColors.of(context).editBadge,
         shape: BoxShape.circle,
       ),
       child: const Icon(Icons.edit, size: 8, color: Colors.white),
@@ -332,7 +344,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         label,
         style: GoogleFonts.poppins(
           fontSize: 9.5,
-          color: const Color(0xFF333344),
+          color: ProfileColors.of(context).label,
         ),
       ),
     );
@@ -348,16 +360,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Expanded(
             child: Container(
               padding: const EdgeInsets.only(left: 14, bottom: 2),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: _lineColor, width: 0.8),
+                  bottom: BorderSide(
+                    color: ProfileColors.of(context).line,
+                    width: 0.8,
+                  ),
                 ),
               ),
               child: Text(
                 value ?? 'Não Informado',
                 style: GoogleFonts.poppins(
                   fontSize: 8.5,
-                  color: const Color(0xFF777788),
+                  color: ProfileColors.of(context).value,
                 ),
               ),
             ),
@@ -387,22 +402,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               keyboardType: keyboard,
               style: GoogleFonts.poppins(
                 fontSize: 10,
-                color: const Color(0xFF555566),
+                color: ProfileColors.of(context).section,
               ),
               decoration: InputDecoration(
                 isDense: true,
                 hintText: hint,
                 hintStyle: GoogleFonts.poppins(
                   fontSize: 9,
-                  color: const Color(0xFFB0B0BC),
+                  color: ProfileColors.of(context).hint,
                 ),
                 contentPadding: const EdgeInsets.only(
                   left: 14,
                   top: 6,
                   bottom: 4,
                 ),
-                enabledBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: _lineColor, width: 0.8),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: ProfileColors.of(context).line,
+                    width: 0.8,
+                  ),
                 ),
                 focusedBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: _primary, width: 1.2),
@@ -417,6 +435,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildThemePicker() {
+    final current = ref.watch(themePreferenceProvider);
+    final colors = ProfileColors.of(context);
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final (preference, label) in const [
+          (ThemePreference.system, 'Sistema'),
+          (ThemePreference.light, 'Claro'),
+          (ThemePreference.dark, 'Escuro'),
+        ])
+          ChoiceChip(
+            label: Text(label, style: GoogleFonts.poppins(fontSize: 11)),
+            selected: current == preference,
+            showCheckmark: false,
+            backgroundColor: colors.card,
+            selectedColor: _primary,
+            labelStyle: TextStyle(
+              color: current == preference ? Colors.white : colors.label,
+            ),
+            side: BorderSide(color: colors.line),
+            onSelected: (_) =>
+                ref.read(themePreferenceProvider.notifier).select(preference),
+          ),
+      ],
     );
   }
 

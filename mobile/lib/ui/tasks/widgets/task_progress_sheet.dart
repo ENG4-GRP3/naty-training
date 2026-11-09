@@ -11,16 +11,17 @@ import 'task_card.dart';
 
 /// Who [task] reaches and how far each of them has got with its quiz.
 Future<void> showTaskProgress(BuildContext context, Task task) {
+  final theme = AppTheme.of(context);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppTheme.light.colorScheme.surface,
+    backgroundColor: theme.colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
     builder: (_) => Theme(
-      data: AppTheme.light,
+      data: theme,
       child: TaskProgressSheet(task: task),
     ),
   );
@@ -55,14 +56,18 @@ class TaskProgressSheet extends ConsumerWidget {
               task.name,
               if (task.assignee case final assignee?) assignee.label,
             ].join(' · '),
-            style: text.bodyMedium?.copyWith(color: TaskColors.textMuted),
+            style: text.bodyMedium?.copyWith(
+              color: TaskColors.of(context).textMuted,
+            ),
           ),
           if (!task.hasQuiz) ...[
             const SizedBox(height: 12),
             Text(
               'Esta tarefa não tem questionário, então ninguém a conclui '
               'sozinho: ela avança pelo quadro.',
-              style: text.bodySmall?.copyWith(color: TaskColors.textMuted),
+              style: text.bodySmall?.copyWith(
+                color: TaskColors.of(context).textMuted,
+              ),
             ),
           ],
           const SizedBox(height: 16),
@@ -132,7 +137,7 @@ class _ProgressRow extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundColor: TaskColors.background,
+            backgroundColor: TaskColors.of(context).background,
             child: Text(
               row.personName.isEmpty ? '?' : row.personName[0].toUpperCase(),
               style: const TextStyle(color: TaskColors.purpleHeader),
@@ -146,7 +151,9 @@ class _ProgressRow extends StatelessWidget {
                 Text(row.personName, style: text.bodyLarge),
                 Text(
                   details,
-                  style: text.bodySmall?.copyWith(color: TaskColors.textMuted),
+                  style: text.bodySmall?.copyWith(
+                    color: TaskColors.of(context).textMuted,
+                  ),
                 ),
               ],
             ),

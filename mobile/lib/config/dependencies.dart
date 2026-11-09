@@ -15,6 +15,7 @@ import '../data/repositories/lookup/lookup_repository.dart';
 import '../data/repositories/me/me_repository.dart';
 import '../data/repositories/person/person_repository.dart';
 import '../data/repositories/person/person_repository_mock.dart';
+import '../data/repositories/settings/settings_repository.dart';
 import '../data/repositories/system/backend_status_repository.dart';
 import '../data/repositories/task/task_repository.dart';
 import '../data/repositories/task/task_repository_mock.dart';
@@ -52,6 +53,12 @@ Future<void> configureDependencies() async {
       final store = SecureSessionStore();
       await store.restore();
       return store;
+    })
+    // Loaded before the first frame, so the app never flashes the wrong theme
+    ..registerSingletonAsync<SettingsRepository>(() async {
+      final settings = SettingsRepositoryLocal();
+      await settings.restore();
+      return settings;
     })
     ..registerLazySingleton<Dio>(DioFactory.create, instanceName: plainClient)
     ..registerLazySingleton<AuthApiService>(

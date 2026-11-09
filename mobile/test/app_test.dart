@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:training/app.dart';
 import 'package:training/config/providers.dart';
 import 'package:training/data/repositories/lookup/lookup_repository.dart';
+import 'package:training/data/repositories/settings/settings_repository.dart';
+import 'package:training/domain/models/theme_preference.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/routing/routes.dart';
 import 'package:training/ui/core/ui/app_navigation_bar.dart';
@@ -14,8 +16,12 @@ import 'support/fakes.dart';
 
 void main() {
   late FakeAuthRepository authRepository;
+  late SettingsRepositoryMemory settings;
 
-  setUp(() => authRepository = FakeAuthRepository());
+  setUp(() {
+    authRepository = FakeAuthRepository();
+    settings = SettingsRepositoryMemory();
+  });
   tearDown(() => authRepository.dispose());
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -23,6 +29,7 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
+          settingsRepositoryProvider.overrideWithValue(settings),
           taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
           meRepositoryProvider.overrideWithValue(FakeMeRepository()),
           lookupRepositoryProvider.overrideWithValue(
@@ -90,6 +97,14 @@ void main() {
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(AppShell), findsNothing);
     expect(authRepository.currentSession, isNull);
+  });
+
+  testWidgets('opens on the theme saved by the last launch', (tester) async {
+    settings.themePreference = ThemePreference.dark;
+    await pumpApp(tester);
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
   });
 
   testWidgets('an unknown route lands on the fallback screen', (tester) async {

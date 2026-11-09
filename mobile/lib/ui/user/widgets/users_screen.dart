@@ -5,12 +5,12 @@ import '../../../config/providers.dart';
 import '../../../domain/models/person.dart';
 import '../../../domain/models/user_role.dart';
 import '../../core/error_message.dart';
+import '../../core/themes/profile_colors.dart';
 import '../../core/themes/task_colors.dart';
 import '../../core/user_role_label.dart';
 import '../view_model/users_view_model.dart';
 import 'user_form_sheet.dart';
 
-const _bgColor = Color(0xFFE6E3FF);
 const _primary = Color(0xFF7B61E8);
 const _blue = Color(0xFF4FB3E8);
 const _green = Color(0xFF3FBF3F);
@@ -45,7 +45,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     final active = people.where((p) => p.active).length;
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: ProfileColors.of(context).background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,7 +56,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                 'Usuários',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF3A3A4A),
+                  color: ProfileColors.of(context).heading,
                 ),
               ),
             ),
@@ -110,8 +110,8 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 14),
                 padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: ProfileColors.of(context).card,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
                 child: Column(
@@ -195,7 +195,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
               Text(
                 text,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: TaskColors.textMuted),
+                style: TextStyle(color: TaskColors.of(context).textMuted),
               ),
               if (onRetry != null)
                 TextButton(
@@ -349,10 +349,10 @@ class _PersonTile extends StatelessWidget {
                         child: Text(
                           person.name,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF3A3A4A),
+                            color: ProfileColors.of(context).heading,
                           ),
                         ),
                       ),
@@ -362,9 +362,9 @@ class _PersonTile extends StatelessWidget {
                   if (contact.isNotEmpty)
                     Text(
                       contact,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: TaskColors.textMuted,
+                        color: TaskColors.of(context).textMuted,
                       ),
                     ),
                   const SizedBox(height: 6),

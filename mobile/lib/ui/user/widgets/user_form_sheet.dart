@@ -15,16 +15,17 @@ import '../view_model/users_view_model.dart';
 
 /// Opens the user form: empty for a new person, filled when [editing].
 Future<void> showUserForm(BuildContext context, {Person? editing}) {
+  final theme = AppTheme.of(context);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppTheme.light.colorScheme.surface,
+    backgroundColor: theme.colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
     builder: (_) => Theme(
-      data: AppTheme.light,
+      data: theme,
       child: UserFormSheet(editing: editing),
     ),
   );
@@ -258,7 +259,9 @@ class _UserFormSheetState extends ConsumerState<UserFormSheet> {
               const SizedBox(height: 4),
               Text(
                 'Tarefas atribuídas a uma fila chegam a todos os seus membros.',
-                style: text.bodySmall?.copyWith(color: TaskColors.textMuted),
+                style: text.bodySmall?.copyWith(
+                  color: TaskColors.of(context).textMuted,
+                ),
               ),
             ],
             if (_error case final error?) ...[

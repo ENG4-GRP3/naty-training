@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../domain/models/assignment.dart';
 import '../../../domain/models/lookups.dart';
@@ -9,28 +10,25 @@ import '../../../utils/result.dart';
 import '../../core/error_message.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/themes/task_colors.dart';
+import '../../core/themes/task_icons.dart';
 import '../view_model/lookups_view_model.dart';
 import '../view_model/task_list_view_model.dart';
 import '../view_model/task_progress_view_model.dart';
 import 'quiz_editor.dart';
 import 'task_actions.dart';
 import 'task_card.dart';
+import 'task_form_parts.dart';
 
 /// Opens the task form: empty for a new task, filled when [editing].
 ///
-/// Always on the light palette of the Tarefas screens, even when opened from
-/// the dark Dashboard.
+/// On the app's light or dark theme, not the Dashboard's, even when opened
+/// from there.
 Future<void> showTaskForm(BuildContext context, {Task? editing}) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: AppTheme.light.colorScheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-    ),
+  final theme = AppTheme.of(context);
+  return showTaskFormSheet<void>(
+    context,
     builder: (_) => Theme(
-      data: AppTheme.light,
+      data: theme,
       child: TaskFormSheet(editing: editing),
     ),
   );
@@ -244,132 +242,104 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     final businesses = ref.watch(businessesProvider);
     final departments = ref.watch(departmentsProvider);
     final people = ref.watch(peopleProvider);
-    final text = Theme.of(context).textTheme;
 
-    return Padding(
-      // Keeps the focused field above the keyboard
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              _isEditing ? 'Editar tarefa' : 'Nova tarefa',
-              style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+    return TaskFormFrame(
+      title: _isEditing ? 'Editar tarefa' : 'Tarefas',
+      onSave: _saving
+          ? null
+          : () => _save(
+              businesses.value ?? const [],
+              people.value ?? const [],
+              departments.value ?? const [],
             ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _name,
-              enabled: !_saving,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Nome da tarefa'),
+      child: TaskFormCard(
+        titleController: _name,
+        titleHint: 'Nome da tarefa',
+        enabled: !_saving,
+        children: [
+          if (_error case final error?) TaskFormError(error),
+          const TaskFormLabel('Responsável'),
+          TaskFormField(
+            controller: _responsible,
+            hint: 'Quem vai treinar',
+            textCapitalization: TextCapitalization.words,
+            enabled: !_saving,
+          ),
+          const TaskFormLabel('Empresa'),
+          businesses.when(
+            loading: () => const LinearProgressIndicator(),
+            error: (error, _) => _LookupError(
+              message: 'Não foi possível carregar as empresas.',
+              onRetry: () => ref.invalidate(businessesProvider),
             ),
-            const SizedBox(height: 16),
-            businesses.when(
-              loading: () => const LinearProgressIndicator(),
-              error: (error, _) => _LookupError(
-                message: 'Não foi possível carregar as empresas.',
-                onRetry: () => ref.invalidate(businessesProvider),
-              ),
-              data: (list) => DropdownButtonFormField<String>(
-                initialValue: list.any((b) => b.id == _businessId)
-                    ? _businessId
-                    : null,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Empresa'),
-                items: [
-                  for (final business in list)
-                    DropdownMenuItem(
-                      value: business.id,
-                      child: Text(business.name),
-                    ),
-                ],
-                onChanged: _saving
-                    ? null
-                    : (value) => setState(() => _businessId = value),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _responsible,
-              enabled: !_saving,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Responsável'),
-            ),
-            const SizedBox(height: 20),
-            Text('Atribuir a', style: text.titleSmall),
-            const SizedBox(height: 8),
-            _buildAssignment(people, departments),
-            const SizedBox(height: 20),
-            Text('Filas', style: text.titleSmall),
-            const SizedBox(height: 8),
-            departments.when(
-              loading: () => const LinearProgressIndicator(),
-              error: (error, _) => _LookupError(
-                message: 'Não foi possível carregar as filas.',
-                onRetry: () => ref.invalidate(departmentsProvider),
-              ),
-              data: (list) => _buildQueues({
-                for (final department in list) department.name,
-                // A queue removed since the task was saved stays selectable
-                ..._queues,
-              }),
-            ),
-            const SizedBox(height: 20),
-            Text('Etapas', style: text.titleSmall),
-            const SizedBox(height: 4),
-            for (final step in _steps) _buildStepRow(step),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: _saving
-                    ? null
-                    : () => setState(() => _steps.add(_StepField(''))),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Adicionar etapa'),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text('Questionário', style: text.titleSmall),
-            const SizedBox(height: 8),
-            _buildQuiz(),
-            const SizedBox(height: 12),
-            _buildSchedule(),
-            if (_error case final error?) ...[
-              const SizedBox(height: 16),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  error,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-            ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _saving
+            data: _buildBusiness,
+          ),
+          const TaskFormLabel('Atribuir a'),
+          _buildAssignment(people, departments),
+          const TaskFormLabel('Etapas'),
+          TaskFormListBox(
+            emptyText: 'Nenhuma etapa.',
+            children: [for (final step in _steps) _buildStepRow(step)],
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: TaskFormAddButton(
+              onTap: _saving
                   ? null
-                  : () => _save(
-                      businesses.value ?? const [],
-                      people.value ?? const [],
-                      departments.value ?? const [],
-                    ),
-              style: FilledButton.styleFrom(
-                backgroundColor: TaskColors.purpleHeader,
-                minimumSize: const Size.fromHeight(48),
-              ),
-              child: _saving
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(_isEditing ? 'Salvar alterações' : 'Criar tarefa'),
+                  : () => setState(() => _steps.add(_StepField(''))),
             ),
+          ),
+          const TaskFormLabel('Questionário'),
+          _buildQuiz(),
+          const TaskFormLabel('Agendamento'),
+          _buildSchedule(),
+          const SizedBox(height: 28),
+          const TaskFormGradientTitle('Filas'),
+          const TaskFormLabel('Disponíveis'),
+          departments.when(
+            loading: () => const LinearProgressIndicator(),
+            error: (error, _) => _LookupError(
+              message: 'Não foi possível carregar as filas.',
+              onRetry: () => ref.invalidate(departmentsProvider),
+            ),
+            data: (list) => _buildQueues({
+              for (final department in list) department.name,
+              // A queue removed since the task was saved stays selectable
+              ..._queues,
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBusiness(List<Business> list) {
+    // DropdownButton drops the theme font unless the style starts from it
+    final style = Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: 13,
+      color: TaskColors.of(context).formText,
+    );
+    return TaskFormBox(
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: list.any((b) => b.id == _businessId) ? _businessId : null,
+          isExpanded: true,
+          isDense: true,
+          focusColor: Colors.transparent,
+          dropdownColor: TaskColors.of(context).cardBackground,
+          borderRadius: BorderRadius.circular(14),
+          hint: Text(
+            'Empresa atendida',
+            style: style.copyWith(color: TaskColors.of(context).formHint),
+          ),
+          style: style,
+          items: [
+            for (final business in list)
+              DropdownMenuItem(value: business.id, child: Text(business.name)),
           ],
+          onChanged: _saving
+              ? null
+              : (value) => setState(() => _businessId = value),
         ),
       ),
     );
@@ -499,90 +469,73 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
 
   Widget _buildQueues(Set<String> names) {
     final sorted = names.toList()..sort();
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
+    return TaskFormListBox(
+      emptyText: 'Nenhuma fila cadastrada.',
       children: [
         for (final name in sorted)
-          FilterChip(
-            label: Text(name),
-            selected: _queues.contains(name),
-            selectedColor: TaskColors.queue(name).withAlpha(60),
-            onSelected: _saving
-                ? null
-                : (selected) => setState(() {
-                    selected ? _queues.add(name) : _queues.remove(name);
-                  }),
+          TaskFormListRow(
+            text: name,
+            textColor: TaskColors.of(context).queueText(name),
+            checked: _queues.contains(name),
+            enabled: !_saving,
+            onToggle: () => setState(() {
+              if (!_queues.remove(name)) _queues.add(name);
+            }),
           ),
       ],
     );
   }
 
   Widget _buildStepRow(_StepField step) {
-    return Row(
-      children: [
-        Checkbox(
-          value: step.done,
-          onChanged: _saving
-              ? null
-              : (value) => setState(() => step.done = value ?? false),
-        ),
-        Expanded(
-          child: TextField(
-            controller: step.controller,
-            enabled: !_saving,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              hintText: 'Ex.: Ensinar a cadastrar',
-              isDense: true,
-            ),
-          ),
-        ),
-        IconButton(
-          tooltip: 'Remover etapa',
-          onPressed: _saving
-              ? null
-              : () => setState(() {
-                  _steps.remove(step);
-                  step.controller.dispose();
-                }),
-          icon: const Icon(Icons.close_rounded),
-        ),
-      ],
+    return TaskFormListRow(
+      key: ObjectKey(step),
+      controller: step.controller,
+      hint: 'Ex.: Ensinar a cadastrar',
+      checked: step.done,
+      enabled: !_saving,
+      onToggle: () => setState(() => step.done = !step.done),
+      onRemove: () => setState(() {
+        _steps.remove(step);
+        step.controller.dispose();
+      }),
     );
   }
 
   Widget _buildSchedule() {
     final date = _scheduledFor;
-    return Row(
-      children: [
-        const Icon(Icons.event_rounded, color: TaskColors.textMuted),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            date == null
-                ? 'Sem data agendada'
-                : 'Agendado para ${formatTaskDate(date)}',
+    return TaskFormBox(
+      onTap: _saving
+          ? null
+          : () async {
+              final picked = await pickTrainingDate(context, initial: date);
+              if (picked != null) setState(() => _scheduledFor = picked);
+            },
+      child: Row(
+        children: [
+          SvgPicture.asset(TaskIcons.calendar, width: 14, height: 14),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              date == null
+                  ? 'Sem data agendada'
+                  : 'Agendado para ${formatTaskDate(date)}',
+            ),
           ),
-        ),
-        if (date != null)
-          IconButton(
-            tooltip: 'Remover data',
-            onPressed: _saving
-                ? null
-                : () => setState(() => _scheduledFor = null),
-            icon: const Icon(Icons.close_rounded),
-          ),
-        TextButton(
-          onPressed: _saving
-              ? null
-              : () async {
-                  final picked = await pickTrainingDate(context, initial: date);
-                  if (picked != null) setState(() => _scheduledFor = picked);
-                },
-          child: Text(date == null ? 'Agendar' : 'Alterar'),
-        ),
-      ],
+          if (date != null)
+            IconButton(
+              tooltip: 'Remover data',
+              visualDensity: VisualDensity.compact,
+              onPressed: _saving
+                  ? null
+                  : () => setState(() => _scheduledFor = null),
+              icon: Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: TaskColors.of(context).formHint,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
