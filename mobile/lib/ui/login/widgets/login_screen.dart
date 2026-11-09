@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../routing/routes.dart';
 import '../../core/themes/app_images.dart';
@@ -53,17 +54,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(loginViewModelProvider);
 
-    // Light background and no AppBar: ask for dark status bar icons
+    // Dark gradient and no AppBar: ask for light status bar icons
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: LoginColors.background,
         body: DecoratedBox(
           decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppImages.loginBackground),
-              fit: BoxFit.cover,
-            ),
+            gradient: LoginColors.backgroundGradient,
           ),
           child: SafeArea(
             child: LayoutBuilder(
@@ -174,9 +172,72 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
+            const _GoogleSignInButton(),
+            const SizedBox(height: 12),
             _SubmitButton(loading: state.isSubmitting, onPressed: _submit),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.center,
+              child: TextButton(
+                onPressed: () {},
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+                child: const Text('Esqueci a minha senha'),
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GoogleSignInButton extends StatelessWidget {
+  const _GoogleSignInButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Entrar com o Google',
+      child: Material(
+        color: Colors.white,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () {},
+          child: SizedBox(
+            height: 42,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SvgPicture.asset(
+                  'assets/icons/google_logo.svg',
+                  width: 20,
+                  height: 20,
+                  excludeFromSemantics: true,
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'Entrar com o Google',
+                  style: TextStyle(
+                    color: Color(0xFF3C4043),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
