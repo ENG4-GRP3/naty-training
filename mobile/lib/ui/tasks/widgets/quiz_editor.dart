@@ -78,7 +78,9 @@ class QuizEditor extends StatelessWidget {
           Text(
             'Sem questionário. Com um, quem recebe a tarefa precisa acertar '
             'mais de $quizPassPercent% para concluí-la.',
-            style: text.bodySmall?.copyWith(color: TaskColors.textMuted),
+            style: text.bodySmall?.copyWith(
+              color: TaskColors.of(context).textMuted,
+            ),
           ),
         for (var i = 0; i < questions.length; i++)
           _QuestionCard(
@@ -141,11 +143,11 @@ class _QuestionCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
+      color: TaskColors.of(context).cardBackground,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: TaskColors.borderSubtle),
+        side: BorderSide(color: TaskColors.of(context).borderSubtle),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
@@ -189,7 +191,9 @@ class _QuestionCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Alternativas: marque a correta',
-              style: text.bodySmall?.copyWith(color: TaskColors.textMuted),
+              style: text.bodySmall?.copyWith(
+                color: TaskColors.of(context).textMuted,
+              ),
             ),
             RadioGroup<int>(
               groupValue: question.correctIndex,
@@ -261,16 +265,18 @@ class LockedQuizSummary extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.lock_outline_rounded,
               size: 18,
-              color: TaskColors.textMuted,
+              color: TaskColors.of(context).textMuted,
             ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 'Já respondido; não pode ser alterado.',
-                style: text.bodySmall?.copyWith(color: TaskColors.textMuted),
+                style: text.bodySmall?.copyWith(
+                  color: TaskColors.of(context).textMuted,
+                ),
               ),
             ),
           ],
@@ -293,7 +299,7 @@ class LockedQuizSummary extends StatelessWidget {
                     size: 16,
                     color: option.correct
                         ? TaskColors.purpleHeader
-                        : TaskColors.textMuted,
+                        : TaskColors.of(context).textMuted,
                   ),
                   const SizedBox(width: 6),
                   Expanded(child: Text(option.text, style: text.bodySmall)),

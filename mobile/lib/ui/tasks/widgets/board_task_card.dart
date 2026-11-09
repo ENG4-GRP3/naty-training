@@ -78,7 +78,10 @@ class BoardMessage extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: TaskColors.textMuted, fontSize: 13),
+            style: TextStyle(
+              color: TaskColors.of(context).textMuted,
+              fontSize: 13,
+            ),
           ),
           if (actionLabel != null) ...[
             const SizedBox(height: 8),

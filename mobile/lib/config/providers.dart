@@ -6,6 +6,7 @@ import '../data/repositories/history/history_repository.dart';
 import '../data/repositories/person/person_repository.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
 import '../data/repositories/me/me_repository.dart';
+import '../data/repositories/settings/settings_repository.dart';
 import '../data/repositories/system/backend_status_repository.dart';
 import '../data/repositories/task/task_repository.dart';
 import '../domain/models/session.dart';
@@ -47,6 +48,10 @@ final personRepositoryProvider = Provider<PersonRepository>(
 
 final historyRepositoryProvider = Provider<HistoryRepository>(
   (ref) => getIt<HistoryRepository>(),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => getIt<SettingsRepository>(),
 );
 
 /// The active session, kept in sync with the repository's stream.

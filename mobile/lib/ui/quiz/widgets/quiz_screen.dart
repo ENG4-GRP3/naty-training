@@ -21,9 +21,9 @@ class QuizScreen extends ConsumerWidget {
     final quiz = ref.watch(provider);
 
     return Scaffold(
-      backgroundColor: TaskColors.background,
+      backgroundColor: TaskColors.of(context).background,
       appBar: AppBar(
-        backgroundColor: TaskColors.background,
+        backgroundColor: TaskColors.of(context).background,
         title: Text(quiz.value?.quiz.taskName ?? 'Questionário'),
       ),
       body: SafeArea(
@@ -79,7 +79,9 @@ class _QuestionView extends ConsumerWidget {
             children: [
               Text(
                 'Pergunta $number de ${state.questionCount}',
-                style: text.labelLarge?.copyWith(color: TaskColors.textMuted),
+                style: text.labelLarge?.copyWith(
+                  color: TaskColors.of(context).textMuted,
+                ),
               ),
               const SizedBox(height: 8),
               ClipRRect(
@@ -87,7 +89,7 @@ class _QuestionView extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: number / state.questionCount,
                   minHeight: 6,
-                  backgroundColor: Colors.white,
+                  backgroundColor: TaskColors.of(context).cardBackground,
                   color: TaskColors.purpleHeader,
                 ),
               ),
@@ -117,13 +119,13 @@ class _QuestionView extends ConsumerWidget {
                           value: option.id,
                           enabled: !state.isSubmitting,
                           title: Text(option.text),
-                          tileColor: Colors.white,
+                          tileColor: TaskColors.of(context).cardBackground,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: BorderSide(
                               color: state.currentAnswer == option.id
                                   ? TaskColors.purpleHeader
-                                  : TaskColors.borderSubtle,
+                                  : TaskColors.of(context).borderSubtle,
                             ),
                           ),
                         ),
@@ -261,7 +263,9 @@ class _ResultView extends StatelessWidget {
               : 'É preciso acertar mais de ${result.passPercent}%. '
                     'Revise as perguntas marcadas e tente de novo.',
           textAlign: TextAlign.center,
-          style: text.bodyMedium?.copyWith(color: TaskColors.textMuted),
+          style: text.bodyMedium?.copyWith(
+            color: TaskColors.of(context).textMuted,
+          ),
         ),
         const SizedBox(height: 20),
         for (var i = 0; i < state.quiz.questions.length; i++)
@@ -308,7 +312,7 @@ class _QuestionOutcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final ok = correct ?? false;
     return Card(
-      color: Colors.white,
+      color: TaskColors.of(context).cardBackground,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
