@@ -9,4 +9,6 @@ import com.naty.training.models.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
+
+    User findByEmail(String email);
 }

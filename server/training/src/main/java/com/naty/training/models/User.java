@@ -13,13 +13,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "\"person\"")
+@Table(name = "person")
 public class User implements Serializable {
 
     private static final long serialVersionUID = 1;
 
     @Id
-    @Column(name = "idUser", nullable = false)
+    @Column(name = "id_user", nullable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
@@ -157,5 +157,14 @@ public class User implements Serializable {
             return false;
         return true;
     }
+
+    public User orElseThrow(Object object) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'orElseThrow'");
+    }
+
+
+
+
 
 }

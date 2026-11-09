@@ -66,9 +66,17 @@ public class SecurityConfig {
                                                                 "/swagger-ui/**",
                                                                 "/v3/api-docs/**",
                                                                 "/v3/api-docs",
-                                                                "/error")
+                                                                "/error",
+                                                                "/forgotPassword/**",
+                                                                "/forgotPassword/verifyMail/**",
+                                                                "/forgotPassword/verifyOtp/**",
+                                                                "/forgotPassword/password/**")
                                                 .permitAll()
                                                 .requestMatchers("/users").permitAll()
+                                                .requestMatchers("/forgotPassword/**").permitAll()
+                                                .requestMatchers("/forgotPassword/verifyMail/**").permitAll()
+                                                .requestMatchers("/forgotPassword/verifyOtp/**").permitAll()
+                                                .requestMatchers("/forgotPassword/password/**").permitAll()
                                                 .anyRequest().authenticated())
                                 // Missing/expired token -> 401 (so the SPA can refresh); role failures stay
                                 // 403.

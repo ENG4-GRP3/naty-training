@@ -14,6 +14,22 @@ spring:
         envers:
           # Keep the last entity snapshot on DELETE so the timeline can show "task X was deleted" with full data.
           store_data_at_delete: true
+
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 587
+    username: "4dc2153e3e7034"
+    password: "57397d30bf8ebc"
+    properties:
+      mail:
+        properties:
+          mail:
+            smtp:
+              auth: true
+              starttls:
+                enable: true
+
+
 security:
   jwt:
     token:
