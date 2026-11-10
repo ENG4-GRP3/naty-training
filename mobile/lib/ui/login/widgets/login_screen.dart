@@ -71,6 +71,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(loginViewModelProvider);
 
+    if (kIsWeb && ref.watch(googleSignInConfiguredProvider)) {
+      ref.listen(googleSignInWebIdTokenProvider, (previous, next) {
+        next.whenData((idToken) => unawaited(_submitGoogle(idToken: idToken)));
+      });
+    }
+
     // Light background and no AppBar: ask for dark status bar icons
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -133,12 +139,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final googleSignInWebState = kIsWeb && googleSignInConfigured
         ? ref.watch(googleSignInWebIdTokenProvider)
         : null;
-
-    if (googleSignInWebState != null) {
-      ref.listen(googleSignInWebIdTokenProvider, (previous, next) {
-        next.whenData((idToken) => unawaited(_submitGoogle(idToken: idToken)));
-      });
-    }
 
     return Container(
       width: double.infinity,
