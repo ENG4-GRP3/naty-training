@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
-import com.google.api.client.json.jackson2.JacksonFactory;
+import com.google.api.client.json.gson.GsonFactory;
 
 @Configuration
 public class GoogleAuthConfig {
@@ -20,7 +20,7 @@ public class GoogleAuthConfig {
             throws GeneralSecurityException, IOException {
         return new GoogleIdTokenVerifier.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),
-                JacksonFactory.getDefaultInstance())
+                GsonFactory.getDefaultInstance())
                 .setAudience(List.of(clientId))
                 .build();
     }

@@ -39,7 +39,7 @@ services:
       - SPRING_DATASOURCE_USERNAME=naty
       - SPRING_DATASOURCE_PASSWORD=admin
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
-      - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:5005,http://localhost:8081
+      - CORS_ALLOWED_ORIGINS=http://localhost:5000,http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:5005,http://localhost:8081,http://localhost:7357
     depends_on:
       db:
         condition: service_healthy
@@ -52,6 +52,7 @@ services:
       dockerfile: Dockerfile
       args:
         API_BASE_URL: ${MOBILE_API_BASE_URL:-http://localhost:8080}
+        GOOGLE_SERVER_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     container_name: naty-mobile
     ports:
       - "8081:80"
