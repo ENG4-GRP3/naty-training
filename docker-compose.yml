@@ -18,6 +18,11 @@ services:
       - EDITOR=echo
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true
+      # Required by the @auth/qwik plugin (src/routes/plugin@auth.ts), which runs on
+      # every SSR request and fails with MissingSecret without it. Dev-only value;
+      # production sets its own in .env.prod.
+      - AUTH_SECRET=${AUTH_SECRET:-naty-dev-only-auth-secret-not-for-production}
+      - AUTH_TRUST_HOST=true
     command: npm run start
     networks:
       - naty-network
