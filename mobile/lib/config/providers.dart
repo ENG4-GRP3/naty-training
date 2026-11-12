@@ -23,6 +23,16 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => getIt<AuthRepository>(),
 );
 
+final googleSignInWebIdTokenProvider = StreamProvider<String>((ref) async* {
+  final repository = ref.watch(authRepositoryProvider);
+  await repository.initializeGoogleSignIn();
+  yield* repository.googleSignInWebIdTokens;
+});
+
+final googleSignInConfiguredProvider = Provider<bool>(
+  (ref) => ref.watch(authRepositoryProvider).isGoogleSignInConfigured,
+);
+
 final forgotPasswordRepositoryProvider = Provider<ForgotPasswordRepository>(
   (ref) => getIt<ForgotPasswordRepository>(),
 );

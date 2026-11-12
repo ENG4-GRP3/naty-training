@@ -22,6 +22,16 @@ public interface UsersRepository extends JpaRepository<Users, Long> {
     @Query("SELECT u FROM Users u WHERE u.id_person = :idPerson")
     Users findByIdPerson(@Param("idPerson") UUID idPerson);
 
+    Users findByGoogleSubject(String googleSubject);
+
+    @Query("""
+            SELECT u FROM Users u
+            WHERE u.id_person IN (
+                SELECT p.id FROM User p WHERE LOWER(p.email) = LOWER(:email)
+            )
+            """)
+    List<Users> findByPersonEmail(@Param("email") String email);
+
     /** Every account with its permissions in one query, to show each person's role. */
     @Query("SELECT DISTINCT u FROM Users u LEFT JOIN FETCH u.permissions")
     List<Users> findAllWithPermissions();

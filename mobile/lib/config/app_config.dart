@@ -29,6 +29,17 @@ abstract final class AppConfig {
   /// backend: `flutter run --dart-define=USE_MOCKS=true`.
   static const bool useMocks = bool.fromEnvironment('USE_MOCKS');
 
+  /// Google OAuth client ID for iOS. Android uses the web/server client ID.
+  static const String googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+  );
+
+  /// Web OAuth client ID used by Google Sign-In to issue backend-verifiable
+  /// ID tokens on Android and iOS.
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+  );
+
   /// Base URL of the Spring Boot API.
   static String get apiBaseUrl {
     if (_baseUrlOverride.isNotEmpty) return _baseUrlOverride;

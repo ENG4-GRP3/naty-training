@@ -10,6 +10,7 @@ import '../../services/api/auth_api_service.dart';
 import '../../services/api/model/account_credentials_dto.dart';
 import '../../services/api/model/refresh_token_request_dto.dart';
 import '../../services/api/model/token_dto.dart';
+import '../../services/google_identity_service.dart';
 import '../../services/session_store.dart';
 import 'auth_repository.dart';
 
@@ -17,11 +18,14 @@ import 'auth_repository.dart';
 class AuthRepositoryRemote implements AuthRepository {
   AuthRepositoryRemote({
     required AuthApiService api,
+    required GoogleIdentityService googleIdentityService,
     required SessionStore sessionStore,
   }) : _api = api,
+       _googleIdentityService = googleIdentityService,
        _sessionStore = sessionStore;
 
   final AuthApiService _api;
+  final GoogleIdentityService _googleIdentityService;
   final SessionStore _sessionStore;
 
   @override
@@ -34,6 +38,16 @@ class AuthRepositoryRemote implements AuthRepository {
   Stream<Session?> get sessionChanges => _sessionStore.changes;
 
   @override
+  bool get isGoogleSignInConfigured => _googleIdentityService.isConfigured;
+
+  @override
+  Future<void> initializeGoogleSignIn() => _googleIdentityService.initialize();
+
+  @override
+  Stream<String> get googleSignInWebIdTokens =>
+      _googleIdentityService.webIdTokens;
+
+  @override
   Future<Result<Session>> signIn({
     required String username,
     required String password,
@@ -42,6 +56,23 @@ class AuthRepositoryRemote implements AuthRepository {
       final token = await _api.signIn(
         AccountCredentialsDto(username: username, password: password),
       );
+      final session = _toSession(token);
+      await _sessionStore.save(session);
+      return Result.ok(session);
+    } on DioException catch (e, stackTrace) {
+      return Result.error(mapDioException(e, auth: true), stackTrace);
+    } on Object catch (e, stackTrace) {
+      return Result.error(UnknownException(e.toString()), stackTrace);
+    }
+  }
+
+  @override
+  Future<Result<Session?>> signInWithGoogle({String? idToken}) async {
+    try {
+      final credential = idToken ?? await _googleIdentityService.authenticate();
+      if (credential == null) return const Result.ok(null);
+
+      final token = await _api.signInWithGoogle({'credential': credential});
       final session = _toSession(token);
       await _sessionStore.save(session);
       return Result.ok(session);

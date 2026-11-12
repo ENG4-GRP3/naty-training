@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../config/providers.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_images.dart';
 import '../../core/themes/login_colors.dart';
 import '../../core/ui/raised_surface.dart';
+import 'google_sign_in_button.dart';
 import '../view_model/login_state.dart';
 import '../view_model/login_view_model.dart';
 
@@ -44,6 +49,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           password: _passwordController.text,
         );
     if (!signedIn || !mounted) return;
+    _openDashboard();
+  }
+
+  Future<void> _submitGoogle({String? idToken}) async {
+    FocusScope.of(context).unfocus();
+    final signedIn = await ref
+        .read(loginViewModelProvider.notifier)
+        .signInWithGoogle(idToken: idToken);
+    if (!signedIn || !mounted) return;
+    _openDashboard();
+  }
+
+  void _openDashboard() {
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(Routes.dashboard, (_) => false);
@@ -52,6 +70,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(loginViewModelProvider);
+
+    if (kIsWeb && ref.watch(googleSignInConfiguredProvider)) {
+      ref.listen(googleSignInWebIdTokenProvider, (previous, next) {
+        next.whenData((idToken) => unawaited(_submitGoogle(idToken: idToken)));
+      });
+    }
 
     // Dark gradient and no AppBar: ask for light status bar icons
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -102,6 +126,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _buildPanel(LoginState state) {
     final enabled = !state.isSubmitting;
+    final googleSignInConfigured = ref.watch(googleSignInConfiguredProvider);
+    final supportsNativeGoogleSignIn =
+        !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+    final supportsGoogleSignIn = supportsNativeGoogleSignIn || kIsWeb;
+
+    final googleSignInWebState = kIsWeb && googleSignInConfigured
+        ? ref.watch(googleSignInWebIdTokenProvider)
+        : null;
 
     return AutofillGroup(
       child: Column(
@@ -177,7 +211,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 22),
           const _OrDivider(),
           const SizedBox(height: 18),
-          const Center(child: _GoogleSignInButton()),
+          if (supportsGoogleSignIn && googleSignInConfigured) ...[
+            Center(
+              child: kIsWeb
+                  ? const GoogleSignInButton()
+                  : _GoogleSignInButton(
+                      onPressed: enabled ? () => _submitGoogle() : null,
+                    ),
+            ),
+            if (googleSignInWebState?.hasError ?? false) ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Não foi possível iniciar o login com Google. Verifique a configuração do OAuth.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: LoginColors.error, fontSize: 13),
+              ),
+            ],
+          ],
+
           const SizedBox(height: 42),
           Center(
             child: SizedBox(
@@ -219,7 +270,9 @@ class _OrDivider extends StatelessWidget {
 }
 
 class _GoogleSignInButton extends StatelessWidget {
-  const _GoogleSignInButton();
+  const _GoogleSignInButton({this.onPressed});
+
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +284,7 @@ class _GoogleSignInButton extends StatelessWidget {
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: () {},
+          onTap: onPressed,
           child: SizedBox(
             width: 205,
             height: 36,
