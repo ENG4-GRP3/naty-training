@@ -15,9 +15,6 @@ abstract class AuthApiService {
   @POST('/auth/signin')
   Future<TokenDto> signIn(@Body() AccountCredentialsDto credentials);
 
-  @POST('/auth/google')
-  Future<TokenDto> signInWithGoogle(@Body() Map<String, String> credential);
-
   @POST('/auth/refresh')
   Future<TokenDto> refresh(@Body() RefreshTokenRequestDto request);
 }

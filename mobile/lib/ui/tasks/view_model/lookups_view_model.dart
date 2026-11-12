@@ -13,18 +13,9 @@ final businessesProvider = FutureProvider<List<Business>>((ref) async {
   };
 });
 
-/// Queues ("filas") a task can be tagged with, or assigned to.
+/// Queues ("filas") a task can be tagged with.
 final departmentsProvider = FutureProvider<List<Department>>((ref) async {
   final result = await ref.watch(lookupRepositoryProvider).getDepartments();
-  return switch (result) {
-    Ok(:final value) => value,
-    Error(:final error) => throw error,
-  };
-});
-
-/// People a task can be assigned to.
-final peopleProvider = FutureProvider<List<Person>>((ref) async {
-  final result = await ref.watch(lookupRepositoryProvider).getPeople();
   return switch (result) {
     Ok(:final value) => value,
     Error(:final error) => throw error,

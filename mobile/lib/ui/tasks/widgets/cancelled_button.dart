@@ -15,8 +15,7 @@ class CancelledButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = TaskColors.of(context);
-    final color = isActive ? TaskColors.cancelledAccent : colors.textDark;
+    final color = isActive ? TaskColors.cancelledAccent : TaskColors.textDark;
 
     return RaisedSurface(
       innerShadowColor: isActive
@@ -40,12 +39,12 @@ class CancelledButton extends StatelessWidget {
                           TaskColors.cancelledAccent,
                           BlendMode.srcIn,
                         )
-                      : colors.iconFilter,
+                      : null,
                 ),
                 const SizedBox(width: 8),
-                Text(
+                const Text(
                   '|',
-                  style: TextStyle(color: colors.divider, fontSize: 14),
+                  style: TextStyle(color: Color(0xFFD0D3D9), fontSize: 14),
                 ),
                 const SizedBox(width: 8),
                 Text(

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +9,6 @@ import 'package:training/domain/models/user_role.dart';
 import 'package:training/utils/result.dart';
 import 'package:training/ui/tasks/widgets/status_ribbon.dart';
 import 'package:training/ui/tasks/widgets/task_action_bar.dart';
-import 'package:training/ui/tasks/widgets/task_form_parts.dart';
 import 'package:training/ui/tasks/widgets/tasks_screen.dart';
 
 import '../../support/fakes.dart';
@@ -122,78 +119,6 @@ void main() {
 
     expect(find.byIcon(Icons.check), findsNothing);
     expect(find.text('Erro ao conectar com o servidor.'), findsOneWidget);
-  });
-
-  testWidgets('Adicionar creates a task from the form', (tester) async {
-    await pumpBoard(tester);
-
-    await tester.tap(find.text('Adicionar'));
-    await tester.pumpAndSettle();
-
-    // Nothing is sent without a name
-    await tester.tap(find.text('Salvar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Informe o nome da tarefa.'), findsOneWidget);
-
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Nome da tarefa'),
-      'Treinar estoque',
-    );
-    await tester.tap(
-      find.widgetWithText(DropdownButton<String>, 'Empresa atendida'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Alfa Logística').last);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byType(TaskFormAddButton));
-    await tester.pump();
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Ex.: Ensinar a cadastrar'),
-      'Contar produtos',
-    );
-
-    final analyst = find.descendant(
-      of: find.byType(TaskFormListRow),
-      matching: find.text('Analista'),
-    );
-    await tester.ensureVisible(analyst);
-    await tester.tap(analyst);
-
-    // While it is sent: spinner on Salvar and nothing left to edit
-    taskRepository.gate = Completer<void>();
-    await tester.tap(find.text('Salvar'));
-    await tester.pump();
-    expect(
-      find.descendant(
-        of: find.byType(TaskFormFrame),
-        matching: find.byType(CircularProgressIndicator),
-      ),
-      findsOneWidget,
-    );
-    final name = tester.widget<TextField>(
-      find.widgetWithText(TextField, 'Treinar estoque'),
-    );
-    expect(name.enabled, isFalse);
-
-    taskRepository.gate!.complete();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Salvar'), findsNothing);
-    expect(find.text('Treinar estoque'), findsOneWidget);
-  });
-
-  testWidgets('Filtrar keeps only the chosen company', (tester) async {
-    await pumpBoard(tester);
-
-    await tester.tap(find.text('Filtrar'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Alfa Logística'));
-    await tester.tap(find.text('Aplicar'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Cadastro de empresas'), findsOneWidget);
-    expect(find.text('Gestão de tarefas'), findsNothing);
   });
 
   testWidgets('a user who cannot create tasks gets no Adicionar', (

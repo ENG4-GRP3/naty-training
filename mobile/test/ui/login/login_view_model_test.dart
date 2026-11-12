@@ -55,55 +55,6 @@ void main() {
     expect(errorMessage(), isNull);
   });
 
-  test(
-    'Google sign-in creates a session and clears an earlier error',
-    () async {
-      await viewModel().signIn(username: 'naty', password: 'wrong');
-      expect(errorMessage(), isNotNull);
-
-      final signedIn = await viewModel().signInWithGoogle();
-
-      expect(signedIn, isTrue);
-      expect(authRepository.googleSignInCount, 1);
-      expect(authRepository.currentSession?.username, 'google@example.com');
-      expect(errorMessage(), isNull);
-    },
-  );
-
-  test('web Google ID token is sent to the repository', () async {
-    final signedIn = await viewModel().signInWithGoogle(
-      idToken: 'web-google-id-token',
-    );
-
-    expect(signedIn, isTrue);
-    expect(authRepository.googleIdTokens, ['web-google-id-token']);
-  });
-
-  test('cancelling Google sign-in does not show an error', () async {
-    authRepository.cancelGoogleSignIn = true;
-
-    final signedIn = await viewModel().signInWithGoogle();
-
-    expect(signedIn, isFalse);
-    expect(authRepository.googleSignInCount, 1);
-    expect(authRepository.currentSession, isNull);
-    expect(errorMessage(), isNull);
-  });
-
-  test(
-    'Google account rejection has a registration-specific message',
-    () async {
-      authRepository.failure = const UnauthorizedException();
-
-      await viewModel().signInWithGoogle();
-
-      expect(
-        errorMessage(),
-        'Não foi possível criar ou acessar sua conta Google.',
-      );
-    },
-  );
-
   test('rejected credentials say so', () async {
     final signedIn = await viewModel().signIn(
       username: 'naty',

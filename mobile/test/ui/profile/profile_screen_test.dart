@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/providers.dart';
-import 'package:training/data/repositories/settings/settings_repository.dart';
 import 'package:training/domain/models/app_exception.dart';
 import 'package:training/domain/models/profile.dart';
-import 'package:training/domain/models/theme_preference.dart';
 import 'package:training/domain/models/user_role.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/ui/profile/widgets/change_password_screen.dart';
@@ -17,10 +15,8 @@ import '../../support/fakes.dart';
 void main() {
   late FakeAuthRepository authRepository;
   late FakeMeRepository meRepository;
-  late SettingsRepositoryMemory settings;
 
   setUp(() {
-    settings = SettingsRepositoryMemory();
     authRepository = FakeAuthRepository(session: sessionFor('natalia'));
     meRepository = FakeMeRepository(
       profile: const Profile(
@@ -43,7 +39,6 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
-          settingsRepositoryProvider.overrideWithValue(settings),
           meRepositoryProvider.overrideWithValue(meRepository),
         ],
         child: const MaterialApp(
@@ -70,22 +65,6 @@ void main() {
     // Removed until the backend stores them
     expect(find.text('CPF:'), findsNothing);
     expect(find.text('Google:'), findsNothing);
-  });
-
-  testWidgets('Aparência switches to the dark theme and keeps it', (
-    tester,
-  ) async {
-    await pumpProfile(tester);
-
-    await tester.ensureVisible(find.text('Escuro'));
-    await tester.tap(find.text('Escuro'));
-    await tester.pumpAndSettle();
-
-    expect(settings.themePreference, ThemePreference.dark);
-    final chip = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, 'Escuro'),
-    );
-    expect(chip.selected, isTrue);
   });
 
   testWidgets('Salvar sends the edited fields', (tester) async {

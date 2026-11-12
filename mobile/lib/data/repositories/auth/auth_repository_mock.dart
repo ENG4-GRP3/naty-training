@@ -28,29 +28,12 @@ class AuthRepositoryMock implements AuthRepository {
   Stream<Session?> get sessionChanges => _sessionStore.changes;
 
   @override
-  bool get isGoogleSignInConfigured => true;
-
-  @override
-  Future<void> initializeGoogleSignIn() async {}
-
-  @override
-  Stream<String> get googleSignInWebIdTokens => const Stream.empty();
-
-  @override
   Future<Result<Session>> signIn({
     required String username,
     required String password,
   }) async {
     await Future<void>.delayed(latency);
     final session = _sessionFor(username);
-    await _sessionStore.save(session);
-    return Result.ok(session);
-  }
-
-  @override
-  Future<Result<Session?>> signInWithGoogle({String? idToken}) async {
-    await Future<void>.delayed(latency);
-    final session = _sessionFor('google@example.com');
     await _sessionStore.save(session);
     return Result.ok(session);
   }

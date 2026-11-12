@@ -5,16 +5,11 @@ import java.util.UUID;
 
 /**
  * One entry in the deployment timeline (audit trail). Each entry is derived from an
- * Envers revision of a {@code Task} or a {@code QuizAttempt}: <em>who</em>
- * ({@code actor}) did <em>what</em> ({@code action} / {@code description}) and
- * <em>when</em> ({@code at}), plus the task snapshot at that point in time.
- *
- * @param id    unique per event. Key on it, not on {@code rev}: an attempt and the
- *              task status change it causes share one revision
- * @param score the attempt's percentage, for quiz events; null otherwise
+ * Envers revision of a {@code Task}: <em>who</em> ({@code actor}) did <em>what</em>
+ * ({@code action} / {@code description}) and <em>when</em> ({@code at}), plus the
+ * task snapshot at that point in time.
  */
 public record AuditEventResponse(
-        String id,
         long rev,
         LocalDateTime at,
         String actor,
@@ -25,8 +20,7 @@ public record AuditEventResponse(
         String department,
         String status,
         AuditAction action,
-        String description,
-        Integer score) {
+        String description) {
 
     /** Coarse classification of a timeline event, used by the frontend for icons/colors. */
     public enum AuditAction {
@@ -38,9 +32,6 @@ public record AuditEventResponse(
         CANCELLED,
         RESTORED,
         UPDATED,
-        DELETED,
-        ASSIGNED,
-        QUIZ_PASSED,
-        QUIZ_FAILED
+        DELETED
     }
 }

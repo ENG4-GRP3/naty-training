@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../ui/core/themes/app_theme.dart';
-import '../ui/core/themes/dashboard_theme.dart';
-import '../ui/history/widgets/history_screen.dart';
 import '../ui/core/ui/app_navigation_bar.dart';
-import '../ui/login/widgets/forgot_password_screen.dart';
-import '../ui/core/ui/themed_page.dart';
 import '../ui/login/widgets/login_screen.dart';
 import '../ui/profile/widgets/change_password_screen.dart';
-import '../ui/quiz/widgets/quiz_screen.dart';
 import '../ui/shell/widgets/app_shell.dart';
 import '../ui/tasks/widgets/cancelled_tasks_screen.dart';
 import 'routes.dart';
@@ -20,13 +16,8 @@ import 'routes.dart';
 abstract final class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     return switch (settings.name) {
-      // The brand's light login, whatever theme is chosen
       Routes.login => MaterialPageRoute<void>(
-        builder: (_) => Theme(data: AppTheme.light, child: const LoginScreen()),
-        settings: settings,
-      ),
-      Routes.forgotPassword => MaterialPageRoute<void>(
-        builder: (_) => const ForgotPasswordScreen(),
+        builder: (_) => const LoginScreen(),
         settings: settings,
       ),
       Routes.dashboard => MaterialPageRoute<void>(
@@ -38,32 +29,24 @@ abstract final class AppRouter {
             const AppShell(initialDestination: AppDestination.tasks),
         settings: settings,
       ),
+      // Same light palette and dark status bar icons as the Tarefas tab
       Routes.cancelledTasks => MaterialPageRoute<void>(
-        builder: (context) => ThemedPage(
-          theme: Theme.of(context),
-          child: const CancelledTasksScreen(),
+        builder: (_) => Theme(
+          data: AppTheme.light,
+          child: const AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: CancelledTasksScreen(),
+          ),
         ),
         settings: settings,
       ),
       Routes.changePassword => MaterialPageRoute<void>(
-        builder: (context) => ThemedPage(
-          theme: Theme.of(context),
-          child: const ChangePasswordScreen(),
-        ),
-        settings: settings,
-      ),
-      // Same dark palette as the Dashboard it is opened from
-      Routes.history => MaterialPageRoute<void>(
-        builder: (_) => ThemedPage(
-          theme: DashboardTheme.dark,
-          child: const HistoryScreen(),
-        ),
-        settings: settings,
-      ),
-      Routes.quiz when settings.arguments is String => MaterialPageRoute<void>(
-        builder: (context) => ThemedPage(
-          theme: Theme.of(context),
-          child: QuizScreen(assignmentId: settings.arguments! as String),
+        builder: (_) => Theme(
+          data: AppTheme.light,
+          child: const AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: ChangePasswordScreen(),
+          ),
         ),
         settings: settings,
       ),

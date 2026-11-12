@@ -59,24 +59,6 @@ public class Task implements Serializable {
     @Column(name = "status", nullable = false, length = 20)
     private String status;
 
-    /**
-     * {@code USER}, {@code QUEUE}, or null when the task is not assigned. Plain ids
-     * rather than relations, so Envers diffs them without loading anyone. Set only by
-     * {@code AssignmentService}; {@code PUT /task/{id}} leaves them alone.
-     */
-    @Column(name = "assignee_type", length = 10)
-    private String assigneeType;
-
-    @Column(name = "id_assignee_person")
-    private UUID assigneePersonId;
-
-    @Column(name = "id_assignee_department")
-    private UUID assigneeDepartmentId;
-
-    /** The person's or queue's name when it was assigned, so the timeline keeps it. */
-    @Column(name = "assignee_name", length = 100)
-    private String assigneeName;
-
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -152,38 +134,6 @@ public class Task implements Serializable {
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    public String getAssigneeType() {
-        return assigneeType;
-    }
-
-    public void setAssigneeType(String assigneeType) {
-        this.assigneeType = assigneeType;
-    }
-
-    public UUID getAssigneePersonId() {
-        return assigneePersonId;
-    }
-
-    public void setAssigneePersonId(UUID assigneePersonId) {
-        this.assigneePersonId = assigneePersonId;
-    }
-
-    public UUID getAssigneeDepartmentId() {
-        return assigneeDepartmentId;
-    }
-
-    public void setAssigneeDepartmentId(UUID assigneeDepartmentId) {
-        this.assigneeDepartmentId = assigneeDepartmentId;
-    }
-
-    public String getAssigneeName() {
-        return assigneeName;
-    }
-
-    public void setAssigneeName(String assigneeName) {
-        this.assigneeName = assigneeName;
     }
 
     public Task(UUID id, String name, String responsible, Business business, String step, String department,

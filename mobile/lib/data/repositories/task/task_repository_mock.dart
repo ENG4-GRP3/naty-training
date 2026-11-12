@@ -1,16 +1,11 @@
-import '../../../domain/models/app_exception.dart';
-import '../../../domain/models/assignment.dart';
-import '../../../domain/models/quiz.dart';
 import '../../../domain/models/task.dart';
 import '../../../utils/result.dart';
-import '../lookup/lookup_repository.dart';
 import 'task_repository.dart';
 
 /// In-memory [TaskRepository] for `USE_MOCKS=true` and for widget tests.
 ///
 /// Writes are kept for the life of the instance, so the board behaves like
-/// the real one: a step ticked on Tarefas shows on the Dashboard. Assigning a
-/// task reaches the [mockPeople] of the chosen queue, as the server would.
+/// the real one: a step ticked on Tarefas shows on the Dashboard.
 class TaskRepositoryMock implements TaskRepository {
   TaskRepositoryMock({
     this.latency = const Duration(milliseconds: 600),
@@ -21,9 +16,6 @@ class TaskRepositoryMock implements TaskRepository {
   final List<Task> _tasks;
   int _nextId = 1;
 
-  final Map<String, QuizDraft> _quizzes = {};
-  final Map<String, List<AssigneeProgress>> _progress = {};
-
   @override
   Future<Result<List<Task>>> getTasks() async {
     await Future<void>.delayed(latency);
@@ -33,25 +25,17 @@ class TaskRepositoryMock implements TaskRepository {
   @override
   Future<Result<Task>> create(TaskDraft draft) async {
     await Future<void>.delayed(latency);
-    final id = 'mock-${_nextId++}';
-    final quiz = draft.quiz;
-    if (quiz != null && !quiz.isEmpty) _quizzes[id] = quiz;
-    _progress[id] = _reached(id, draft.assignee);
-
-    final task = _withProgress(
-      Task(
-        id: id,
-        name: draft.name,
-        status: draft.statusFor(),
-        businessId: draft.businessId,
-        businessName: draft.businessName,
-        responsible: draft.responsible,
-        queues: draft.queues,
-        steps: draft.steps,
-        createdAt: DateTime.now(),
-        completeAt: draft.scheduledFor,
-        assignee: draft.assignee,
-      ),
+    final task = Task(
+      id: 'mock-${_nextId++}',
+      name: draft.name,
+      status: draft.statusFor(),
+      businessId: draft.businessId,
+      businessName: draft.businessName,
+      responsible: draft.responsible,
+      queues: draft.queues,
+      steps: draft.steps,
+      createdAt: DateTime.now(),
+      completeAt: draft.scheduledFor,
     );
     _tasks.add(task);
     return Result.ok(task);
@@ -85,104 +69,10 @@ class TaskRepositoryMock implements TaskRepository {
     final before = _tasks.length;
     _tasks.removeWhere((t) => t.id == id);
     if (_tasks.length == before) return const Result.error(_notFound);
-    _quizzes.remove(id);
-    _progress.remove(id);
     return const Result.ok(null);
   }
 
-  @override
-  Future<Result<AuthoredQuiz>> getQuiz(String taskId) async {
-    await Future<void>.delayed(latency);
-    return Result.ok(
-      AuthoredQuiz(
-        quiz: _quizzes[taskId] ?? const QuizDraft(),
-        locked: _isLocked(taskId),
-      ),
-    );
-  }
-
-  @override
-  Future<Result<Task>> saveQuiz(Task task, QuizDraft quiz) async {
-    await Future<void>.delayed(latency);
-    final index = _tasks.indexWhere((t) => t.id == task.id);
-    if (index == -1) return const Result.error(_notFound);
-    if (_isLocked(task.id)) return const Result.error(_locked);
-    quiz.isEmpty ? _quizzes.remove(task.id) : _quizzes[task.id] = quiz;
-    return Result.ok(_tasks[index] = _withProgress(_tasks[index]));
-  }
-
-  @override
-  Future<Result<Task>> assign(String taskId, TaskAssignee? assignee) async {
-    await Future<void>.delayed(latency);
-    final index = _tasks.indexWhere((t) => t.id == taskId);
-    if (index == -1) return const Result.error(_notFound);
-    // Whoever already passed stays, as on the server
-    final passed = [
-      for (final row in _progress[taskId] ?? const <AssigneeProgress>[])
-        if (row.status == AssignmentStatus.completed) row,
-    ];
-    _progress[taskId] = [
-      ...passed,
-      for (final row in _reached(taskId, assignee))
-        if (!passed.any((p) => p.personId == row.personId)) row,
-    ];
-    final task = _tasks[index].copyWith(assignee: assignee);
-    return Result.ok(_tasks[index] = _withProgress(task));
-  }
-
-  @override
-  Future<Result<List<AssigneeProgress>>> getProgress(String taskId) async {
-    await Future<void>.delayed(latency);
-    return Result.ok(List.unmodifiable(_progress[taskId] ?? const []));
-  }
-
-  bool _isLocked(String taskId) =>
-      (_progress[taskId] ?? const []).any((row) => row.attempts > 0);
-
-  /// One pending row per person [assignee] reaches.
-  List<AssigneeProgress> _reached(String taskId, TaskAssignee? assignee) {
-    if (assignee == null) return [];
-    final people = switch (assignee.type) {
-      AssigneeType.user => [
-        for (final p in mockPeople)
-          if (p.id == assignee.id) p,
-      ],
-      AssigneeType.queue => mockQueueMembers(assignee.id),
-    };
-    return [
-      for (final person in people)
-        AssigneeProgress(
-          assignmentId: '$taskId-${person.id}',
-          personId: person.id,
-          personName: person.name,
-          queueName: assignee.type == AssigneeType.queue ? assignee.name : null,
-          status: AssignmentStatus.pending,
-        ),
-    ];
-  }
-
-  Task _withProgress(Task task) {
-    final rows = _progress[task.id] ?? const <AssigneeProgress>[];
-    return task.copyWith(
-      quizQuestionCount: _quizzes[task.id]?.questions.length ?? 0,
-      progress: TaskProgress(
-        assigned: rows.length,
-        completed: rows
-            .where((r) => r.status == AssignmentStatus.completed)
-            .length,
-        inProgress: rows
-            .where((r) => r.status == AssignmentStatus.inProgress)
-            .length,
-      ),
-    );
-  }
-
   static const _notFound = _MockNotFound();
-
-  static const _locked = ApiException(
-    'Este questionário já foi respondido e não pode mais ser alterado.',
-    statusCode: 409,
-  );
 }
 
 class _MockNotFound implements Exception {

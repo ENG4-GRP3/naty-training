@@ -5,7 +5,6 @@ import 'package:training/config/app_config.dart';
 import 'package:training/config/dependencies.dart';
 import 'package:training/data/network/auth_interceptor.dart';
 import 'package:training/data/repositories/auth/auth_repository.dart';
-import 'package:training/data/repositories/auth/forgot_password_repository.dart';
 import 'package:training/data/repositories/auth/auth_repository_remote.dart';
 import 'package:training/data/repositories/system/backend_status_repository.dart';
 import 'package:training/data/services/session_store.dart';
@@ -21,10 +20,6 @@ void main() {
   test('resolves the data layer', () {
     expect(getIt<SessionStore>(), isA<SecureSessionStore>());
     expect(getIt<AuthRepository>(), isA<AuthRepository>());
-    expect(
-      getIt<ForgotPasswordRepository>(),
-      isA<ForgotPasswordRepositoryRemote>(),
-    );
     expect(getIt<BackendStatusRepository>(), isA<BackendStatusRepository>());
   });
 

@@ -7,12 +7,9 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -21,7 +18,6 @@ import org.hibernate.envers.AuditReaderFactory;
 import org.hibernate.envers.RevisionType;
 import org.hibernate.envers.query.AuditEntity;
 import org.hibernate.envers.query.AuditQuery;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
@@ -30,49 +26,27 @@ import org.springframework.transaction.annotation.Transactional;
 import com.naty.training.dto.AuditEventResponse;
 import com.naty.training.dto.AuditEventResponse.AuditAction;
 import com.naty.training.models.Business;
-import com.naty.training.models.Department;
-import com.naty.training.models.QuizAttempt;
 import com.naty.training.models.Task;
-import com.naty.training.models.User;
 import com.naty.training.models.audit.AuditRevisionEntity;
-import com.naty.training.repository.DepartmentRepository;
-import com.naty.training.repository.TaskAssignmentRepository;
-import com.naty.training.repository.UserRepository;
-import com.naty.training.security.Roles;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 /**
  * Builds the deployment timeline (audit trail) by reading Hibernate Envers revisions
- * of {@link Task} and {@link QuizAttempt}. Every persisted change (create/move/
- * schedule/cancel/restore/etapa toggle/assign/delete, and every quiz attempt)
- * produces a revision automatically, so no manual logging lives in the business
- * services. This class turns those raw revisions into human-readable events by
- * diffing each task snapshot against the previous one for the same task.
+ * of {@link Task}. Every persisted change (create/move/schedule/cancel/restore/etapa
+ * toggle/delete) produces a revision automatically, so no manual logging lives in the
+ * business services. This class turns those raw revisions into human-readable events
+ * by diffing each snapshot against the previous one for the same task.
  */
 @Service
 public class AuditService {
 
     private static final int DEFAULT_PAGE_SIZE = 50;
     private static final String SYSTEM_USER = "system";
-    private static final String TASK_EVENT = "task:";
-    private static final String QUIZ_EVENT = "quiz:";
 
     @PersistenceContext
     private EntityManager entityManager;
-
-    @Autowired
-    private CurrentUserService currentUser;
-
-    @Autowired
-    private TaskAssignmentRepository assignmentRepository;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private DepartmentRepository departmentRepository;
 
     private final Logger logger = Logger.getLogger(AuditService.class.getName());
 
@@ -93,8 +67,6 @@ public class AuditService {
 
         boolean privileged = isPrivileged(auth);
         String username = auth != null ? auth.getName() : null;
-        Caller caller = privileged ? null : resolveCaller();
-        Names names = new Names();
 
         List<Object[]> rows = queryRevisions(businessId);
 
@@ -114,36 +86,18 @@ public class AuditService {
                 AuditRevisionEntity revInfo = (AuditRevisionEntity) row[1];
                 RevisionType type = (RevisionType) row[2];
 
-                // RBAC: ADMIN/SUPERVISOR see all; a common user sees the tasks assigned
-                // to them, and those they are responsible for. `responsible` is free text,
-                // so that part is a best-effort name match.
-                if (privileged || canSee(current, username, caller)) {
-                    events.add(toEvent(current, previous, revInfo, type, names));
+                // RBAC: ADMIN/SUPERVISOR see all; a common user only sees tasks they are
+                // responsible for. `responsible` is free text with no user<->task FK yet,
+                // so this is a best-effort name match (see plan limitation).
+                if (privileged || (username != null && username.equals(current.getResponsible()))) {
+                    events.add(toEvent(current, previous, revInfo, type));
                 }
                 previous = current;
             }
         }
 
-        for (Object[] row : queryAttemptRevisions()) {
-            QuizAttempt attempt = (QuizAttempt) row[0];
-            AuditRevisionEntity revInfo = (AuditRevisionEntity) row[1];
-
-            // A common user sees only their own attempts
-            if (!privileged && (caller == null || !Objects.equals(caller.personId(), attempt.getPersonId()))) {
-                continue;
-            }
-            List<Object[]> taskRevisions = byTask.get(attempt.getTaskId());
-            if (taskRevisions == null && businessId != null) {
-                continue; // the task belongs to another company
-            }
-            events.add(toQuizEvent(attempt, snapshotAt(taskRevisions, revInfo.getId()), revInfo));
-        }
-
         applyDateFilter(events, from, to);
-        // Newest first. Within one revision, the task change an attempt caused sits above
-        // the attempt itself, so the timeline reads "answered, then moved" bottom-up.
-        events.sort(Comparator.comparingLong(AuditEventResponse::rev).reversed()
-                .thenComparing(event -> event.id().startsWith(QUIZ_EVENT) ? 1 : 0));
+        events.sort(Comparator.comparingLong(AuditEventResponse::rev).reversed());
         return paginate(events, page, size);
     }
 
@@ -159,19 +113,23 @@ public class AuditService {
         return query.getResultList();
     }
 
-    /** Attempts are only ever inserted, so their ADD revisions are the whole story. */
-    @SuppressWarnings("unchecked")
-    private List<Object[]> queryAttemptRevisions() {
-        AuditReader reader = AuditReaderFactory.get(entityManager);
-        return reader.createQuery()
-                .forRevisionsOfEntity(QuizAttempt.class, false, true)
-                .add(AuditEntity.revisionType().eq(RevisionType.ADD))
-                .addOrder(AuditEntity.revisionNumber().asc())
-                .getResultList();
-    }
+    private AuditEventResponse toEvent(Task current, Task previous, AuditRevisionEntity revInfo, RevisionType type) {
+        LocalDateTime at = LocalDateTime.ofInstant(Instant.ofEpochMilli(revInfo.getTimestamp()),
+                ZoneId.systemDefault());
+        String actor = revInfo.getUsername() != null ? revInfo.getUsername() : SYSTEM_USER;
 
-    private AuditEventResponse toEvent(Task current, Task previous, AuditRevisionEntity revInfo, RevisionType type,
-            Names names) {
+        UUID businessId = null;
+        String businessName = null;
+        try {
+            Business business = current.getBusiness();
+            if (business != null) {
+                businessId = business.getId();
+                businessName = business.getName();
+            }
+        } catch (RuntimeException ex) {
+            // The (non-audited) business may have been removed since this revision; leave it null.
+        }
+
         AuditAction action;
         String description;
         if (type == RevisionType.DEL) {
@@ -179,44 +137,19 @@ public class AuditService {
             description = "excluiu a tarefa";
         } else if (type == RevisionType.ADD || previous == null) {
             action = AuditAction.CREATED;
-            String assignee = assigneeLabel(current, names);
-            description = assignee == null ? "criou a tarefa" : "criou a tarefa e a atribuiu " + assignee;
+            description = "criou a tarefa";
         } else {
-            Change change = describeChange(previous, current, names);
+            Change change = describeChange(previous, current);
             action = change.action();
             description = change.description();
         }
 
-        BusinessRef business = businessOf(current);
-        return new AuditEventResponse(TASK_EVENT + revInfo.getId() + ":" + current.getId(), revInfo.getId(),
-                timeOf(revInfo), actorOf(revInfo), current.getId(), current.getName(),
-                business.id(), business.name(), current.getDepartment(), current.getStatus(), action, description,
-                null);
-    }
-
-    /** [task] is the task as it was at the attempt's revision, or null if it never had one. */
-    private AuditEventResponse toQuizEvent(QuizAttempt attempt, Task task, AuditRevisionEntity revInfo) {
-        BusinessRef business = businessOf(task);
-        return new AuditEventResponse(QUIZ_EVENT + attempt.getId(), revInfo.getId(),
-                timeOf(revInfo), actorOf(revInfo), attempt.getTaskId(),
-                task != null ? task.getName() : null,
-                business.id(), business.name(),
-                task != null ? task.getDepartment() : null,
-                task != null ? task.getStatus() : null,
-                attempt.isPassed() ? AuditAction.QUIZ_PASSED : AuditAction.QUIZ_FAILED,
-                quizDescription(attempt.getCorrectCount(), attempt.getTotalCount(), attempt.getScore(),
-                        attempt.isPassed()),
-                attempt.getScore());
-    }
-
-    /** E.g. "respondeu o questionário e acertou 4 de 5 (80%): aprovado". */
-    static String quizDescription(int correct, int total, int score, boolean passed) {
-        return "respondeu o questionário e acertou " + correct + " de " + total + " (" + score + "%): "
-                + (passed ? "aprovado" : "reprovado");
+        return new AuditEventResponse(revInfo.getId(), at, actor, current.getId(), current.getName(),
+                businessId, businessName, current.getDepartment(), current.getStatus(), action, description);
     }
 
     /** Compares two consecutive snapshots of the same task and labels the change. */
-    private Change describeChange(Task prev, Task curr, Names names) {
+    private Change describeChange(Task prev, Task curr) {
         String oldStatus = nullToEmpty(prev.getStatus());
         String newStatus = nullToEmpty(curr.getStatus());
 
@@ -232,15 +165,6 @@ public class AuditService {
                 return new Change(AuditAction.SCHEDULED, "agendou a tarefa" + when);
             }
             return new Change(AuditAction.MOVED, "moveu para " + statusLabel(newStatus));
-        }
-
-        if (!Objects.equals(prev.getAssigneeType(), curr.getAssigneeType())
-                || !Objects.equals(prev.getAssigneePersonId(), curr.getAssigneePersonId())
-                || !Objects.equals(prev.getAssigneeDepartmentId(), curr.getAssigneeDepartmentId())) {
-            String assignee = assigneeLabel(curr, names);
-            return assignee == null
-                    ? new Change(AuditAction.ASSIGNED, "removeu a atribuição da tarefa")
-                    : new Change(AuditAction.ASSIGNED, "atribuiu a tarefa " + assignee);
         }
 
         if (!nullToEmpty(prev.getStep()).equals(nullToEmpty(curr.getStep()))) {
@@ -264,24 +188,6 @@ public class AuditService {
             return new Change(AuditAction.UPDATED, "atualizou as filas");
         }
         return new Change(AuditAction.UPDATED, "atualizou a tarefa");
-    }
-
-    /**
-     * "a Maria" or "à fila Suporte", to follow "atribuiu a tarefa"; null when unassigned.
-     * Uses the name as it was when assigned, so it survives the person being deleted.
-     */
-    private String assigneeLabel(Task task, Names names) {
-        if ("USER".equals(task.getAssigneeType()) && task.getAssigneePersonId() != null) {
-            String name = task.getAssigneeName() != null ? task.getAssigneeName()
-                    : names.person(task.getAssigneePersonId());
-            return name != null ? "a " + name : "a um usuário removido";
-        }
-        if ("QUEUE".equals(task.getAssigneeType()) && task.getAssigneeDepartmentId() != null) {
-            String name = task.getAssigneeName() != null ? task.getAssigneeName()
-                    : names.queue(task.getAssigneeDepartmentId());
-            return name != null ? "à fila " + name : "a uma fila removida";
-        }
-        return null;
     }
 
     /**
@@ -323,62 +229,6 @@ public class AuditService {
         return etapas;
     }
 
-    /** The last of [revisions] at or before [rev]; the first one if all are later. */
-    private static Task snapshotAt(List<Object[]> revisions, int rev) {
-        if (revisions == null || revisions.isEmpty()) {
-            return null;
-        }
-        Task found = (Task) revisions.get(0)[0];
-        for (Object[] row : revisions) {
-            if (((AuditRevisionEntity) row[1]).getId() > rev) {
-                break;
-            }
-            found = (Task) row[0];
-        }
-        return found;
-    }
-
-    /** The common user making the request, or null if their profile can't be found. */
-    private Caller resolveCaller() {
-        try {
-            User me = currentUser.person();
-            return new Caller(me.getId(), new HashSet<>(assignmentRepository.findTaskIdsByPersonId(me.getId())));
-        } catch (RuntimeException ex) {
-            // Every account has a person since V20; without one, only the name match is left
-            return null;
-        }
-    }
-
-    private static boolean canSee(Task task, String username, Caller caller) {
-        if (username != null && username.equals(task.getResponsible())) {
-            return true;
-        }
-        return caller != null && caller.taskIds().contains(task.getId());
-    }
-
-    private static LocalDateTime timeOf(AuditRevisionEntity revInfo) {
-        return LocalDateTime.ofInstant(Instant.ofEpochMilli(revInfo.getTimestamp()), ZoneId.systemDefault());
-    }
-
-    private static String actorOf(AuditRevisionEntity revInfo) {
-        return revInfo.getUsername() != null ? revInfo.getUsername() : SYSTEM_USER;
-    }
-
-    private static BusinessRef businessOf(Task task) {
-        if (task == null) {
-            return BusinessRef.NONE;
-        }
-        try {
-            Business business = task.getBusiness();
-            if (business != null) {
-                return new BusinessRef(business.getId(), business.getName());
-            }
-        } catch (RuntimeException ex) {
-            // The (non-audited) business may have been removed since this revision; leave it null.
-        }
-        return BusinessRef.NONE;
-    }
-
     private void applyDateFilter(List<AuditEventResponse> events, LocalDate from, LocalDate to) {
         if (from == null && to == null) {
             return;
@@ -401,9 +251,9 @@ public class AuditService {
         if (auth == null) {
             return false;
         }
-        return Roles.isPrivileged(auth.getAuthorities().stream()
+        return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .toList());
+                .anyMatch(a -> "ADMIN".equals(a) || "SUPERVISOR".equals(a));
     }
 
     private String statusLabel(String status) {
@@ -426,30 +276,6 @@ public class AuditService {
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
-    }
-
-    /** Person and queue names, looked up once per timeline. Null when one is gone. */
-    private final class Names {
-
-        private final Map<UUID, String> people = new HashMap<>();
-        private final Map<UUID, String> queues = new HashMap<>();
-
-        String person(UUID id) {
-            return people.computeIfAbsent(id, key -> userRepository.findById(key).map(User::getName).orElse(null));
-        }
-
-        String queue(UUID id) {
-            return queues.computeIfAbsent(id,
-                    key -> departmentRepository.findById(key).map(Department::getName).orElse(null));
-        }
-    }
-
-    private record Caller(UUID personId, Set<UUID> taskIds) {
-    }
-
-    private record BusinessRef(UUID id, String name) {
-
-        static final BusinessRef NONE = new BusinessRef(null, null);
     }
 
     private record Change(AuditAction action, String description) {

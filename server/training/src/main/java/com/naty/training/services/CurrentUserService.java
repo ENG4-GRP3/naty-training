@@ -14,7 +14,6 @@ import com.naty.training.models.User;
 import com.naty.training.models.Users;
 import com.naty.training.repository.UserRepository;
 import com.naty.training.repository.UsersRepository;
-import com.naty.training.security.Roles;
 
 /**
  * Who is making the request: the login account the JWT names, and the person
@@ -49,35 +48,12 @@ public class CurrentUserService {
                 .orElseThrow(() -> new UserNotFoundException(account.getId_person()));
     }
 
-    /** The caller's profile. */
-    public User person() {
-        return person(account());
-    }
-
-    /** The caller's account, if they are an ADMIN; otherwise a 403. */
-    public Users requireAdmin() {
-        Users account = account();
-        if (!Roles.isAdmin(account.getRoles())) {
-            throw new ForbiddenException("Apenas administradores podem fazer isso.");
-        }
-        return account;
-    }
-
-    /** The caller's account, if they are an ADMIN or a SUPERVISOR; otherwise a 403. */
-    public Users requirePrivileged() {
-        Users account = account();
-        if (!Roles.isPrivileged(account.getRoles())) {
-            throw new ForbiddenException("Apenas administradores e supervisores podem ver isso.");
-        }
-        return account;
-    }
-
     /** The most privileged of [roles]: ADMIN, then SUPERVISOR, then anything else. */
     public static String highestRole(Collection<String> roles) {
-        if (roles.contains(Roles.ADMIN))
-            return Roles.ADMIN;
-        if (roles.contains(Roles.SUPERVISOR))
-            return Roles.SUPERVISOR;
+        if (roles.contains("ADMIN"))
+            return "ADMIN";
+        if (roles.contains("SUPERVISOR"))
+            return "SUPERVISOR";
         return roles.isEmpty() ? null : roles.iterator().next();
     }
 }
