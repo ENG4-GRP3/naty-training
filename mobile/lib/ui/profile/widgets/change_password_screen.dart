@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../core/themes/profile_colors.dart';
 import '../view_model/change_password_view_model.dart';
 
-const _bgColor = Color(0xFFE6E3FF);
 const _primary = Color(0xFF7B61E8);
 
 /// Alterar Senha, aberta pelo Perfil. O servidor confere a senha atual.
@@ -59,7 +59,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final state = ref.watch(changePasswordViewModelProvider);
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: ProfileColors.of(context).background,
       body: SafeArea(
         child: Column(
           children: [
@@ -98,8 +98,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: ProfileColors.of(context).card,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: SingleChildScrollView(
@@ -142,7 +142,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   'Mínimo $_minLength caracteres',
                   style: GoogleFonts.poppins(
                     fontSize: 8.5,
-                    color: const Color(0xFF9A9AA8),
+                    color: ProfileColors.of(context).passwordIcon,
                   ),
                 ),
               ),
@@ -191,7 +191,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         style: GoogleFonts.poppins(
           fontSize: 11,
           fontWeight: FontWeight.w500,
-          color: Colors.black,
+          color: ProfileColors.of(context).formLabel,
         ),
       ),
     );
@@ -224,10 +224,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           hintText: hint,
           hintStyle: GoogleFonts.poppins(
             fontSize: 12,
-            color: const Color(0xFFB5B5C0),
+            color: ProfileColors.of(context).passwordHint,
           ),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: ProfileColors.of(context).field,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 14,
@@ -236,7 +236,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           suffixIcon: IconButton(
             iconSize: 18,
             splashRadius: 18,
-            color: const Color(0xFF9A9AA8),
+            color: ProfileColors.of(context).passwordIcon,
             icon: Icon(hidden ? Icons.visibility_off : Icons.visibility),
             onPressed: onToggle,
           ),

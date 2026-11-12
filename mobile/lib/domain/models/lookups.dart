@@ -1,3 +1,5 @@
+export 'person.dart';
+
 /// A client company a task is for.
 class Business {
   const Business({required this.id, required this.name});
@@ -13,4 +15,11 @@ class Department {
 
   final String id;
   final String name;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Department && other.id == id && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(id, name);
 }

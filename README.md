@@ -69,6 +69,13 @@ npm install
 npm run dev
 `
 
+### Google account creation (web)
+1. Create a Google OAuth client ID of type **Web application** in Google Cloud Console.
+2. Add the web origins where NatyTraining runs to the OAuth client, including `http://localhost:5173` for local development.
+3. Configure the same client ID as `PUBLIC_GOOGLE_CLIENT_ID` for the frontend and `GOOGLE_CLIENT_ID` for the backend. For production, set both in `.env.prod` and rebuild with Docker Compose. For local development, provide both variables to the frontend and backend processes (or export them in the shell before starting Docker Compose).
+
+The backend verifies Google's ID token before creating an account. New accounts are active with the standard user role and are not linked to a company or team until an administrator assigns them. The OAuth client ID is public; do not put a client secret in the frontend.
+
 **Backend Setup (Spring Boot):**
 1. Ensure you have Java 17+ installed.
 2. Configure your local database credentials in your application-dev.yml (or equivalent).

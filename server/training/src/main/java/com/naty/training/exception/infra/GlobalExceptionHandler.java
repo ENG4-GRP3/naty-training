@@ -77,6 +77,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(threatResponse);
     }
 
+    @ExceptionHandler(AssignmentNotFoundException.class)
+    public ResponseEntity<GlobalErrorMessage> assignmentNotFoundHandler(AssignmentNotFoundException exception) {
+        GlobalErrorMessage threatResponse = GlobalErrorMessage.builder()
+                .status(HttpStatus.NOT_FOUND)
+                .message(exception.getMessage())
+                .timestamp(java.time.LocalDateTime.now().toString())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(threatResponse);
+    }
+
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<GlobalErrorMessage> forbiddenHandler(ForbiddenException exception) {
         GlobalErrorMessage threatResponse = GlobalErrorMessage.builder()

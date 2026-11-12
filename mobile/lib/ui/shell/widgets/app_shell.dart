@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
+import '../../../domain/models/user_role.dart';
 import '../../../routing/routes.dart';
-import '../../core/themes/app_theme.dart';
 import '../../core/themes/dashboard_theme.dart';
 import '../../core/ui/app_navigation_bar.dart';
+import '../../core/ui/themed_page.dart';
 import '../../dashboard/widgets/dashboard_screen.dart';
 import '../../dashboard/widgets/trainings_screen.dart';
+import '../../my_tasks/widgets/my_tasks_screen.dart';
 import '../../profile/widgets/profile_screen.dart';
 import '../../tasks/widgets/tasks_screen.dart';
 import '../../user/widgets/users_screen.dart';
@@ -45,6 +46,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
     });
 
+    final role = ref.watch(currentRoleProvider);
+    // The light or dark theme picked in Perfil, before the Dashboard's
+    final pageTheme = Theme.of(context);
+
     return Theme(
       data: DashboardTheme.dark,
       child: Scaffold(
@@ -52,7 +57,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           index: _current.index,
           children: [
             for (final destination in AppDestination.values)
-              _pageFor(destination),
+              _pageFor(destination, role, pageTheme),
           ],
         ),
         bottomNavigationBar: AppNavigationBar(
@@ -63,32 +68,29 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
-  Widget _pageFor(AppDestination destination) => switch (destination) {
+  Widget _pageFor(
+    AppDestination destination,
+    UserRole role,
+    ThemeData pageTheme,
+  ) => switch (destination) {
     AppDestination.dashboard => const DashboardScreen(),
     AppDestination.trainings => const TrainingsScreen(),
-    // Tarefas was designed on a light palette with no AppBar, so it brings
-    // its own theme and asks for dark status bar icons itself.
-    AppDestination.tasks => Theme(
-      data: AppTheme.light,
-      child: const AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
-        child: TasksScreen(),
-      ),
+    // Tarefas, Usuários and Perfil have no AppBar and follow the light or
+    // dark theme. A USER gets the tasks assigned to them instead of the
+    // board they can't manage.
+    AppDestination.tasks => ThemedPage(
+      theme: pageTheme,
+      child: role == UserRole.user
+          ? const MyTasksScreen()
+          : const TasksScreen(),
     ),
-    // Users and Profile also use a light palette, same as Tarefas.
-    AppDestination.users => Theme(
-      data: AppTheme.light,
-      child: const AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
-        child: UsersScreen(),
-      ),
+    AppDestination.users => ThemedPage(
+      theme: pageTheme,
+      child: const UsersScreen(),
     ),
-    AppDestination.profile => Theme(
-      data: AppTheme.light,
-      child: const AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
-        child: ProfileScreen(),
-      ),
+    AppDestination.profile => ThemedPage(
+      theme: pageTheme,
+      child: const ProfileScreen(),
     ),
   };
 }

@@ -1,8 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/repositories/assignment/assignment_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
+import '../data/repositories/auth/forgot_password_repository.dart';
+import '../data/repositories/history/history_repository.dart';
+import '../data/repositories/person/person_repository.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
 import '../data/repositories/me/me_repository.dart';
+import '../data/repositories/settings/settings_repository.dart';
 import '../data/repositories/system/backend_status_repository.dart';
 import '../data/repositories/task/task_repository.dart';
 import '../domain/models/session.dart';
@@ -16,6 +21,20 @@ import 'dependencies.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => getIt<AuthRepository>(),
+);
+
+final googleSignInWebIdTokenProvider = StreamProvider<String>((ref) async* {
+  final repository = ref.watch(authRepositoryProvider);
+  await repository.initializeGoogleSignIn();
+  yield* repository.googleSignInWebIdTokens;
+});
+
+final googleSignInConfiguredProvider = Provider<bool>(
+  (ref) => ref.watch(authRepositoryProvider).isGoogleSignInConfigured,
+);
+
+final forgotPasswordRepositoryProvider = Provider<ForgotPasswordRepository>(
+  (ref) => getIt<ForgotPasswordRepository>(),
 );
 
 final backendStatusRepositoryProvider = Provider<BackendStatusRepository>(
@@ -32,6 +51,22 @@ final lookupRepositoryProvider = Provider<LookupRepository>(
 
 final meRepositoryProvider = Provider<MeRepository>(
   (ref) => getIt<MeRepository>(),
+);
+
+final assignmentRepositoryProvider = Provider<AssignmentRepository>(
+  (ref) => getIt<AssignmentRepository>(),
+);
+
+final personRepositoryProvider = Provider<PersonRepository>(
+  (ref) => getIt<PersonRepository>(),
+);
+
+final historyRepositoryProvider = Provider<HistoryRepository>(
+  (ref) => getIt<HistoryRepository>(),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => getIt<SettingsRepository>(),
 );
 
 /// The active session, kept in sync with the repository's stream.
