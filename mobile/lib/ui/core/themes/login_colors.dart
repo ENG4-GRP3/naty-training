@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Login palette, taken from the web frontend's `login-form.module.css`.
 abstract final class LoginColors {
-  static const Color background = Color(0xFF5A45E2);
-
-  static const LinearGradient backgroundGradient = LinearGradient(
-    colors: [Color(0xFF1B0F63), Color(0xFF5A45E2)],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  );
+  static const Color background = Color(0xFFF9FAFB);
 
   // Purple panel behind the form, lighter at the top
   static const LinearGradient panelGradient = LinearGradient(

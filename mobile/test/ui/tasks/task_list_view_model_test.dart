@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/providers.dart';
 import 'package:training/domain/models/app_exception.dart';
-import 'package:training/domain/models/assignment.dart';
-import 'package:training/domain/models/quiz.dart';
 import 'package:training/domain/models/task.dart';
 import 'package:training/ui/tasks/view_model/task_list_view_model.dart';
 
@@ -129,90 +127,5 @@ void main() {
     await container.read(taskListProvider.future);
 
     expect(repository.loadCount, greaterThan(loads));
-  });
-
-  group('assignment and quiz', () {
-    const suporte = TaskAssignee(
-      type: AssigneeType.queue,
-      id: 'department-Suporte',
-      name: 'Suporte',
-    );
-    const quiz = QuizDraft(
-      questions: [
-        QuestionDraft(
-          statement: 'Onde fica o cadastro?',
-          options: [
-            OptionDraft(text: 'No menu', correct: true),
-            OptionDraft(text: 'Na busca'),
-          ],
-        ),
-      ],
-    );
-
-    TaskDraft draftOf(Task task, {TaskAssignee? assignee, QuizDraft? quiz}) =>
-        TaskDraft(
-          name: task.name,
-          businessId: task.businessId!,
-          businessName: task.businessName,
-          responsible: task.responsible,
-          queues: task.queues,
-          steps: task.steps,
-          scheduledFor: task.completeAt,
-          assignee: assignee,
-          quiz: quiz,
-        );
-
-    test(
-      'an edit saves the task, then who it goes to, then its quiz',
-      () async {
-        final result = await viewModel().edit(
-          taskId,
-          draftOf(current(), assignee: suporte, quiz: quiz),
-        );
-
-        expect(result.isOk, isTrue);
-        expect(repository.requests, ['update', 'assign', 'saveQuiz']);
-        expect(current().assignee, suporte);
-        expect(current().quizQuestionCount, 1);
-        // Carlos and Marina are in Suporte
-        expect(current().progress.assigned, 2);
-      },
-    );
-
-    test('an edit that leaves both alone sends only the task', () async {
-      await viewModel().edit(taskId, draftOf(current()));
-
-      expect(repository.requests, ['update']);
-    });
-
-    test('a failed assignment stops before the quiz and is reported', () async {
-      repository
-        ..failure = const ApiException('A fila selecionada não existe mais.')
-        ..failOnly = 'assign';
-
-      final result = await viewModel().edit(
-        taskId,
-        draftOf(current(), assignee: suporte, quiz: quiz),
-      );
-
-      expect(result.isError, isTrue);
-      expect(repository.requests, ['update', 'assign']);
-      expect(current().assignee, isNull);
-    });
-
-    test(
-      'a new task is created with its assignee and quiz in one go',
-      () async {
-        final result = await viewModel().create(
-          draftOf(current(), assignee: suporte, quiz: quiz),
-        );
-
-        expect(repository.requests, ['create']);
-        expect(repository.created?.quiz, quiz);
-        final created = result.valueOrNull!;
-        expect(created.assignee, suporte);
-        expect(created.hasQuiz, isTrue);
-      },
-    );
   });
 }

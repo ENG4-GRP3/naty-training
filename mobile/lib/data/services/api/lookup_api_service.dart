@@ -5,8 +5,8 @@ import 'model/lookup_dtos.dart';
 
 part 'lookup_api_service.g.dart';
 
-/// Reads the companies (`BusinessController`), queues
-/// (`DepartmentController`) and people (`UserController`) that tasks point at.
+/// Reads the companies (`BusinessController`) and queues
+/// (`DepartmentController`) that tasks and users point at.
 @RestApi()
 abstract class LookupApiService {
   factory LookupApiService(Dio dio, {String? baseUrl}) = _LookupApiService;
@@ -16,7 +16,4 @@ abstract class LookupApiService {
 
   @GET('/department')
   Future<List<DepartmentDto>> getDepartments();
-
-  @GET('/person')
-  Future<List<PersonDto>> getPeople();
 }

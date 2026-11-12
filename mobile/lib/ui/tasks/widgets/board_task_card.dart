@@ -8,7 +8,6 @@ import '../view_model/task_list_view_model.dart';
 import 'task_actions.dart';
 import 'task_card.dart';
 import 'task_form_sheet.dart';
-import 'task_progress_sheet.dart';
 
 /// A [TaskCard] wired to its board: open/closed state comes from [board],
 /// and every change goes through the shared task list.
@@ -50,7 +49,6 @@ class BoardTaskCard extends ConsumerWidget {
       },
       onEdit: () => showTaskForm(context, editing: task),
       onActions: () => showTaskActions(context, ref, task),
-      onShowProgress: () => showTaskProgress(context, task),
     );
   }
 }
@@ -78,10 +76,7 @@ class BoardMessage extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: TaskColors.of(context).textMuted,
-              fontSize: 13,
-            ),
+            style: const TextStyle(color: TaskColors.textMuted, fontSize: 13),
           ),
           if (actionLabel != null) ...[
             const SizedBox(height: 8),

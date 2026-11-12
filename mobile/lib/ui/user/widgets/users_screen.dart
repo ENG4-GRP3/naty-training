@@ -1,33 +1,54 @@
+// Caminho sugerido: lib/ui/users/widgets/users_screen.dart
+// Requer: google_fonts
+// Depende de: user_form_dialog.dart (mesma pasta)
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-import '../../../config/providers.dart';
-import '../../../domain/models/person.dart';
-import '../../../domain/models/user_role.dart';
-import '../../core/error_message.dart';
-import '../../core/themes/profile_colors.dart';
-import '../../core/themes/task_colors.dart';
-import '../../core/user_role_label.dart';
-import '../view_model/users_view_model.dart';
-import 'user_form_sheet.dart';
+import 'user_form_dialog.dart';
 
+const _bgColor = Color(0xFFE6E3FF);
 const _primary = Color(0xFF7B61E8);
 const _blue = Color(0xFF4FB3E8);
 const _green = Color(0xFF3FBF3F);
 const _red = Color(0xFFE5484D);
 
-/// Aba Usuários: everyone in the company, with their role and queues, as on
-/// the web. Admins and supervisors add and edit people; only an admin hands
-/// out roles and queues. A USER sees the list without managing it.
-class UsersScreen extends ConsumerStatefulWidget {
+/// Modelo simples só para a tela.
+/// TODO: substituir por um modelo em lib/domain/models/.
+class AppUser {
+  AppUser({
+    required this.name,
+    this.phone,
+    this.email,
+    required this.role,
+    required this.active,
+  });
+
+  final String name;
+  final String? phone;
+  final String? email;
+  final String role;
+  final bool active;
+}
+
+enum _StatusFilter { all, active, inactive }
+
+class UsersScreen extends StatefulWidget {
   const UsersScreen({super.key});
 
   @override
-  ConsumerState<UsersScreen> createState() => _UsersScreenState();
+  State<UsersScreen> createState() => _UsersScreenState();
 }
 
-class _UsersScreenState extends ConsumerState<UsersScreen> {
+class _UsersScreenState extends State<UsersScreen> {
   final _searchController = TextEditingController();
+  _StatusFilter _filter = _StatusFilter.all;
+  String _query = '';
+
+  // TODO: trocar por dados reais (ViewModel / repositório)
+  final List<AppUser> _users = [
+    AppUser(name: 'Natália', role: 'Administrador', active: true),
+  ];
 
   @override
   void dispose() {
@@ -35,203 +56,325 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     super.dispose();
   }
 
+  int get _total => _users.length;
+  int get _activeCount => _users.where((u) => u.active).length;
+  int get _inactiveCount => _total - _activeCount;
+
+  List<AppUser> get _visible {
+    return _users.where((u) {
+      final matchesStatus = switch (_filter) {
+        _StatusFilter.all => true,
+        _StatusFilter.active => u.active,
+        _StatusFilter.inactive => !u.active,
+      };
+      final matchesQuery =
+          _query.isEmpty || u.name.toLowerCase().contains(_query.toLowerCase());
+      return matchesStatus && matchesQuery;
+    }).toList();
+  }
+
+  Future<void> _newUser() async {
+    final data = await showUserFormDialog(context);
+    if (data == null) return;
+    // TODO: enviar para a API; aqui só adiciona na lista local
+    setState(() {
+      _users.add(
+        AppUser(
+          name: data.name,
+          phone: data.phone,
+          email: data.email,
+          role: data.accessLevel,
+          active: true,
+        ),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final everyone = ref.watch(usersProvider);
-    final visible = ref.watch(visibleUsersProvider);
-    final filter = ref.watch(usersFilterProvider);
-    final canManage = ref.watch(currentRoleProvider) != UserRole.user;
-    final people = everyone.value ?? const <Person>[];
-    final active = people.where((p) => p.active).length;
-
     return Scaffold(
-      backgroundColor: ProfileColors.of(context).background,
+      backgroundColor: _bgColor,
       body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            _buildTopBar(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
               child: Text(
-                'Usuários',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                'Olá, Natália',
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: ProfileColors.of(context).heading,
+                  color: const Color(0xFF3A3A4A),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      title: 'Total',
-                      value: people.length,
-                      color: _blue,
-                      icon: Icons.groups_2_outlined,
-                      selected: filter.status == UserStatusFilter.all,
-                      onTap: () => ref
-                          .read(usersFilterProvider.notifier)
-                          .toggleStatus(UserStatusFilter.all),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      title: 'Ativos',
-                      value: active,
-                      color: _green,
-                      icon: Icons.check_rounded,
-                      selected: filter.status == UserStatusFilter.active,
-                      onTap: () => ref
-                          .read(usersFilterProvider.notifier)
-                          .toggleStatus(UserStatusFilter.active),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      title: 'Inativos',
-                      value: people.length - active,
-                      color: _red,
-                      icon: Icons.priority_high_rounded,
-                      selected: filter.status == UserStatusFilter.inactive,
-                      onTap: () => ref
-                          .read(usersFilterProvider.notifier)
-                          .toggleStatus(UserStatusFilter.inactive),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 14),
-                padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
-                decoration: BoxDecoration(
-                  color: ProfileColors.of(context).card,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-                ),
-                child: Column(
-                  children: [
-                    _buildSearchRow(canManage: canManage, query: filter.query),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: RefreshIndicator(
-                        color: _primary,
-                        onRefresh: ref.read(usersProvider.notifier).refresh,
-                        child: _buildList(visible, canManage: canManage),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _buildStatCards(),
+            const SizedBox(height: 18),
+            Expanded(child: _buildListCard()),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSearchRow({required bool canManage, required String query}) {
-    final viewModel = ref.read(usersFilterProvider.notifier);
+  Widget _buildTopBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Row(
+        children: [
+          const Icon(Icons.menu_open, color: Color(0xFF8E8BB0), size: 26),
+          const SizedBox(width: 6),
+          Text(
+            'Usuários',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              color: const Color(0xFF9E9BB8),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------- cards de resumo ----------
+  Widget _buildStatCards() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: _StatCard(
+              title: 'Total de Usuários',
+              value: _total,
+              color: _blue,
+              icon: Icons.groups_2_outlined,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _StatCard(
+              title: 'Ativos',
+              value: _activeCount,
+              color: _green,
+              icon: Icons.check_rounded,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _StatCard(
+              title: 'Inativos',
+              value: _inactiveCount,
+              color: _red,
+              icon: Icons.priority_high_rounded,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------- card da lista ----------
+  Widget _buildListCard() {
+    final users = _visible;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 12),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      child: Column(
+        children: [
+          _buildSearchRow(),
+          const SizedBox(height: 10),
+          _buildFilterChips(),
+          const SizedBox(height: 6),
+          _buildTableHeader(),
+          const Divider(height: 1),
+          Expanded(
+            child: users.isEmpty
+                ? Center(
+                    child: Text(
+                      'Nenhum usuário encontrado',
+                      style: GoogleFonts.poppins(
+                        fontSize: 11,
+                        color: Colors.black45,
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: EdgeInsets.zero,
+                    itemCount: users.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (_, i) => _UserRow(user: users[i]),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchRow() {
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            controller: _searchController,
-            onChanged: viewModel.search,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: 'Buscar por nome, email ou telefone',
-              isDense: true,
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: query.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: 'Limpar busca',
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () {
-                        _searchController.clear();
-                        viewModel.search('');
-                      },
-                    ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
+          child: _shadowBox(
+            child: TextField(
+              controller: _searchController,
+              onChanged: (v) => setState(() => _query = v),
+              style: GoogleFonts.poppins(fontSize: 10),
+              decoration: InputDecoration(
+                hintText: 'Search',
+                hintStyle: GoogleFonts.poppins(
+                  fontSize: 10,
+                  color: const Color(0xFFB0B0BC),
+                ),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  size: 14,
+                  color: Color(0xFFB0B0BC),
+                ),
+                prefixIconConstraints: const BoxConstraints(
+                  minWidth: 30,
+                  minHeight: 0,
+                ),
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                border: InputBorder.none,
               ),
             ),
           ),
         ),
-        if (canManage) ...[
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            onPressed: () => showUserForm(context),
-            style: FilledButton.styleFrom(
-              backgroundColor: _primary,
-              minimumSize: const Size(0, 48),
+        const SizedBox(width: 8),
+        InkWell(
+          onTap: () {}, // TODO: abrir filtros avançados
+          child: _shadowBox(
+            child: const Padding(
+              padding: EdgeInsets.all(7),
+              child: Icon(
+                Icons.filter_alt_outlined,
+                size: 16,
+                color: Color(0xFF3A3A4A),
+              ),
             ),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Novo'),
           ),
-        ],
+        ),
+        const SizedBox(width: 8),
+        InkWell(
+          onTap: _newUser,
+          child: _shadowBox(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add, size: 12),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Novo',
+                    style: GoogleFonts.poppins(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildList(
-    AsyncValue<List<Person>> visible, {
-    required bool canManage,
-  }) {
-    Widget message(String text, {VoidCallback? onRetry}) => ListView(
-      // Pull-to-refresh must work on a short list too
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            children: [
-              Text(
-                text,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: TaskColors.of(context).textMuted),
-              ),
-              if (onRetry != null)
-                TextButton(
-                  onPressed: onRetry,
-                  child: const Text('Tentar novamente'),
-                ),
-            ],
+  Widget _shadowBox({required Widget child}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildFilterChips() {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Wrap(
+        spacing: 4,
+        children: [
+          _chip('All', _primary, _StatusFilter.all),
+          _chip('Ativo', _green, _StatusFilter.active),
+          _chip('Inativo', _red, _StatusFilter.inactive),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(String label, Color color, _StatusFilter value) {
+    final selected = _filter == value;
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => setState(() => _filter = value),
+      child: Opacity(
+        opacity: selected ? 1 : 0.55,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            label,
+            style: GoogleFonts.poppins(fontSize: 7, color: Colors.white),
           ),
         ),
-      ],
-    );
-
-    return visible.when(
-      skipLoadingOnRefresh: true,
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => message(
-        errorMessageFor(error),
-        onRetry: ref.read(usersProvider.notifier).refresh,
       ),
-      data: (people) => people.isEmpty
-          ? message('Nenhum usuário encontrado.')
-          : ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 16),
-              itemCount: people.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (_, i) => _PersonTile(
-                person: people[i],
-                onTap: canManage
-                    ? () => showUserForm(context, editing: people[i])
-                    : null,
-              ),
-            ),
+    );
+  }
+
+  Widget _buildTableHeader() {
+    final style = GoogleFonts.poppins(
+      fontSize: 8,
+      fontWeight: FontWeight.w600,
+      color: Colors.black87,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Center(child: Text('USUÁRIO', style: style)),
+          ),
+          Expanded(
+            flex: 4,
+            child: Center(child: Text('CONTATO', style: style)),
+          ),
+          Expanded(
+            flex: 4,
+            child: Center(child: Text('CARGO', style: style)),
+          ),
+          Expanded(
+            flex: 3,
+            child: Center(child: Text('SITUAÇÃO', style: style)),
+          ),
+        ],
+      ),
     );
   }
 }
+
+// ---------- widgets auxiliares ----------
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
@@ -239,170 +382,150 @@ class _StatCard extends StatelessWidget {
     required this.value,
     required this.color,
     required this.icon,
-    required this.selected,
-    required this.onTap,
   });
 
   final String title;
   final int value;
   final Color color;
   final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: 'Filtrar: $title, $value',
-      excludeSemantics: true,
-      child: Material(
+    return Container(
+      height: 88,
+      padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+      decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(12),
-        elevation: selected ? 4 : 1,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Container(
-            height: 88,
-            padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected ? Colors.white : Colors.transparent,
-                width: 2,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    Text(
-                      '$value',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const Spacer(),
-                    Icon(icon, size: 22, color: Colors.white),
-                  ],
-                ),
-              ],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            maxLines: 2,
+            style: GoogleFonts.poppins(
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+              height: 1.2,
             ),
           ),
-        ),
+          const Spacer(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '$value',
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: Icon(icon, size: 18, color: Colors.white),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-class _PersonTile extends StatelessWidget {
-  const _PersonTile({required this.person, this.onTap});
+class _UserRow extends StatelessWidget {
+  const _UserRow({required this.user});
 
-  final Person person;
-  final VoidCallback? onTap;
+  final AppUser user;
 
   @override
   Widget build(BuildContext context) {
-    final contact = [
-      if (person.phone case final phone? when phone.isNotEmpty)
-        formatPhone(phone),
-      if (person.email case final email? when email.isNotEmpty) email,
-    ].join(' · ');
-
+    final small = GoogleFonts.poppins(fontSize: 7.5, color: Colors.black54);
     return InkWell(
-      onTap: onTap,
+      onTap: () {}, // TODO: abrir edição do usuário
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: person.active ? _green : Colors.grey,
-              child: Text(
-                person.name.isEmpty ? '?' : person.name[0].toUpperCase(),
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              flex: 3,
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          person.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: ProfileColors.of(context).heading,
-                          ),
-                        ),
-                      ),
-                      _SituationBadge(active: person.active),
-                    ],
-                  ),
-                  if (contact.isNotEmpty)
-                    Text(
-                      contact,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: TaskColors.of(context).textMuted,
-                      ),
+                  CircleAvatar(
+                    radius: 7,
+                    backgroundColor: _green,
+                    child: Text(
+                      user.name[0],
+                      style: const TextStyle(fontSize: 7, color: Colors.white),
                     ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        person.role?.label ?? '—',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: _primary,
-                        ),
-                      ),
-                      for (final queue in person.queues)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: TaskColors.queue(queue.name),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            queue.name,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                    ],
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      user.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: small,
+                    ),
                   ),
                 ],
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: Text(
+                '${user.phone ?? 'Sem Telefone'}\n${user.email ?? 'Sem email'}',
+                textAlign: TextAlign.center,
+                style: small,
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: Text(user.role, textAlign: TextAlign.center, style: small),
+            ),
+            Expanded(
+              flex: 3,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: user.active ? _green : _red,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (user.active ? _green : _red).withValues(
+                          alpha: 0.5,
+                        ),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    user.active ? 'Ativo' : 'Inativo',
+                    style: GoogleFonts.poppins(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
@@ -410,44 +533,4 @@ class _PersonTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SituationBadge extends StatelessWidget {
-  const _SituationBadge({required this.active});
-
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
-        color: active ? _green : _red,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        active ? 'Ativo' : 'Inativo',
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-}
-
-/// "(45) 99999-0001" for 11 digits, "(45) 3333-0004" for 10; anything else
-/// as it came.
-String formatPhone(String raw) {
-  final digits = raw.replaceAll(RegExp(r'\D'), '');
-  if (digits.length == 11) {
-    return '(${digits.substring(0, 2)}) ${digits.substring(2, 7)}-'
-        '${digits.substring(7)}';
-  }
-  if (digits.length == 10) {
-    return '(${digits.substring(0, 2)}) ${digits.substring(2, 6)}-'
-        '${digits.substring(6)}';
-  }
-  return raw;
 }

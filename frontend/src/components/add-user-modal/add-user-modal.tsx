@@ -1,8 +1,7 @@
-import { component$, useSignal, useTask$, useVisibleTask$, type PropFunction, $ } from "@builder.io/qwik";
+import { component$, useSignal, useTask$, type PropFunction, $ } from "@builder.io/qwik";
 import styles from "./add-user-modal.module.css";
-import { apiFetch, API_URL, readErrorMessage } from "../../utils/api";
+import { apiFetch, API_URL } from "../../utils/api";
 import { formatPhone } from "../../utils/formatters";
-import { isAdmin, ROLE_LABELS, toRoleChoice, type RoleChoice } from "../../utils/session";
 
 const SITUATION_COLORS: Record<string, string> = {
   ativo: "#5edb32",
@@ -14,12 +13,6 @@ const onlyDigits = (value: string) => value.replace(/\D/g, "");
 const isValidEmail = (value: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
-/** A queue ("fila"); tasks assigned to it reach everyone in it. */
-export interface Queue {
-  id: string;
-  name: string;
-}
-
 export interface UserData {
   id?: string;
   name?: string;
@@ -27,9 +20,6 @@ export interface UserData {
   email?: string;
   phone?: string;
   active?: "ativo" | "desativado";
-  /** As the API sends it: ADMIN, SUPERVISOR or COMMMON_USER. */
-  role?: string | null;
-  departments?: Queue[];
 }
 
 export interface AddUserModalProps {
@@ -44,13 +34,6 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
   const email    = useSignal("");
   const phone    = useSignal("");
   const active   = useSignal<"ativo" | "desativado">("ativo");
-  const role     = useSignal<RoleChoice>("USER");
-  const queueIds = useSignal<string[]>([]);
-
-  // Only admins hand out roles and queues; the server rejects anyone else anyway
-  const canManageAccess = useSignal(false);
-  const queues = useSignal<Queue[]>([]);
-  const queuesError = useSignal("");
 
   const isSaving = useSignal(false);
   const errorMsg = useSignal("");
@@ -65,42 +48,13 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
       email.value    = (editingUser.email ?? "").trim().toLowerCase();
       phone.value    = formatPhone(editingUser.phone ?? "");
       active.value   = editingUser.active ?? "ativo";
-      role.value     = toRoleChoice(editingUser.role);
-      queueIds.value = (editingUser.departments ?? []).map((q) => q.id);
     } else {
       name.value     = "";
       password.value = "";
       email.value    = "";
       phone.value    = "";
       active.value   = "ativo";
-      role.value     = "USER";
-      queueIds.value = [];
     }
-  });
-
-  // Roles live in the token in browser storage, so this has to run on the client
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(async ({ track }) => {
-    track(() => isOpen);
-    canManageAccess.value = isAdmin();
-    if (!isOpen || !canManageAccess.value || queues.value.length > 0) return;
-    try {
-      const res = await apiFetch(`${API_URL}/department`);
-      if (!res.ok) throw new Error(await readErrorMessage(res, `Erro ${res.status}`));
-      const list: Queue[] = await res.json();
-      queues.value = list
-        .map((q) => ({ id: q.id, name: q.name }))
-        .sort((a, b) => a.name.localeCompare(b.name));
-      queuesError.value = "";
-    } catch (e: any) {
-      queuesError.value = "Não foi possível carregar as filas: " + e.message;
-    }
-  }, { strategy: "document-ready" });
-
-  const toggleQueue = $((id: string) => {
-    queueIds.value = queueIds.value.includes(id)
-      ? queueIds.value.filter((q) => q !== id)
-      : [...queueIds.value, id];
   });
 
   const handleSave = $(async () => {
@@ -139,12 +93,6 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
         payload.password = password.value;
       }
 
-      // Perfil e filas só vão quando quem edita é administrador
-      if (canManageAccess.value) {
-        payload.role = role.value;
-        payload.departmentIds = queueIds.value;
-      }
-
       const url    = isEditing ? `${API_URL}/person/${editingUser!.id}` : `${API_URL}/person`;
       const method = isEditing ? "PUT" : "POST";
 
@@ -154,15 +102,13 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error(await readErrorMessage(res, `Erro ao salvar: ${res.status}`));
+      if (!res.ok) throw new Error(`Erro ao salvar: ${res.status}`);
 
       name.value     = "";
       password.value = "";
       email.value    = "";
       phone.value    = "";
       active.value   = "ativo";
-      role.value     = "USER";
-      queueIds.value = [];
 
       onClose$();
       window.location.reload();
@@ -315,60 +261,6 @@ export default component$<AddUserModalProps>(({ isOpen, onClose$, editingUser })
                   <option value="desativado" style={{ color: SITUATION_COLORS["desativado"] }}>Desativado</option>
                 </select>
               </div>
-
-              {canManageAccess.value && (
-                <>
-                  {/* Perfil */}
-                  <div class={styles.fieldGroup}>
-                    <label class={styles.fieldLabel} for="user-role">Perfil</label>
-                    <div class={styles.selectWrapper}>
-                      <select
-                        id="user-role"
-                        class={styles.selectField}
-                        value={role.value}
-                        onChange$={(e) => (role.value = (e.target as HTMLSelectElement).value as RoleChoice)}
-                        disabled={isSaving.value}
-                      >
-                        {(Object.keys(ROLE_LABELS) as RoleChoice[]).map((choice) => (
-                          <option key={choice} value={choice}>{ROLE_LABELS[choice]}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Filas */}
-                  <fieldset class={styles.fieldGroup}>
-                    <legend class={styles.fieldLabel}>Filas</legend>
-                    {queuesError.value ? (
-                      <span class={styles.fieldError}>{queuesError.value}</span>
-                    ) : (
-                      <div class={styles.queueList}>
-                        {queues.value.map((queue) => {
-                          const selected = queueIds.value.includes(queue.id);
-                          return (
-                            <label
-                              key={queue.id}
-                              class={[styles.queueChip, selected ? styles.queueChipSelected : ""]}
-                            >
-                              <input
-                                type="checkbox"
-                                class={styles.queueCheckbox}
-                                checked={selected}
-                                disabled={isSaving.value}
-                                onChange$={() => toggleQueue(queue.id)}
-                              />
-                              {queue.name}
-                            </label>
-                          );
-                        })}
-                      </div>
-                    )}
-                    <span class={styles.fieldHint}>
-                      Tarefas atribuídas a uma fila chegam a todos os seus membros.
-                    </span>
-                  </fieldset>
-                </>
-              )}
 
             </div>
           </div>

@@ -1,10 +1,9 @@
 # NatyTraining — Mobile
 
 Flutter client for the NatyTraining platform, talking to the same Spring Boot
-API as the Qwik frontend. Every screen reads and writes the API: Sign-in,
-Dashboard, Histórico (the timeline), Treinamentos, Tarefas (the Kanban board,
-or Minhas Tarefas and the quiz for a USER), Canceladas, Usuários, Perfil and
-Alterar Senha.
+API as the Qwik frontend. Sign-in, Dashboard, Treinamentos, Tarefas (the
+Kanban board), Canceladas, Perfil and Alterar Senha read and write the API;
+Usuários still shows placeholder data, and the timeline is not built yet.
 
 - Package name: `training` — imports read `package:training/...`
 - Application id / bundle id: `com.naty.training`
@@ -78,62 +77,12 @@ it for a device on the LAN:
 ```sh
 flutter run --dart-define=API_BASE_URL=http://192.168.0.10:8080
 flutter build apk --dart-define=API_BASE_URL=https://api.example.com \
-                  --dart-define=APP_ENV=prod \
-                  --dart-define=GOOGLE_SERVER_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+                  --dart-define=APP_ENV=prod
 ```
-
-### Google account sign-in (Android, iOS and Web)
-
-Create OAuth clients in the same Google Cloud project used by the backend:
-
-- **Web application:** its client ID must match the backend `GOOGLE_CLIENT_ID`.
-  Pass it to the app as `GOOGLE_SERVER_CLIENT_ID`; on Web this is also the
-  browser client ID. Google uses it as the audience for the ID token that the
-  backend verifies.
-- **Android:** register package `com.naty.training` with the SHA-1 fingerprints
-  for each signing key in use. No `google-services.json` is required.
-- **iOS:** create an iOS OAuth client for the app's bundle ID and pass its ID as
-  `GOOGLE_IOS_CLIENT_ID`. Add the iOS client's `REVERSED_CLIENT_ID` as a URL
-  scheme under `CFBundleURLTypes` in `ios/Runner/Info.plist`.
-- **Web:** add the app's origins to the Web OAuth client's authorized
-  JavaScript origins. For local Flutter development with the command below,
-  add `http://localhost:7357`; for the Docker-served web app, add
-  `http://localhost:8081`.
-
-Provide the same web client ID to the backend and the Flutter app. For Edge
-development, start the API with the ID in its environment, then launch Flutter
-with the matching compile-time define:
-
-```powershell
-$env:GOOGLE_CLIENT_ID = "your-web-client-id.apps.googleusercontent.com"
-docker compose up --build backend db
-```
-
-In another terminal, from `mobile/`:
-
-```powershell
-flutter run `
-  -d edge `
-  --web-hostname localhost `
-  --web-port 7357 `
-  --dart-define=API_BASE_URL=http://localhost:8080 `
-  --dart-define=GOOGLE_SERVER_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
-```
-
-The ID must match `GOOGLE_SERVER_CLIENT_ID`. The first Google sign-in creates
-an active account with the standard user role;
-it is not associated with a company or team until an administrator assigns it.
-Existing accounts with the same verified email are linked to Google instead of
-duplicated. The Web app uses Google's official sign-in button; Android and iOS
-use the native account selector.
 
 Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
-login means the API is not running or the app cannot reach the configured URL.
-
-Password recovery uses the backend's `/forgotPassword` endpoints. The account
-must have a registered email, and the backend must be configured with
-`MAIL_USERNAME` and `MAIL_PASSWORD` for its SMTP provider. Recovery codes expire
-after five minutes.
+login means the device cannot reach that URL — fix the base URL before
+debugging anything else.
 
 ### Running the web app with Docker Compose
 
@@ -151,15 +100,12 @@ CORS configuration. To use a different API URL for the web build, set
 
 ```powershell
 $env:MOBILE_API_BASE_URL = "https://api.example.com"
-$env:GOOGLE_CLIENT_ID = "your-web-client-id.apps.googleusercontent.com"
 docker compose build mobile
 docker compose up backend mobile
 ```
 
-The same `GOOGLE_CLIENT_ID` configures backend token verification and the
-Flutter Web build. This serves the browser version only. Android and iOS builds
-still run through Flutter tooling or their platform IDEs, outside Docker
-Compose, with `GOOGLE_SERVER_CLIENT_ID` passed using `--dart-define`.
+This serves the browser version only. Android and iOS builds still run through
+Flutter tooling or their platform IDEs, outside Docker Compose.
 
 Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
 login means the device cannot reach that URL — fix the base URL before
@@ -250,77 +196,10 @@ racing requests could otherwise land out of order.
   task (`TaskDraft.statusFor`).
 - **Dates** are sent as zone-less local time (`LocalDateTimeConverter`), which is
   what Spring reads into a `LocalDateTime`.
-- **"Meus"** compares `responsible` with the signed-in name, because
-  `responsible` is still free text (assignment, below, is the real link).
+- **"Meus"** compares `responsible` with the signed-in name, because tasks have
+  no link to a user account yet.
 - **Roles.** `currentRoleProvider` hides Adicionar / Novo and Excluir from
   `COMMMON_USER`; the server remains the gate.
-
-### Assignment, quiz and progress (admins)
-
-The task form assigns a task to nobody, one person (`peopleProvider`, from
-`GET /person`) or a queue, and writes its quiz in
-[`QuizEditor`](lib/ui/tasks/widgets/quiz_editor.dart).
-
-- **Saving.** A new task goes out in one `POST /task` with its assignee and
-  quiz. An edit sends the task's `PUT`, then `PUT /task/{id}/assignment`, then
-  `PUT /task/{id}/quiz`, only for what changed. They go one after another
-  through the same per-task queue as every other write (`TaskListViewModel.edit`).
-- **Locked quizzes.** A quiz someone already answered comes back `locked` and
-  is shown read-only.
-- **Validation.** `QuizDraft.problem` checks the server's rules, with the same
-  Portuguese messages, before the round trip.
-- **Progress on the card.** Cards show "Fila Suporte · 2 de 5 aprovados" with a
-  bar. Tapping it opens
-  [`task_progress_sheet.dart`](lib/ui/tasks/widgets/task_progress_sheet.dart):
-  each person, how they were reached, their status, attempts and best score.
-
-### Minhas Tarefas and the quiz (USER role)
-
-For `UserRole.user`, the Tarefas tab shows
-[`MyTasksScreen`](lib/ui/my_tasks/widgets/my_tasks_screen.dart) instead of the
-board. It lists `GET /user/me/assignments` with unfinished work first.
-
-Opening one pushes `Routes.quiz` with the assignment id.
-[`QuizViewModel`](lib/ui/quiz/view_model/quiz_view_model.dart) holds the
-answers, shows one question at a time, and only sends once every question is
-answered. The server grades the attempt (over 70% passes; see
-`quizPasses`). A fail shows which questions were wrong and offers a retry. A
-pass reloads My Tasks and the task list, since the card may have moved.
-
-With `USE_MOCKS=true` the mock session has no roles, so the app opens as a
-USER with the assignments seeded in `AssignmentRepositoryMock`.
-
-## Users
-
-[`usersProvider`](lib/ui/user/view_model/users_view_model.dart) loads
-`GET /person`: everyone, with their account's role and their queues.
-`visibleUsersProvider` applies the search (name, email or phone) and the
-situation counters, which double as filters.
-
-- **Who can do what.** Admins and supervisors add, edit and delete people in
-  [`user_form_sheet.dart`](lib/ui/user/widgets/user_form_sheet.dart). Only an
-  admin sees Perfil and Filas: `PersonDraft` sends `role` and `departmentIds`
-  for admins only, and leaves them out otherwise, so the server keeps them. A
-  USER sees the list without managing it. The server enforces all of this.
-- **Validation.** `PersonDraft.problemFor` repeats the web form's checks: name,
-  email and phone are always required, the password only for a new person.
-- **Side effects.** Saving reloads `peopleProvider` (the task form's assignee
-  list). When queues changed, it also reloads the task list, because the server
-  re-syncs who those queues' tasks reach.
-
-## History
-
-[`HistoryScreen`](lib/ui/history/widgets/history_screen.dart) opens from the
-Dashboard's Histórico button. It shows `GET /history` newest first, 30 events
-a page ("Carregar mais"), grouped by day.
-
-- **Filters.** `historyFiltersProvider` holds the company and date-range
-  filters, and the list reloads when they change.
-- **Quiz events.** Attempts carry a "Questionário 80% · Aprovado/Reprovado"
-  badge, as on the web.
-- **Event keys.** Events are keyed on `id`, never `rev`: an attempt and the move
-  it causes share one revision.
-- **Scope.** The server already limits what each role sees.
 
 ## Profile
 
@@ -355,10 +234,6 @@ flutter test
 responses so Dio and the generated Retrofit clients are exercised for real
 without a socket, and `fakes.dart` holds repository fakes for ViewModel and
 widget tests.
-
-Mock repositories wait on `Future.delayed(latency)`. Inside `testWidgets`, awaiting
-one directly never completes, because fake time only moves when the test pumps.
-Read seeds such as `seedAssignments()` synchronously instead.
 
 ## Dependency pinning
 

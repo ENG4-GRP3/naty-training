@@ -1,10 +1,6 @@
-import '../../../domain/models/assignment.dart';
-import '../../../domain/models/quiz.dart';
 import '../../../domain/models/task.dart';
 import '../../../utils/result.dart';
 import '../../network/api_error_mapper.dart';
-import '../../services/api/model/assignment_dtos.dart';
-import '../../services/api/model/quiz_dtos.dart';
 import '../../services/api/model/task_request_dto.dart';
 import '../../services/api/task_api_service.dart';
 import 'task_repository.dart';
@@ -53,36 +49,4 @@ class TaskRepositoryRemote implements TaskRepository {
   @override
   Future<Result<void>> delete(String id) =>
       guardApiCall(() => _api.deleteTask(id));
-
-  @override
-  Future<Result<AuthoredQuiz>> getQuiz(String taskId) =>
-      guardApiCall(() async => (await _api.getQuiz(taskId)).toDomain());
-
-  @override
-  Future<Result<Task>> saveQuiz(Task task, QuizDraft quiz) =>
-      guardApiCall(() async {
-        final saved = await _api.saveQuiz(
-          task.id,
-          QuizRequestDto.fromDraft(quiz),
-        );
-        // The quiz endpoint answers with the quiz, not the task
-        return task.copyWith(quizQuestionCount: saved.questions.length);
-      });
-
-  @override
-  Future<Result<Task>> assign(String taskId, TaskAssignee? assignee) =>
-      guardApiCall(() async {
-        final saved = await _api.assign(
-          taskId,
-          AssigneeRequestDto.fromDomain(assignee),
-        );
-        return saved.toDomain();
-      });
-
-  @override
-  Future<Result<List<AssigneeProgress>>> getProgress(String taskId) =>
-      guardApiCall(() async {
-        final rows = await _api.getProgress(taskId);
-        return [for (final row in rows) row.toDomain()];
-      });
 }

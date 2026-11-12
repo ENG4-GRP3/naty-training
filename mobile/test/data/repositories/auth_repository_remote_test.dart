@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/data/repositories/auth/auth_repository_remote.dart';
 import 'package:training/data/services/api/auth_api_service.dart';
-import 'package:training/data/services/google_identity_service.dart';
 import 'package:training/data/services/session_store.dart';
 import 'package:training/domain/models/app_exception.dart';
 import 'package:training/domain/models/session.dart';
@@ -12,26 +11,6 @@ import 'package:training/domain/models/user_role.dart';
 import 'package:training/utils/result.dart';
 
 import '../../support/fake_http_adapter.dart';
-
-class _FakeGoogleIdentityService implements GoogleIdentityService {
-  String? credential = 'google-id-token';
-  int authenticateCount = 0;
-
-  @override
-  bool get isConfigured => true;
-
-  @override
-  Future<void> initialize() async {}
-
-  @override
-  Stream<String> get webIdTokens => const Stream.empty();
-
-  @override
-  Future<String?> authenticate() async {
-    authenticateCount++;
-    return credential;
-  }
-}
 
 String jwtWithRoles(List<String> roles) {
   String segment(Object value) =>
@@ -59,29 +38,23 @@ void main() {
   setUp(() => store = InMemorySessionStore());
   tearDown(() => store.dispose());
 
-  ({
-    AuthRepositoryRemote repository,
-    FakeHttpAdapter adapter,
-    _FakeGoogleIdentityService googleIdentityService,
-  })
-  build(FakeResponse Function(RequestOptions) handler) {
+  ({AuthRepositoryRemote repository, FakeHttpAdapter adapter}) build(
+    FakeResponse Function(RequestOptions) handler,
+  ) {
     final adapter = FakeHttpAdapter(handler);
     final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'))
       ..httpClientAdapter = adapter;
-    final googleIdentityService = _FakeGoogleIdentityService();
     return (
       repository: AuthRepositoryRemote(
         api: AuthApiService(dio),
-        googleIdentityService: googleIdentityService,
         sessionStore: store,
       ),
       adapter: adapter,
-      googleIdentityService: googleIdentityService,
     );
   }
 
   test('a successful sign-in stores the session and decodes roles', () async {
-    final (:repository, :adapter, googleIdentityService: _) = build(
+    final (:repository, :adapter) = build(
       (_) => FakeResponse(200, tokenPayload(roles: ['ADMIN'])),
     );
 
@@ -107,7 +80,7 @@ void main() {
   });
 
   test('AuthController answers 403 for bad credentials', () async {
-    final (:repository, adapter: _, googleIdentityService: _) = build(
+    final (:repository, adapter: _) = build(
       (_) => FakeResponse(403, 'Invalid client request!'),
     );
 
@@ -118,63 +91,8 @@ void main() {
     expect(store.session, isNull);
   });
 
-  test(
-    'Google sign-in sends its ID token and stores the returned session',
-    () async {
-      final (:repository, :adapter, :googleIdentityService) = build(
-        (_) => FakeResponse(200, tokenPayload(roles: ['COMMMON_USER'])),
-      );
-
-      final result = await repository.signInWithGoogle();
-
-      expect(result, isA<Ok<Session?>>());
-      final session = (result as Ok<Session?>).value!;
-      expect(session.username, 'naty');
-      expect(session.roles, {UserRole.user});
-      expect(store.session, session);
-      expect(googleIdentityService.authenticateCount, 1);
-      expect(adapter.requests.single.path, '/auth/google');
-      expect(adapter.requests.single.data, {'credential': 'google-id-token'});
-    },
-  );
-
-  test('web Google sign-in exchanges the provided ID token', () async {
-    final (:repository, :adapter, :googleIdentityService) = build(
-      (_) => FakeResponse(200, tokenPayload()),
-    );
-
-    final result = await repository.signInWithGoogle(
-      idToken: 'web-google-id-token',
-    );
-
-    expect(result, isA<Ok<Session?>>());
-    expect(googleIdentityService.authenticateCount, 0);
-    expect(adapter.requests.single.path, '/auth/google');
-    expect(adapter.requests.single.data, {'credential': 'web-google-id-token'});
-  });
-
-  test(
-    'cancelling Google sign-in does not call the API or save a session',
-    () async {
-      final (:repository, :adapter, :googleIdentityService) = build(
-        (_) =>
-            throw StateError('The API must not be called after cancellation'),
-      );
-      googleIdentityService.credential = null;
-
-      final result = await repository.signInWithGoogle();
-
-      expect(result, const Result<Session?>.ok(null));
-      expect(googleIdentityService.authenticateCount, 1);
-      expect(adapter.requests, isEmpty);
-      expect(store.session, isNull);
-    },
-  );
-
   test('a transport failure maps to NetworkException', () async {
-    final (:repository, adapter: _, googleIdentityService: _) = build((
-      options,
-    ) {
+    final (:repository, adapter: _) = build((options) {
       throw DioException.connectionError(
         requestOptions: options,
         reason: 'refused',
@@ -190,9 +108,7 @@ void main() {
   });
 
   test('a server error keeps the status code', () async {
-    final (:repository, adapter: _, googleIdentityService: _) = build(
-      (_) => FakeResponse(500, 'boom'),
-    );
+    final (:repository, adapter: _) = build((_) => FakeResponse(500, 'boom'));
 
     final result = await repository.signIn(
       username: 'naty',
@@ -205,7 +121,7 @@ void main() {
   });
 
   test('refresh replaces the stored session', () async {
-    final (:repository, adapter: _, googleIdentityService: _) = build(
+    final (:repository, adapter: _) = build(
       (_) => FakeResponse(200, tokenPayload(roles: ['SUPERVISOR'])),
     );
 
@@ -217,15 +133,13 @@ void main() {
   });
 
   test('a rejected refresh yields null rather than throwing', () async {
-    final (:repository, adapter: _, googleIdentityService: _) = build(
-      (_) => FakeResponse(403, 'nope'),
-    );
+    final (:repository, adapter: _) = build((_) => FakeResponse(403, 'nope'));
 
     expect(await repository.refresh('expired'), isNull);
   });
 
   test('signOut clears the session and notifies listeners', () async {
-    final (:repository, adapter: _, googleIdentityService: _) = build(
+    final (:repository, adapter: _) = build(
       (_) => FakeResponse(200, tokenPayload()),
     );
 

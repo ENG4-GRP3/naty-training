@@ -48,21 +48,13 @@ class TaskActionBar extends StatelessWidget {
           ],
 
           // Botão Ícone de Configuração (engrenagem redonda dentada)
-          _buildCircleButton(
-            context,
-            icon: TaskIcons.settings,
-            onTap: onSettingsTap,
-          ),
+          _buildCircleButton(icon: TaskIcons.settings, onTap: onSettingsTap),
         ],
       ),
     );
   }
 
-  Widget _buildCircleButton(
-    BuildContext context, {
-    required String icon,
-    VoidCallback? onTap,
-  }) {
+  Widget _buildCircleButton({required String icon, VoidCallback? onTap}) {
     return RaisedSurface(
       radius: 23,
       dropOffsetY: 2,
@@ -72,12 +64,7 @@ class TaskActionBar extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: SvgPicture.asset(
-              icon,
-              width: 18,
-              height: 18,
-              colorFilter: TaskColors.of(context).iconFilter,
-            ),
+            child: SvgPicture.asset(icon, width: 18, height: 18),
           ),
         ),
       ),
@@ -110,29 +97,21 @@ class TaskPillButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SvgPicture.asset(
-                  icon,
-                  width: 18,
-                  height: 18,
-                  colorFilter: TaskColors.of(context).iconFilter,
-                ),
+                SvgPicture.asset(icon, width: 18, height: 18),
                 const SizedBox(width: 4),
-                Text(
+                const Text(
                   '|',
-                  style: TextStyle(
-                    color: TaskColors.of(context).divider,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: Color(0xFFD0D3D9), fontSize: 13),
                 ),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
                     label,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: TaskColors.of(context).textDark,
+                      color: TaskColors.textDark,
                     ),
                   ),
                 ),

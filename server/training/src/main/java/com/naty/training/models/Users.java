@@ -54,9 +54,6 @@ public class Users implements UserDetails, Serializable {
     @Column(name = "id_person")
     private UUID id_person;
 
-    @Column(name = "google_subject", unique = true)
-    private String googleSubject;
-
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_permission", joinColumns = { @JoinColumn(name = "id_user") }, inverseJoinColumns = {
             @JoinColumn(name = "id_permission") })
@@ -175,14 +172,6 @@ public class Users implements UserDetails, Serializable {
         this.id_person = id_person;
     }
 
-    public String getGoogleSubject() {
-        return googleSubject;
-    }
-
-    public void setGoogleSubject(String googleSubject) {
-        this.googleSubject = googleSubject;
-    }
-
     public List<Permission> getPermissions() {
         return permissions;
     }
@@ -203,7 +192,6 @@ public class Users implements UserDetails, Serializable {
         result = prime * result + ((credentialsNonExpired == null) ? 0 : credentialsNonExpired.hashCode());
         result = prime * result + ((enabled == null) ? 0 : enabled.hashCode());
         result = prime * result + ((id_person == null) ? 0 : id_person.hashCode());
-        result = prime * result + ((googleSubject == null) ? 0 : googleSubject.hashCode());
         result = prime * result + ((permissions == null) ? 0 : permissions.hashCode());
         return result;
     }
@@ -256,11 +244,6 @@ public class Users implements UserDetails, Serializable {
             if (other.id_person != null)
                 return false;
         } else if (!id_person.equals(other.id_person))
-            return false;
-        if (googleSubject == null) {
-            if (other.googleSubject != null)
-                return false;
-        } else if (!googleSubject.equals(other.googleSubject))
             return false;
         if (permissions == null) {
             if (other.permissions != null)

@@ -26,29 +26,27 @@ public class TaskController {
 
     @GetMapping
     public List<TaskResponse> findAll() {
-        return service.toResponses(service.findAll());
+        return service.findAll().stream().map(TaskResponse::from).toList();
     }
 
     @GetMapping("/filter/{id}")
     public List<TaskResponse> findByBusiness(@PathVariable UUID id) {
-        return service.toResponses(service.findByBusiness(id));
+        return service.findByBusiness(id).stream().map(TaskResponse::from).toList();
     }
 
     @GetMapping("/{id}")
     public TaskResponse findById(@PathVariable UUID id) {
-        return service.toResponse(service.findById(id));
+        return TaskResponse.from(service.findById(id));
     }
 
-    /** Also takes the task's {@code assignee} and {@code quiz} (admins only). */
     @PostMapping
     public TaskResponse createTask(@RequestBody TaskRequest request) {
-        return service.toResponse(service.createTask(request));
+        return TaskResponse.from(service.createTask(request));
     }
 
-    /** Replaces the task's own fields; its assignee and quiz are left as they are. */
     @PutMapping("/{id}")
     public TaskResponse updateTask(@PathVariable UUID id, @RequestBody TaskRequest request) {
-        return service.toResponse(service.updateTask(id, request));
+        return TaskResponse.from(service.updateTask(id, request));
     }
 
     @DeleteMapping("/{id}")

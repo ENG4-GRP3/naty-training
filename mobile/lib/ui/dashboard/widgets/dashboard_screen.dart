@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
 import '../../../domain/models/user_role.dart';
-import '../../../routing/routes.dart';
 import '../../core/error_message.dart';
 import '../../core/themes/dashboard_theme.dart';
 import '../../tasks/view_model/task_list_view_model.dart';
@@ -98,14 +97,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           Icons.dashboard_customize_outlined,
           color: DashboardColors.textSecondary,
         ),
-        actions: [
-          // The audit timeline, as the web Dashboard shows it
-          IconButton(
-            tooltip: 'Histórico',
-            onPressed: () => Navigator.of(context).pushNamed(Routes.history),
-            icon: const Icon(Icons.history_rounded),
-          ),
-        ],
       ),
       body: summary.when(
         loading: () => const Center(child: CircularProgressIndicator()),

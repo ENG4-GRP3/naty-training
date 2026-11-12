@@ -13,8 +13,6 @@ class LoginViewModel extends Notifier<LoginState> {
 
   AuthRepository get _repository => ref.read(authRepositoryProvider);
 
-  bool get isGoogleSignInConfigured => _repository.isGoogleSignInConfigured;
-
   /// Signs in and reports whether it worked, so the View can navigate. On
   /// failure the reason is left in [LoginState.errorMessage].
   Future<bool> signIn({
@@ -41,32 +39,11 @@ class LoginViewModel extends Notifier<LoginState> {
     return result.isOk;
   }
 
-  Future<bool> signInWithGoogle({String? idToken}) async {
-    if (state.isSubmitting) return false;
-
-    state = const LoginState(isSubmitting: true);
-    final result = await _repository.signInWithGoogle(idToken: idToken);
-
-    state = switch (result) {
-      Ok() => const LoginState(),
-      Error(:final error) => LoginState(
-        errorMessage: _messageFor(error, google: true),
-      ),
-    };
-    return switch (result) {
-      Ok(value: final session) => session != null,
-      Error() => false,
-    };
-  }
-
-  static String _messageFor(Object error, {bool google = false}) =>
-      switch (error) {
-        UnauthorizedException() when google =>
-          'Não foi possível criar ou acessar sua conta Google.',
-        UnauthorizedException() => 'Usuário ou senha inválidos.',
-        NetworkException() => 'Erro ao conectar com o servidor.',
-        _ => 'Não foi possível entrar. Tente novamente.',
-      };
+  static String _messageFor(Object error) => switch (error) {
+    UnauthorizedException() => 'Usuário ou senha inválidos.',
+    NetworkException() => 'Erro ao conectar com o servidor.',
+    _ => 'Não foi possível entrar. Tente novamente.',
+  };
 }
 
 final loginViewModelProvider = NotifierProvider<LoginViewModel, LoginState>(

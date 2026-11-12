@@ -6,7 +6,6 @@ import AddUserModal from "../../../components/add-user-modal/add-user-modal";
 
 import { NavbarContext } from "../../../context/navbar-context";
 import { apiFetch, API_URL } from "../../../utils/api";
-import { roleLabel } from "../../../utils/session";
 
 import { PageLoading } from "../../../components/page-loading/page-loading";
 
@@ -19,9 +18,6 @@ interface User {
   description: string | null;
   active: "ativo" | "pendente" | "desativado";
   createdAt: string;
-  /** ADMIN, SUPERVISOR or COMMMON_USER, from the login account. */
-  role: string | null;
-  departments?: { id: string; name: string }[];
 }
 
 const getFilterColor = (status: string) => {
@@ -232,7 +228,7 @@ export default component$(() => {
                 <tr>
                   <th>USUÁRIO</th>
                   <th>CONTATO</th>
-                  <th>PERFIL / FILAS</th>
+                  <th>ROLE</th>
                   <th>SITUAÇÃO</th>
                   <th>AÇÕES</th>
                 </tr>
@@ -259,20 +255,7 @@ export default component$(() => {
                         </div>
                       </td>
                       <td>{formatPhoneDisplay(user.phone ?? "Sem telefone")}<br />{user.email ?? "Sem email"}</td>
-                      <td>
-                        <div class={styles.roleCell}>
-                          <span>{roleLabel(user.role)}</span>
-                          {(user.departments ?? []).length > 0 && (
-                            <div class={styles.queueTags}>
-                              {[...(user.departments ?? [])]
-                                .sort((a, b) => a.name.localeCompare(b.name))
-                                .map((queue) => (
-                                  <span key={queue.id} class={styles.queueTag}>{queue.name}</span>
-                                ))}
-                            </div>
-                          )}
-                        </div>
-                      </td>
+                      <td>{user.description ?? "—"}</td>
                       <td>
                         <span class={`${styles.badge} ${styles[`badge_${user.active}`]}`}>
                           {user.active}
