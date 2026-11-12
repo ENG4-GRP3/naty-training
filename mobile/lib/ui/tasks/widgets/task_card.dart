@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../domain/models/assignment.dart';
 import '../../../domain/models/task.dart';
 import '../../core/themes/task_colors.dart';
 import '../../core/themes/task_icons.dart';
@@ -17,6 +18,7 @@ class TaskCard extends StatelessWidget {
     this.onActions,
     this.onToggleStep,
     this.onToggleShowAllSteps,
+    this.onShowProgress,
     this.headerColor = TaskColors.purpleHeader,
     super.key,
   });
@@ -31,20 +33,21 @@ class TaskCard extends StatelessWidget {
   final VoidCallback? onActions;
   final ValueChanged<int>? onToggleStep;
   final VoidCallback? onToggleShowAllSteps;
-  final Color headerColor;
 
-  // Fundo das caixas Fixo/Etapas no Figma
-  static const Color _boxColor = Color(0xFFF0F0F0);
+  /// Opens who the task reaches and how far each of them has got.
+  final VoidCallback? onShowProgress;
+  final Color headerColor;
 
   // Etapas visíveis antes do "Ver mais"
   static const int _collapsedStepCount = 3;
 
   @override
   Widget build(BuildContext context) {
+    final colors = TaskColors.of(context);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: TaskColors.cardBackground,
+        color: colors.cardBackground,
         borderRadius: BorderRadius.circular(10),
         boxShadow: const [
           BoxShadow(
@@ -62,11 +65,14 @@ class TaskCard extends StatelessWidget {
             // Cabeçalho com Título, Botão de Edição e Seta de Expansão
             _buildHeader(),
 
+            // Para quem a tarefa foi atribuída e quantos já foram aprovados
+            if (task.assignee != null || task.hasQuiz) _buildAssignment(colors),
+
             // Corpo expansível com filas e checklist de etapas
-            if (isExpanded) _buildExpandedBody(),
+            if (isExpanded) _buildExpandedBody(colors),
 
             // Rodapé com ações e a data da tarefa
-            _buildFooter(),
+            _buildFooter(colors),
           ],
         ),
       ),
@@ -134,30 +140,111 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Widget _buildExpandedBody() {
+  /// "Fila Suporte · 2 de 5 aprovados" with a bar, always visible so the
+  /// admin follows progress without opening the card.
+  Widget _buildAssignment(TaskColors colors) {
+    final assignee = task.assignee;
+    final progress = task.progress;
+    final summary = [
+      if (assignee != null) assignee.label else 'Sem atribuição',
+      if (task.hasQuiz && progress.assigned > 0)
+        '${progress.completed} de ${progress.assigned} '
+            '${progress.assigned == 1 ? 'aprovado' : 'aprovados'}'
+      else if (task.hasQuiz)
+        'Questionário com ${task.quizQuestionCount} '
+            '${task.quizQuestionCount == 1 ? 'pergunta' : 'perguntas'}',
+    ].join(' · ');
+
+    return Material(
+      color: colors.cardBackground,
+      child: InkWell(
+        onTap: assignee == null ? null : onShowProgress,
+        child: Semantics(
+          button: assignee != null && onShowProgress != null,
+          label: assignee != null && onShowProgress != null
+              ? 'Ver progresso: $summary'
+              : null,
+          excludeSemantics: assignee != null && onShowProgress != null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      switch (assignee?.type) {
+                        AssigneeType.queue => Icons.groups_outlined,
+                        AssigneeType.user => Icons.person_outline_rounded,
+                        null => Icons.quiz_outlined,
+                      },
+                      size: 16,
+                      color: TaskColors.purpleHeader,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        summary,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textDark,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (assignee != null && onShowProgress != null)
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: colors.textMuted,
+                      ),
+                  ],
+                ),
+                if (task.hasQuiz && progress.assigned > 0) ...[
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress.fraction,
+                      minHeight: 6,
+                      backgroundColor: colors.borderSubtle,
+                      color: TaskColors.purpleHeader,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExpandedBody(TaskColors colors) {
     final details = [
       if (task.businessName.isNotEmpty) task.businessName,
       if (task.responsible.isNotEmpty) 'Responsável: ${task.responsible}',
     ].join(' • ');
 
     return Container(
-      color: Colors.white,
+      color: colors.cardBackground,
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (task.queues.isNotEmpty) ...[
-            const Text(
+            Text(
               'Fixo',
               style: TextStyle(
                 fontSize: 11,
-                color: TaskColors.textMuted,
+                color: colors.textMuted,
                 fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 6),
             InsetSurface(
-              color: _boxColor,
+              color: colors.box,
               borderRadius: BorderRadius.circular(10),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -177,29 +264,30 @@ class TaskCard extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           if (task.steps.isNotEmpty) ...[
-            const Text(
+            Text(
               'Etapas',
               style: TextStyle(
                 fontSize: 11,
-                color: TaskColors.textMuted,
+                color: colors.textMuted,
                 fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 6),
             InsetSurface(
-              color: _boxColor,
+              color: colors.box,
               borderRadius: BorderRadius.circular(10),
               child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: Column(
                   children: List.generate(
                     _visibleStepCount,
-                    (index) => _buildStepItem(task.steps[index], index),
+                    (index) => _buildStepItem(task.steps[index], index, colors),
                   ),
                 ),
               ),
             ),
-            if (task.steps.length > _collapsedStepCount) _buildShowMoreButton(),
+            if (task.steps.length > _collapsedStepCount)
+              _buildShowMoreButton(colors),
             const SizedBox(height: 4),
           ],
           if (details.isNotEmpty)
@@ -207,9 +295,9 @@ class TaskCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6, left: 4),
               child: Text(
                 details,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
-                  color: Color(0xFF9CA3AF),
+                  color: colors.textSubtle,
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -223,7 +311,7 @@ class TaskCard extends StatelessWidget {
       ? task.steps.length
       : task.steps.length.clamp(0, _collapsedStepCount);
 
-  Widget _buildShowMoreButton() {
+  Widget _buildShowMoreButton(TaskColors colors) {
     return InkWell(
       onTap: onToggleShowAllSteps,
       child: Padding(
@@ -233,9 +321,9 @@ class TaskCard extends StatelessWidget {
           children: [
             Text(
               showAllSteps ? 'Ver menos' : 'Ver mais',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
-                color: Color(0xFF9CA3AF),
+                color: colors.textSubtle,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -245,7 +333,7 @@ class TaskCard extends StatelessWidget {
                   ? Icons.keyboard_arrow_up
                   : Icons.keyboard_arrow_down,
               size: 12,
-              color: const Color(0xFF9CA3AF),
+              color: colors.textSubtle,
             ),
           ],
         ),
@@ -273,16 +361,16 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStepItem(TaskStep step, int index) {
+  Widget _buildStepItem(TaskStep step, int index, TaskColors colors) {
     return InkWell(
       onTap: onToggleStep == null ? null : () => onToggleStep!(index),
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.cardBackground,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: TaskColors.borderSubtle),
+          border: Border.all(color: colors.borderSubtle),
         ),
         child: Row(
           children: [
@@ -294,7 +382,7 @@ class TaskCard extends StatelessWidget {
                 border: Border.all(
                   color: step.done
                       ? TaskColors.purpleHeader
-                      : const Color(0xFF9CA3AF),
+                      : colors.textSubtle,
                   width: 1.5,
                 ),
                 color: step.done ? TaskColors.purpleHeader : Colors.transparent,
@@ -309,7 +397,7 @@ class TaskCard extends StatelessWidget {
                 step.name,
                 style: TextStyle(
                   fontSize: 11,
-                  color: const Color(0xFF6B7280),
+                  color: colors.stepText,
                   fontWeight: FontWeight.w400,
                   decoration: step.done ? TextDecoration.lineThrough : null,
                 ),
@@ -321,11 +409,11 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(TaskColors colors) {
     final date = task.completeAt ?? task.createdAt;
 
     return Container(
-      color: Colors.white,
+      color: colors.cardBackground,
       padding: const EdgeInsets.only(left: 4, right: 14),
       child: Row(
         children: [
@@ -334,7 +422,7 @@ class TaskCard extends StatelessWidget {
               tooltip: 'Ações',
               visualDensity: VisualDensity.compact,
               iconSize: 18,
-              color: TaskColors.textMuted,
+              color: colors.textMuted,
               onPressed: onActions,
               icon: const Icon(Icons.more_horiz_rounded),
             )
@@ -346,9 +434,9 @@ class TaskCard extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               'Data: ${formatTaskDate(date)}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: Color(0xFF9CA3AF),
+                color: colors.textSubtle,
                 fontWeight: FontWeight.w400,
               ),
             ),

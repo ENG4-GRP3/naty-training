@@ -1,9 +1,10 @@
 # NatyTraining — Mobile
 
 Flutter client for the NatyTraining platform, talking to the same Spring Boot
-API as the Qwik frontend. Sign-in, Dashboard, Treinamentos, Tarefas (the
-Kanban board), Canceladas, Perfil and Alterar Senha read and write the API;
-Usuários still shows placeholder data, and the timeline is not built yet.
+API as the Qwik frontend. Every screen reads and writes the API: Sign-in,
+Dashboard, Histórico (the timeline), Treinamentos, Tarefas (the Kanban board,
+or Minhas Tarefas and the quiz for a USER), Canceladas, Usuários, Perfil and
+Alterar Senha.
 
 - Package name: `training` — imports read `package:training/...`
 - Application id / bundle id: `com.naty.training`
@@ -129,6 +130,11 @@ use the native account selector.
 Sign-in goes through the API, so an *Erro ao conectar com o servidor.* on
 login means the API is not running or the app cannot reach the configured URL.
 
+Password recovery uses the backend's `/forgotPassword` endpoints. The account
+must have a registered email, and the backend must be configured with
+`MAIL_USERNAME` and `MAIL_PASSWORD` for its SMTP provider. Recovery codes expire
+after five minutes.
+
 ### Running the web app with Docker Compose
 
 The Compose `mobile` service builds the Flutter web app and serves it with
@@ -244,10 +250,77 @@ racing requests could otherwise land out of order.
   task (`TaskDraft.statusFor`).
 - **Dates** are sent as zone-less local time (`LocalDateTimeConverter`), which is
   what Spring reads into a `LocalDateTime`.
-- **"Meus"** compares `responsible` with the signed-in name, because tasks have
-  no link to a user account yet.
+- **"Meus"** compares `responsible` with the signed-in name, because
+  `responsible` is still free text (assignment, below, is the real link).
 - **Roles.** `currentRoleProvider` hides Adicionar / Novo and Excluir from
   `COMMMON_USER`; the server remains the gate.
+
+### Assignment, quiz and progress (admins)
+
+The task form assigns a task to nobody, one person (`peopleProvider`, from
+`GET /person`) or a queue, and writes its quiz in
+[`QuizEditor`](lib/ui/tasks/widgets/quiz_editor.dart).
+
+- **Saving.** A new task goes out in one `POST /task` with its assignee and
+  quiz. An edit sends the task's `PUT`, then `PUT /task/{id}/assignment`, then
+  `PUT /task/{id}/quiz`, only for what changed. They go one after another
+  through the same per-task queue as every other write (`TaskListViewModel.edit`).
+- **Locked quizzes.** A quiz someone already answered comes back `locked` and
+  is shown read-only.
+- **Validation.** `QuizDraft.problem` checks the server's rules, with the same
+  Portuguese messages, before the round trip.
+- **Progress on the card.** Cards show "Fila Suporte · 2 de 5 aprovados" with a
+  bar. Tapping it opens
+  [`task_progress_sheet.dart`](lib/ui/tasks/widgets/task_progress_sheet.dart):
+  each person, how they were reached, their status, attempts and best score.
+
+### Minhas Tarefas and the quiz (USER role)
+
+For `UserRole.user`, the Tarefas tab shows
+[`MyTasksScreen`](lib/ui/my_tasks/widgets/my_tasks_screen.dart) instead of the
+board. It lists `GET /user/me/assignments` with unfinished work first.
+
+Opening one pushes `Routes.quiz` with the assignment id.
+[`QuizViewModel`](lib/ui/quiz/view_model/quiz_view_model.dart) holds the
+answers, shows one question at a time, and only sends once every question is
+answered. The server grades the attempt (over 70% passes; see
+`quizPasses`). A fail shows which questions were wrong and offers a retry. A
+pass reloads My Tasks and the task list, since the card may have moved.
+
+With `USE_MOCKS=true` the mock session has no roles, so the app opens as a
+USER with the assignments seeded in `AssignmentRepositoryMock`.
+
+## Users
+
+[`usersProvider`](lib/ui/user/view_model/users_view_model.dart) loads
+`GET /person`: everyone, with their account's role and their queues.
+`visibleUsersProvider` applies the search (name, email or phone) and the
+situation counters, which double as filters.
+
+- **Who can do what.** Admins and supervisors add, edit and delete people in
+  [`user_form_sheet.dart`](lib/ui/user/widgets/user_form_sheet.dart). Only an
+  admin sees Perfil and Filas: `PersonDraft` sends `role` and `departmentIds`
+  for admins only, and leaves them out otherwise, so the server keeps them. A
+  USER sees the list without managing it. The server enforces all of this.
+- **Validation.** `PersonDraft.problemFor` repeats the web form's checks: name,
+  email and phone are always required, the password only for a new person.
+- **Side effects.** Saving reloads `peopleProvider` (the task form's assignee
+  list). When queues changed, it also reloads the task list, because the server
+  re-syncs who those queues' tasks reach.
+
+## History
+
+[`HistoryScreen`](lib/ui/history/widgets/history_screen.dart) opens from the
+Dashboard's Histórico button. It shows `GET /history` newest first, 30 events
+a page ("Carregar mais"), grouped by day.
+
+- **Filters.** `historyFiltersProvider` holds the company and date-range
+  filters, and the list reloads when they change.
+- **Quiz events.** Attempts carry a "Questionário 80% · Aprovado/Reprovado"
+  badge, as on the web.
+- **Event keys.** Events are keyed on `id`, never `rev`: an attempt and the move
+  it causes share one revision.
+- **Scope.** The server already limits what each role sees.
 
 ## Profile
 
@@ -282,6 +355,10 @@ flutter test
 responses so Dio and the generated Retrofit clients are exercised for real
 without a socket, and `fakes.dart` holds repository fakes for ViewModel and
 widget tests.
+
+Mock repositories wait on `Future.delayed(latency)`. Inside `testWidgets`, awaiting
+one directly never completes, because fake time only moves when the test pumps.
+Read seeds such as `seedAssignments()` synchronously instead.
 
 ## Dependency pinning
 

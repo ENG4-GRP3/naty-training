@@ -1,7 +1,7 @@
 package com.naty.training.repository;
 
-import java.util.UUID;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -31,5 +31,9 @@ public interface UsersRepository extends JpaRepository<Users, Long> {
             )
             """)
     List<Users> findByPersonEmail(@Param("email") String email);
+
+    /** Every account with its permissions in one query, to show each person's role. */
+    @Query("SELECT DISTINCT u FROM Users u LEFT JOIN FETCH u.permissions")
+    List<Users> findAllWithPermissions();
 
 }

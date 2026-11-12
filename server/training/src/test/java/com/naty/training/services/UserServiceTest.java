@@ -2,10 +2,13 @@ package com.naty.training.services;
 
 import com.naty.training.exception.BusinessException;
 import com.naty.training.exception.ConflictException;
+import com.naty.training.exception.ForbiddenException;
 import com.naty.training.exception.UserNotFoundException;
+import com.naty.training.models.Department;
 import com.naty.training.models.Permission;
 import com.naty.training.models.User;
 import com.naty.training.models.Users;
+import com.naty.training.repository.DepartmentRepository;
 import com.naty.training.repository.PermissionRepository;
 import com.naty.training.repository.UserRepository;
 import com.naty.training.repository.UsersRepository;
@@ -43,6 +46,15 @@ public class UserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private DepartmentRepository departmentRepository;
+
+    @Mock
+    private CurrentUserService currentUser;
+
+    @Mock
+    private AssignmentService assignmentService;
+
     @InjectMocks
     private UserService service;
 
@@ -57,12 +69,9 @@ public class UserServiceTest {
         lenient().when(passwordEncoder.encode(anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        // createUser looks up the default ADMIN permission for the security user
-        Permission adminPermission = new Permission();
-        adminPermission.setId(1L);
-        adminPermission.setDescription("ADMIN");
+        // createUser looks up the permission for the requested role, by its description
         lenient().when(permissionRepository.findByDescription(anyString()))
-                .thenReturn(adminPermission);
+                .thenAnswer(invocation -> permission(invocation.getArgument(0)));
 
         // Initialize test data
         testUuid = UUID.randomUUID();
@@ -290,6 +299,220 @@ public class UserServiceTest {
 
         verify(usersRepository).delete(account);
         verify(repository).delete(testUser);
+    }
+
+    private static Permission permission(String description) {
+        Permission permission = new Permission();
+        permission.setId((long) description.hashCode());
+        permission.setDescription(description);
+        return permission;
+    }
+
+    private static Department department(String name) {
+        return new Department(UUID.randomUUID(), name, "pendente");
+    }
+
+    private Users accountWith(String role) {
+        Users account = new Users();
+        account.setPermissions(new java.util.ArrayList<>(List.of(permission(role))));
+        return account;
+    }
+
+    @Test
+    @DisplayName("A new account is a common user unless a role is asked for")
+    public void testCreateUserDefaultsToCommonUser() {
+        User newUser = new User();
+        newUser.setName("Maria");
+        newUser.setPassword("123456");
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User created = service.createUser(newUser);
+
+        ArgumentCaptor<Users> account = ArgumentCaptor.forClass(Users.class);
+        verify(usersRepository).save(account.capture());
+        assertEquals(List.of("COMMMON_USER"), account.getValue().getRoles());
+        assertEquals("COMMMON_USER", created.getRole());
+        // Handing out the lowest role needs no admin
+        verify(currentUser, never()).requireAdmin();
+    }
+
+    @Test
+    @DisplayName("Either spelling of the common user, or USER, lands on the stored COMMMON_USER")
+    public void testCreateUserNormalizesRoleSpellings() {
+        for (String requested : List.of("USER", "COMMON_USER", "COMMMON_USER", "usuário")) {
+            reset(usersRepository);
+            User newUser = new User();
+            newUser.setName("Maria " + requested);
+            newUser.setPassword("123456");
+            newUser.setRole(requested);
+            when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+            service.createUser(newUser);
+
+            ArgumentCaptor<Users> account = ArgumentCaptor.forClass(Users.class);
+            verify(usersRepository).save(account.capture());
+            assertEquals(List.of("COMMMON_USER"), account.getValue().getRoles(), requested);
+        }
+    }
+
+    @Test
+    @DisplayName("An unknown role is a 400")
+    public void testCreateUserUnknownRole() {
+        User newUser = new User();
+        newUser.setName("Maria");
+        newUser.setPassword("123456");
+        newUser.setRole("DONO");
+
+        assertThrows(BusinessException.class, () -> service.createUser(newUser));
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Only an admin can create another admin")
+    public void testCreateAdminNeedsAdmin() {
+        User newUser = new User();
+        newUser.setName("Maria");
+        newUser.setPassword("123456");
+        newUser.setRole("ADMIN");
+        when(currentUser.requireAdmin()).thenThrow(new ForbiddenException("Apenas administradores podem fazer isso."));
+
+        assertThrows(ForbiddenException.class, () -> service.createUser(newUser));
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Putting a new person in a queue needs an admin and hands them its open tasks")
+    public void testCreateUserInQueueSyncsTasks() {
+        Department suporte = department("Suporte");
+        User newUser = new User();
+        newUser.setName("Maria");
+        newUser.setPassword("123456");
+        newUser.setDepartmentIds(List.of(suporte.getId()));
+        when(departmentRepository.findAllById(any())).thenReturn(List.of(suporte));
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User created = service.createUser(newUser);
+
+        verify(currentUser).requireAdmin();
+        assertEquals(java.util.Set.of(suporte), created.getDepartments());
+        verify(assignmentService).syncPerson(created);
+    }
+
+    @Test
+    @DisplayName("A queue id that does not exist is a 400")
+    public void testCreateUserUnknownQueue() {
+        User newUser = new User();
+        newUser.setName("Maria");
+        newUser.setPassword("123456");
+        newUser.setDepartmentIds(List.of(UUID.randomUUID()));
+        when(departmentRepository.findAllById(any())).thenReturn(List.of());
+
+        assertThrows(BusinessException.class, () -> service.createUser(newUser));
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Changing someone's role needs an admin and replaces their permission")
+    public void testUpdateRole() {
+        Users account = accountWith("COMMMON_USER");
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+        when(usersRepository.findByIdPerson(testUuid)).thenReturn(account);
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User changes = new User();
+        changes.setRole("SUPERVISOR");
+        User result = service.updateUser(testUuid, changes);
+
+        verify(currentUser).requireAdmin();
+        assertEquals(List.of("SUPERVISOR"), account.getRoles());
+        assertEquals("SUPERVISOR", result.getRole());
+    }
+
+    @Test
+    @DisplayName("A non-admin changing a role gets a 403 and nothing is saved")
+    public void testUpdateRoleNeedsAdmin() {
+        Users account = accountWith("COMMMON_USER");
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+        when(usersRepository.findByIdPerson(testUuid)).thenReturn(account);
+        when(currentUser.requireAdmin()).thenThrow(new ForbiddenException("Apenas administradores podem fazer isso."));
+
+        User changes = new User();
+        changes.setRole("ADMIN");
+
+        assertThrows(ForbiddenException.class, () -> service.updateUser(testUuid, changes));
+        assertEquals(List.of("COMMMON_USER"), account.getRoles());
+        verify(usersRepository, never()).save(any(Users.class));
+    }
+
+    @Test
+    @DisplayName("Sending back the role a person already has is not a change and needs no admin")
+    public void testUpdateSameRoleIsNotAChange() {
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+        when(usersRepository.findByIdPerson(testUuid)).thenReturn(accountWith("COMMMON_USER"));
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User changes = new User();
+        changes.setRole("USER");
+        service.updateUser(testUuid, changes);
+
+        verify(currentUser, never()).requireAdmin();
+    }
+
+    @Test
+    @DisplayName("Moving someone to another queue re-syncs their tasks")
+    public void testUpdateQueuesSyncsTasks() {
+        Department analista = department("Analista");
+        Department suporte = department("Suporte");
+        testUser.setDepartments(new java.util.HashSet<>(java.util.Set.of(analista)));
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+        when(departmentRepository.findAllById(any())).thenReturn(List.of(suporte));
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User changes = new User();
+        changes.setDepartmentIds(List.of(suporte.getId()));
+        User result = service.updateUser(testUuid, changes);
+
+        verify(currentUser).requireAdmin();
+        assertEquals(java.util.Set.of(suporte), result.getDepartments());
+        verify(assignmentService).syncPerson(result);
+    }
+
+    @Test
+    @DisplayName("Leaving the queues untouched does not re-sync anything")
+    public void testUpdateWithoutQueuesDoesNotSync() {
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+        when(repository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User changes = new User();
+        changes.setPhone("45999999999");
+        service.updateUser(testUuid, changes);
+
+        verify(assignmentService, never()).syncPerson(any());
+    }
+
+    @Test
+    @DisplayName("The list shows each person's highest role")
+    public void testFindAllFillsRoles() {
+        Users account = accountWith("SUPERVISOR");
+        account.setId_person(testUuid);
+        when(repository.findAll()).thenReturn(List.of(testUser));
+        when(usersRepository.findAllWithPermissions()).thenReturn(List.of(account));
+
+        List<User> people = service.findAll();
+
+        assertEquals("SUPERVISOR", people.get(0).getRole());
+    }
+
+    @Test
+    @DisplayName("Deleting a person first takes them off their tasks")
+    public void testDeleteUserUnassignsFirst() {
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testUser));
+
+        service.deleteUser(testUuid);
+
+        var order = inOrder(assignmentService, repository);
+        order.verify(assignmentService).removePerson(testUuid);
+        order.verify(repository).delete(testUser);
     }
 
     @Test

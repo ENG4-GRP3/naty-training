@@ -24,7 +24,7 @@ class TasksPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: TaskColors.background,
+      backgroundColor: TaskColors.of(context).background,
       body: SafeArea(
         child: Column(
           children: [
@@ -33,7 +33,7 @@ class TasksPage extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: InsetSurface(
-                  color: TaskColors.panelBackground,
+                  color: TaskColors.of(context).panelBackground,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(22),
                   ),

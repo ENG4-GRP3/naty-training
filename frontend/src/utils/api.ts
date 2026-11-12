@@ -25,8 +25,22 @@ interface TokenResponse {
   username?: string;
 }
 
-const getAccessToken = (): string | null =>
+export const getAccessToken = (): string | null =>
   localStorage.getItem(ACCESS_KEY) ?? sessionStorage.getItem(ACCESS_KEY);
+
+/**
+ * The backend's error text (`GlobalErrorMessage.message`, written in Portuguese for
+ * end users), or [fallback] when the response carries none.
+ */
+export const readErrorMessage = async (res: Response, fallback: string): Promise<string> => {
+  try {
+    const body = await res.json();
+    if (body && typeof body.message === "string" && body.message.trim()) return body.message;
+  } catch {
+    // Not JSON: fall through to the fallback
+  }
+  return fallback;
+};
 
 const getRefreshToken = (): string | null =>
   localStorage.getItem(REFRESH_KEY) ?? sessionStorage.getItem(REFRESH_KEY);

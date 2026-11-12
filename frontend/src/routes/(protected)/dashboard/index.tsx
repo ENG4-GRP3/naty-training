@@ -38,10 +38,14 @@ export interface AuditEvent {
   description: string;
   status: string;
   statusColor: string;
+  /** The attempt's percentage, for QUIZ_PASSED / QUIZ_FAILED events. */
+  score: number | null;
   day: string;
   time: string;
   dateLong: string;
 }
+
+const QUIZ_ACTIONS = ["QUIZ_PASSED", "QUIZ_FAILED"];
 
 // ─── UTILITÁRIOS ─────────────────────────────────────────────────────────────
 
@@ -83,7 +87,8 @@ const mapTask = (t: any): DashboardTask => {
 
 const mapEvent = (e: any): AuditEvent => {
   return {
-    id: String(e.rev ?? fallbackId()),
+    // `id` is unique per event; a quiz attempt and the move it causes share one `rev`
+    id: String(e.id ?? e.rev ?? fallbackId()),
     taskName: e.taskName || "Tarefa",
     business: e.business || "Empresa não informada",
     actor: e.actor || "system",
@@ -91,6 +96,7 @@ const mapEvent = (e: any): AuditEvent => {
     description: e.description || "",
     status: e.status || "pendente",
     statusColor: getStatusColor(e.status),
+    score: typeof e.score === "number" ? e.score : null,
     ...parseDateFields(e.at),
   };
 };
@@ -479,6 +485,19 @@ export default component$(() => {
                       </div>
 
                       <div class={styles.cardBody}>
+                        {QUIZ_ACTIONS.includes(item.action) && (
+                          <span
+                            class={[
+                              styles.quizBadge,
+                              item.action === "QUIZ_PASSED" ? styles.quizPassed : styles.quizFailed,
+                            ]}
+                          >
+                            Questionário
+                            {item.score !== null && ` ${item.score}%`}
+                            {" · "}
+                            {item.action === "QUIZ_PASSED" ? "Aprovado" : "Reprovado"}
+                          </span>
+                        )}
                         <p class={styles.cardText}>
                           <strong>{item.actor}</strong> {item.description}
                         </p>
