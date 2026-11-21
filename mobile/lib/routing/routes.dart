@@ -27,6 +27,9 @@ abstract final class Routes {
   /// The deployment timeline, opened from the Dashboard; Back returns to it.
   static const String history = '/history';
 
+  /// The companies (Empresas), opened from the Dashboard; Back returns to it.
+  static const String business = '/business';
+
   // Planned, as the features land:
   // static const String board = '/board';
   // static const String taskDetail = '/task';
