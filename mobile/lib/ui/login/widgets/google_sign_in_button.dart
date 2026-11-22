@@ -5,8 +5,12 @@ import 'google_sign_in_button_stub.dart'
     as platform;
 
 class GoogleSignInButton extends StatelessWidget {
-  const GoogleSignInButton({super.key});
+  const GoogleSignInButton({this.dark = false, super.key});
+
+  /// Google's dark button, for the dark login.
+  final bool dark;
 
   @override
-  Widget build(BuildContext context) => platform.buildGoogleSignInButton();
+  Widget build(BuildContext context) =>
+      platform.buildGoogleSignInButton(dark: dark);
 }

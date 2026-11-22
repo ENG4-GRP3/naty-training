@@ -20,7 +20,7 @@ class HistoryScreen extends ConsumerWidget {
     // A record tells "chose Todas" (value null) from "closed the sheet" (null)
     final picked = await showModalBottomSheet<({Business? value})>(
       context: context,
-      backgroundColor: DashboardColors.surface,
+      backgroundColor: DashboardColors.of(context).surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -115,8 +115,8 @@ class HistoryScreen extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        color: DashboardColors.primary,
-        backgroundColor: DashboardColors.surfaceHigh,
+        color: DashboardColors.of(context).primary,
+        backgroundColor: DashboardColors.of(context).surfaceHigh,
         onRefresh: viewModel.refresh,
         child: history.when(
           skipLoadingOnRefresh: true,
@@ -239,7 +239,7 @@ class _DayHeading extends StatelessWidget {
         child: Text(
           label,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: DashboardColors.textSecondary,
+            color: DashboardColors.of(context).textSecondary,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -257,12 +257,13 @@ class _EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final status = event.status;
-    final accent = status?.color ?? DashboardColors.outline;
+    final accent =
+        status?.colorIn(context) ?? DashboardColors.of(context).outline;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: DashboardColors.surface,
+        color: DashboardColors.of(context).surface,
         borderRadius: BorderRadius.circular(12),
         border: Border(left: BorderSide(color: accent, width: 4)),
       ),
@@ -283,7 +284,7 @@ class _EventCard extends StatelessWidget {
               Text(
                 _time(event.at),
                 style: text.bodySmall?.copyWith(
-                  color: DashboardColors.textSecondary,
+                  color: DashboardColors.of(context).textSecondary,
                 ),
               ),
             ],
@@ -292,7 +293,7 @@ class _EventCard extends StatelessWidget {
             Text(
               event.businessName,
               style: text.bodySmall?.copyWith(
-                color: DashboardColors.textSecondary,
+                color: DashboardColors.of(context).textSecondary,
               ),
             ),
           const SizedBox(height: 8),
@@ -316,11 +317,13 @@ class _EventCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(status.icon, size: 14, color: status.color),
+                Icon(status.icon, size: 14, color: status.colorIn(context)),
                 const SizedBox(width: 4),
                 Text(
                   status.label,
-                  style: text.labelSmall?.copyWith(color: status.color),
+                  style: text.labelSmall?.copyWith(
+                    color: status.colorIn(context),
+                  ),
                 ),
               ],
             ),
@@ -382,7 +385,7 @@ class _Message extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: DashboardColors.textSecondary),
+            style: TextStyle(color: DashboardColors.of(context).textSecondary),
           ),
           if (onRetry != null)
             TextButton(

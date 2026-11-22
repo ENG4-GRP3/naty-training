@@ -27,21 +27,24 @@ class StatusFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = DashboardColors.of(context);
     return SizedBox(
       height: 36,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
           _chip(
+            colors,
             'Todos',
-            DashboardColors.primary,
+            colors.primary,
             selected == null,
             () => onChanged(null),
           ),
           for (final status in _order)
             _chip(
+              colors,
               status.plural,
-              status.color,
+              status.colorIn(context),
               selected == status,
               () => onChanged(status),
             ),
@@ -50,7 +53,13 @@ class StatusFilterChips extends StatelessWidget {
     );
   }
 
-  Widget _chip(String label, Color color, bool active, VoidCallback onTap) {
+  Widget _chip(
+    DashboardColors colors,
+    String label,
+    Color color,
+    bool active,
+    VoidCallback onTap,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: GestureDetector(
@@ -62,12 +71,12 @@ class StatusFilterChips extends StatelessWidget {
           decoration: BoxDecoration(
             color: active ? color.withAlpha(60) : Colors.transparent,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: active ? color : DashboardColors.outline),
+            border: Border.all(color: active ? color : colors.outline),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: active ? color : DashboardColors.textSecondary,
+              color: active ? color : colors.textSecondary,
               fontSize: 12.5,
               fontWeight: active ? FontWeight.w600 : FontWeight.w500,
             ),

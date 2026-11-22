@@ -22,7 +22,7 @@ class MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = status.color;
+    final color = status.colorIn(context);
     final text = Theme.of(context).textTheme;
 
     return Semantics(
@@ -40,7 +40,7 @@ class MetricCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Color.alphaBlend(
                 color.withAlpha(selected ? 60 : 34),
-                DashboardColors.surface,
+                DashboardColors.of(context).surface,
               ),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(

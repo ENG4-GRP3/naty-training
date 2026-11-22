@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../ui/core/themes/app_theme.dart';
 import '../ui/core/themes/dashboard_theme.dart';
 import '../ui/history/widgets/history_screen.dart';
 import '../ui/core/ui/app_navigation_bar.dart';
@@ -20,9 +19,8 @@ import 'routes.dart';
 abstract final class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     return switch (settings.name) {
-      // The brand's light login, whatever theme is chosen
       Routes.login => MaterialPageRoute<void>(
-        builder: (_) => Theme(data: AppTheme.light, child: const LoginScreen()),
+        builder: (_) => const LoginScreen(),
         settings: settings,
       ),
       Routes.forgotPassword => MaterialPageRoute<void>(
@@ -52,10 +50,10 @@ abstract final class AppRouter {
         ),
         settings: settings,
       ),
-      // Same dark palette as the Dashboard it is opened from
+      // Same palette as the Dashboard it is opened from
       Routes.history => MaterialPageRoute<void>(
-        builder: (_) => ThemedPage(
-          theme: DashboardTheme.dark,
+        builder: (context) => ThemedPage(
+          theme: DashboardTheme.of(Theme.of(context).brightness),
           child: const HistoryScreen(),
         ),
         settings: settings,

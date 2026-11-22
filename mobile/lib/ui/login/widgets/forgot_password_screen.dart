@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../routing/routes.dart';
+import '../../core/themes/profile_colors.dart';
 import '../view_model/forgot_password_view_model.dart';
 
-const _background = Color(0xFFE6E3FF);
 const _primary = Color(0xFF7B61E8);
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -69,21 +69,24 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(forgotPasswordViewModelProvider);
+    final colors = ProfileColors.of(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: _background,
+        backgroundColor: colors.background,
         body: SafeArea(
           child: Column(
             children: [
-              _buildTopBar(state),
+              _buildTopBar(state, colors),
               Expanded(
                 child: Container(
                   width: double.infinity,
                   margin: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: colors.card,
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(16),
                     ),
@@ -101,21 +104,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildTopBar(ForgotPasswordState state) {
+  Widget _buildTopBar(ForgotPasswordState state, ProfileColors colors) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 12, 8),
       child: Row(
         children: [
           IconButton(
             tooltip: 'Voltar',
-            color: const Color(0xFF777493),
+            color: colors.backLink,
             onPressed: () => _back(state),
             icon: const Icon(Icons.arrow_back_rounded),
           ),
           Text(
             'Recuperar senha',
             style: TextStyle(
-              color: const Color(0xFF777493),
+              color: colors.backLink,
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),
@@ -302,6 +305,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     bool obscureText = false,
     Widget? suffixIcon,
   }) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: ProfileColors.of(context).fieldBorder),
+    );
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
@@ -318,14 +325,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           horizontal: 14,
           vertical: 14,
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE1E1E5)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE1E1E5)),
-        ),
+        border: border,
+        enabledBorder: border,
       ),
     );
   }

@@ -1,3 +1,3 @@
 import 'package:flutter/widgets.dart';
 
-Widget buildGoogleSignInButton() => const SizedBox.shrink();
+Widget buildGoogleSignInButton({required bool dark}) => const SizedBox.shrink();
