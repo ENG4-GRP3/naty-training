@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/business/widgets/business_dashboard_screen.dart';
 import '../ui/core/themes/app_theme.dart';
 import '../ui/core/themes/dashboard_theme.dart';
 import '../ui/history/widgets/history_screen.dart';
@@ -57,6 +58,14 @@ abstract final class AppRouter {
         builder: (_) => ThemedPage(
           theme: DashboardTheme.dark,
           child: const HistoryScreen(),
+        ),
+        settings: settings,
+      ),
+      // Light or dark as picked in Perfil, like the other pages with no AppBar
+      Routes.business => MaterialPageRoute<void>(
+        builder: (context) => ThemedPage(
+          theme: Theme.of(context),
+          child: const BusinessDashboardScreen(),
         ),
         settings: settings,
       ),

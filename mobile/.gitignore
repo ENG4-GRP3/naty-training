@@ -59,3 +59,5 @@ app.*.map.json
 /linux
 
 .metadata
+# Widget Preview related
+.widget_preview/
