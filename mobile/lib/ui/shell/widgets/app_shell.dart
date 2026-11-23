@@ -51,7 +51,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final pageTheme = Theme.of(context);
 
     return Theme(
-      data: DashboardTheme.dark,
+      data: DashboardTheme.of(pageTheme.brightness),
       child: Scaffold(
         body: IndexedStack(
           index: _current.index,

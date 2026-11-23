@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'dashboard_theme.dart';
+import 'login_colors.dart';
 import 'profile_colors.dart';
 import 'task_colors.dart';
 
@@ -16,7 +17,7 @@ abstract final class AppTheme {
   static ThemeData get dark => _build(Brightness.dark);
 
   /// The app's light or dark theme, under whatever theme the current page
-  /// put on top (the Dashboard is always dark).
+  /// put on top (the Dashboard has its own).
   static ThemeData of(BuildContext context) =>
       Theme.of(Navigator.of(context).context);
 
@@ -29,16 +30,16 @@ abstract final class AppTheme {
     if (isDark) {
       // Neutral greys of the Dashboard instead of the seed's green tint
       colorScheme = colorScheme.copyWith(
-        surface: DashboardColors.surface,
-        onSurface: DashboardColors.textPrimary,
-        onSurfaceVariant: DashboardColors.textSecondary,
-        surfaceContainerLowest: DashboardColors.background,
-        surfaceContainerLow: DashboardColors.surface,
-        surfaceContainer: DashboardColors.surface,
-        surfaceContainerHigh: DashboardColors.surfaceHigh,
-        surfaceContainerHighest: DashboardColors.surfaceHigh,
-        outline: DashboardColors.outline,
-        outlineVariant: DashboardColors.outline,
+        surface: DashboardColors.dark.surface,
+        onSurface: DashboardColors.dark.textPrimary,
+        onSurfaceVariant: DashboardColors.dark.textSecondary,
+        surfaceContainerLowest: DashboardColors.dark.background,
+        surfaceContainerLow: DashboardColors.dark.surface,
+        surfaceContainer: DashboardColors.dark.surface,
+        surfaceContainerHigh: DashboardColors.dark.surfaceHigh,
+        surfaceContainerHighest: DashboardColors.dark.surfaceHigh,
+        outline: DashboardColors.dark.outline,
+        outlineVariant: DashboardColors.dark.outline,
       );
     }
 
@@ -50,11 +51,11 @@ abstract final class AppTheme {
         ThemeData(brightness: brightness).textTheme,
       ),
       scaffoldBackgroundColor: isDark
-          ? DashboardColors.background
+          ? DashboardColors.dark.background
           : colorScheme.surface,
       appBarTheme: AppBarTheme(
         backgroundColor: isDark
-            ? DashboardColors.background
+            ? DashboardColors.dark.background
             : colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
         centerTitle: false,
@@ -77,6 +78,7 @@ abstract final class AppTheme {
       extensions: [
         if (isDark) TaskColors.dark else TaskColors.light,
         if (isDark) ProfileColors.dark else ProfileColors.light,
+        if (isDark) LoginColors.dark else LoginColors.light,
       ],
     );
   }

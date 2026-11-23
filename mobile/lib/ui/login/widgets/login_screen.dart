@@ -77,15 +77,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       });
     }
 
-    // Dark gradient and no AppBar: ask for light status bar icons
+    final colors = LoginColors.of(context);
+
+    // Dark gradient in both themes and no AppBar: light status bar icons
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: LoginColors.background,
+        backgroundColor: colors.background,
         body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LoginColors.backgroundGradient,
-          ),
+          decoration: BoxDecoration(gradient: colors.backgroundGradient),
           child: SafeArea(
             child: LayoutBuilder(
               // Centred when it fits, scrollable once the keyboard is up
@@ -136,6 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final googleSignInWebState = kIsWeb && googleSignInConfigured
         ? ref.watch(googleSignInWebIdTokenProvider)
         : null;
+    final colors = LoginColors.of(context);
 
     return AutofillGroup(
       child: Column(
@@ -164,7 +165,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onPressed: () =>
                       Navigator.of(context).pushNamed(Routes.forgotPassword),
                   style: TextButton.styleFrom(
-                    foregroundColor: LoginColors.inputText,
+                    foregroundColor: colors.inputText,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     minimumSize: const Size(0, 48),
                     tapTargetSize: MaterialTapTargetSize.padded,
@@ -175,7 +176,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 IconButton(
                   tooltip: _obscurePassword ? 'Mostrar senha' : 'Ocultar senha',
-                  color: LoginColors.inputText,
+                  color: colors.inputText,
                   constraints: const BoxConstraints.tightFor(
                     width: 32,
                     height: 32,
@@ -214,7 +215,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           if (supportsGoogleSignIn && googleSignInConfigured) ...[
             Center(
               child: kIsWeb
-                  ? const GoogleSignInButton()
+                  ? GoogleSignInButton(
+                      dark: Theme.of(context).brightness == Brightness.dark,
+                    )
                   : _GoogleSignInButton(
                       onPressed: enabled ? () => _submitGoogle() : null,
                     ),
@@ -276,12 +279,18 @@ class _GoogleSignInButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = LoginColors.of(context);
+    final border = colors.googleBorder;
+    final shape = StadiumBorder(
+      side: border == null ? BorderSide.none : BorderSide(color: border),
+    );
+
     return Semantics(
       button: true,
       label: 'Entrar com o Google',
       child: Material(
-        color: Colors.white,
-        shape: const StadiumBorder(),
+        color: colors.googleFill,
+        shape: shape,
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onPressed,
@@ -298,13 +307,13 @@ class _GoogleSignInButton extends StatelessWidget {
                   excludeFromSemantics: true,
                 ),
                 const SizedBox(width: 10),
-                const Flexible(
+                Flexible(
                   child: Text(
                     'Entrar com o Google',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Color(0xFF3C4043),
+                      color: colors.googleText,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -347,7 +356,8 @@ class _LoginField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Colours are explicit so the field stays legible in system dark mode
+    final colors = LoginColors.of(context);
+
     return RaisedSurface(
       radius: 16,
       dropOffsetY: 2,
@@ -360,11 +370,11 @@ class _LoginField extends StatelessWidget {
         autofillHints: autofillHints,
         textInputAction: textInputAction,
         onSubmitted: onSubmitted,
-        cursorColor: LoginColors.inputText,
-        style: const TextStyle(color: LoginColors.inputText, fontSize: 16),
+        cursorColor: colors.inputText,
+        style: TextStyle(color: colors.inputText, fontSize: 16),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: LoginColors.hint),
+          hintStyle: TextStyle(color: colors.hint),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 20,
             vertical: 15,

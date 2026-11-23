@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Cores das telas Perfil, Alterar Senha e Usuários, que mudam com o tema
-/// claro/escuro. Lidas com [ProfileColors.of].
+/// Cores das telas Perfil, Alterar Senha, Recuperar senha e Usuários, que
+/// mudam com o tema claro/escuro. Lidas com [ProfileColors.of].
 class ProfileColors extends ThemeExtension<ProfileColors> {
   const ProfileColors._({
     required this.background,
@@ -20,6 +20,8 @@ class ProfileColors extends ThemeExtension<ProfileColors> {
     required this.formLabel,
     required this.passwordHint,
     required this.passwordIcon,
+    required this.backLink,
+    required this.fieldBorder,
   });
 
   static const light = ProfileColors._(
@@ -39,6 +41,8 @@ class ProfileColors extends ThemeExtension<ProfileColors> {
     formLabel: Colors.black,
     passwordHint: Color(0xFFB5B5C0),
     passwordIcon: Color(0xFF9A9AA8),
+    backLink: Color(0xFF777493),
+    fieldBorder: Color(0xFFE1E1E5),
   );
 
   // Tons do Dashboard (DashboardColors)
@@ -59,6 +63,8 @@ class ProfileColors extends ThemeExtension<ProfileColors> {
     formLabel: Color(0xFFEDEDED),
     passwordHint: Color(0xFF6E6E6E),
     passwordIcon: Color(0xFF9E9E9E),
+    backLink: Color(0xFF9E9E9E),
+    fieldBorder: Color(0xFF3A3A3A),
   );
 
   /// The palette of the surrounding theme; light when it has none.
@@ -89,6 +95,10 @@ class ProfileColors extends ThemeExtension<ProfileColors> {
   final Color formLabel;
   final Color passwordHint;
   final Color passwordIcon;
+
+  /// Voltar e título do Recuperar senha.
+  final Color backLink;
+  final Color fieldBorder;
 
   // Fixed palettes: nothing overrides single colours
   @override
