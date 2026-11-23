@@ -8,6 +8,9 @@ import '../data/repositories/assignment/assignment_repository_mock.dart';
 import '../data/repositories/assignment/assignment_repository_remote.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/forgot_password_repository.dart';
+import '../data/repositories/business/business_repository.dart';
+import '../data/repositories/business/business_repository_mock.dart';
+import '../data/repositories/business/business_repository_remote.dart';
 import '../data/repositories/auth/auth_repository_mock.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
 import '../data/repositories/history/history_repository.dart';
@@ -23,6 +26,7 @@ import '../data/repositories/task/task_repository_mock.dart';
 import '../data/repositories/task/task_repository_remote.dart';
 import '../data/services/api/assignment_api_service.dart';
 import '../data/services/api/auth_api_service.dart';
+import '../data/services/api/business_api_service.dart';
 import '../data/services/api/forgot_password_api_service.dart';
 import '../data/services/api/history_api_service.dart';
 import '../data/services/api/lookup_api_service.dart';
@@ -128,6 +132,9 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<HistoryApiService>(
       () => HistoryApiService(getIt<Dio>(instanceName: authenticatedClient)),
     )
+    ..registerLazySingleton<BusinessApiService>(
+      () => BusinessApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
     ..registerLazySingleton<MeRepository>(
       () => AppConfig.useMocks
           ? MeRepositoryMock(sessionStore: getIt<SessionStore>())
@@ -157,6 +164,11 @@ Future<void> configureDependencies() async {
       () => AppConfig.useMocks
           ? HistoryRepositoryMock()
           : HistoryRepositoryRemote(api: getIt<HistoryApiService>()),
+    )
+    ..registerLazySingleton<BusinessRepository>(
+      () => AppConfig.useMocks
+          ? BusinessRepositoryMock()
+          : BusinessRepositoryRemote(api: getIt<BusinessApiService>()),
     );
 
   await getIt.allReady();

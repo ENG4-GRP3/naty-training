@@ -99,6 +99,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           color: DashboardColors.of(context).textSecondary,
         ),
         actions: [
+          IconButton(
+            tooltip: 'Empresas',
+            onPressed: () => Navigator.of(context).pushNamed(Routes.business),
+            icon: const Icon(Icons.business_rounded),
+          ),
           // The audit timeline, as the web Dashboard shows it
           IconButton(
             tooltip: 'Histórico',
