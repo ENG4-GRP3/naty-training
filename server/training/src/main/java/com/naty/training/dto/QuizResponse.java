@@ -8,9 +8,10 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 /**
  * A task's quiz as its author sees it, with the correct option marked.
  *
- * @param locked whether someone has already answered it, so it can no longer change
+ * @param locked   whether someone has already answered it, so it can no longer change
+ * @param videoUrl the canonical YouTube link shown before the questions, or null
  */
-public record QuizResponse(UUID taskId, List<Question> questions, boolean locked) {
+public record QuizResponse(UUID taskId, List<Question> questions, boolean locked, String videoUrl) {
 
     public record Question(UUID id, String statement, List<Option> options) {
     }

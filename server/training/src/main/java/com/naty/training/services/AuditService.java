@@ -263,7 +263,22 @@ public class AuditService {
         if (!nullToEmpty(prev.getDepartment()).equals(nullToEmpty(curr.getDepartment()))) {
             return new Change(AuditAction.UPDATED, "atualizou as filas");
         }
+        String video = videoChange(prev.getQuizVideoUrl(), curr.getQuizVideoUrl());
+        if (video != null) {
+            return new Change(AuditAction.UPDATED, video);
+        }
         return new Change(AuditAction.UPDATED, "atualizou a tarefa");
+    }
+
+    /** How the quiz video changed between two revisions, or null when it didn't. */
+    static String videoChange(String prev, String curr) {
+        if (Objects.equals(prev, curr)) {
+            return null;
+        }
+        if (prev == null) {
+            return "adicionou um vídeo ao questionário";
+        }
+        return curr == null ? "removeu o vídeo do questionário" : "trocou o vídeo do questionário";
     }
 
     /**

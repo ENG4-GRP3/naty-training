@@ -23,6 +23,7 @@ import com.naty.training.dto.AssignmentQuizResponse;
 import com.naty.training.dto.QuizAttemptRequest;
 import com.naty.training.dto.QuizAttemptResponse;
 import com.naty.training.dto.QuizRequest;
+import com.naty.training.dto.QuizResponse;
 import com.naty.training.exception.BusinessException;
 import com.naty.training.exception.ConflictException;
 import com.naty.training.exception.ForbiddenException;
@@ -384,5 +385,100 @@ public class QuizServiceTest {
         BusinessException error = assertThrows(BusinessException.class, () -> service.validate(request));
 
         assertEquals("Marque exatamente uma alternativa correta na pergunta 2.", error.getMessage());
+    }
+
+    private static final String VIDEO = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
+
+    private void savingQuestions() {
+        when(questionRepository.save(any(QuizQuestion.class))).thenAnswer(invocation -> {
+            QuizQuestion question = invocation.getArgument(0);
+            question.setId(UUID.randomUUID());
+            return question;
+        });
+    }
+
+    private static QuizRequest oneQuestionWith(String videoUrl) {
+        return new QuizRequest(List.of(question("P", option("a", true), option("b", false))), videoUrl);
+    }
+
+    @Test
+    @DisplayName("Replacing a quiz stores its video as the canonical link")
+    public void testReplaceStoresVideo() {
+        savingQuestions();
+
+        QuizResponse response = service.replaceQuiz(task.getId(), oneQuestionWith("  youtu.be/aqz-KE-bpKQ?t=30 "));
+
+        assertEquals(VIDEO, task.getQuizVideoUrl());
+        assertEquals(VIDEO, response.videoUrl());
+        verify(taskRepository).save(task);
+    }
+
+    @Test
+    @DisplayName("Removing the quiz removes its video")
+    public void testReplaceEmptyClearsVideo() {
+        task.setQuizVideoUrl(VIDEO);
+
+        service.replaceQuiz(task.getId(), new QuizRequest(List.of()));
+
+        assertNull(task.getQuizVideoUrl());
+        verify(taskRepository).save(task);
+    }
+
+    @Test
+    @DisplayName("The same video in another form isn't saved again")
+    public void testReplaceSameVideo() {
+        savingQuestions();
+        task.setQuizVideoUrl(VIDEO);
+
+        service.replaceQuiz(task.getId(), oneQuestionWith("https://m.youtube.com/watch?v=aqz-KE-bpKQ&t=5s"));
+
+        assertEquals(VIDEO, task.getQuizVideoUrl());
+        verify(taskRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("A quiz someone answered keeps its video")
+    public void testReplaceLockedKeepsVideo() {
+        task.setQuizVideoUrl(VIDEO);
+        when(assignmentRepository.existsByTaskIdAndAttemptsGreaterThan(eq(task.getId()), anyInt())).thenReturn(true);
+
+        assertThrows(ConflictException.class, () -> service.replaceQuiz(task.getId(), oneQuestionWith(null)));
+        assertEquals(VIDEO, task.getQuizVideoUrl());
+        verify(taskRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("A video link must be a YouTube video")
+    public void testValidateInvalidVideo() {
+        BusinessException error = assertThrows(BusinessException.class,
+                () -> service.validate(oneQuestionWith("https://vimeo.com/76979871")));
+
+        assertEquals("Informe um link válido do YouTube.", error.getMessage());
+    }
+
+    @Test
+    @DisplayName("A video needs at least one question")
+    public void testValidateVideoWithoutQuestions() {
+        BusinessException error = assertThrows(BusinessException.class,
+                () -> service.validate(new QuizRequest(List.of(), VIDEO)));
+
+        assertEquals("Adicione pelo menos uma pergunta para incluir um vídeo.", error.getMessage());
+    }
+
+    @Test
+    @DisplayName("A blank video link means no video")
+    public void testValidateBlankVideo() {
+        assertDoesNotThrow(() -> service.validate(oneQuestionWith("  ")));
+        assertNull(service.videoUrlFor(oneQuestionWith("  ")));
+    }
+
+    @Test
+    @DisplayName("Both the author and the person answering get the video")
+    public void testViewsCarryVideo() {
+        quizOf(1);
+        task.setQuizVideoUrl(VIDEO);
+
+        assertEquals(VIDEO, service.getQuiz(task.getId()).videoUrl());
+        assertEquals(VIDEO, service.quizFor(assignment.getId()).videoUrl());
     }
 }

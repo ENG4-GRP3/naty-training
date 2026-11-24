@@ -69,7 +69,9 @@ public class TaskService {
                 && !request.assignee().type().isBlank();
         boolean withQuiz = request.quiz() != null && request.quiz().questions() != null
                 && !request.quiz().questions().isEmpty();
-        if (assigning || withQuiz) {
+        // A video alone is still validated, so it is refused rather than dropped
+        boolean quizSent = withQuiz || QuizService.hasVideo(request.quiz());
+        if (assigning || quizSent) {
             currentUser.requireAdmin();
         }
 
@@ -78,8 +80,12 @@ public class TaskService {
         if (assigning) {
             assignmentService.applyAssignee(task, request.assignee());
         }
-        if (withQuiz) {
+        if (quizSent) {
             quizService.validate(request.quiz());
+        }
+        if (withQuiz) {
+            // Before the first save, so the creation revision already has it
+            task.setQuizVideoUrl(quizService.videoUrlFor(request.quiz()));
         }
 
         Task saved = repository.save(task);

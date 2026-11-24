@@ -185,6 +185,60 @@ public class TaskServiceTest {
         assertEquals(personId, result.getAssigneePersonId());
     }
 
+    private static final String VIDEO = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
+
+    @Test
+    @DisplayName("A quiz's video is on the task when it is first saved")
+    public void testCreateTaskWithVideo() {
+        QuizRequest quiz = new QuizRequest(oneQuestionQuiz().questions(), "youtu.be/aqz-KE-bpKQ");
+        TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null,
+                null, quiz);
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
+        when(quizService.videoUrlFor(quiz)).thenReturn(VIDEO);
+        String[] videoWhenSaved = new String[1];
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> {
+            Task task = invocation.getArgument(0);
+            videoWhenSaved[0] = task.getQuizVideoUrl();
+            task.setId(testUuid);
+            return task;
+        });
+
+        service.createTask(request);
+
+        assertEquals(VIDEO, videoWhenSaved[0]);
+        verify(repository, times(1)).save(any(Task.class));
+    }
+
+    @Test
+    @DisplayName("A video without questions is checked, so it is refused rather than dropped")
+    public void testCreateTaskWithVideoOnly() {
+        QuizRequest quiz = new QuizRequest(List.of(), VIDEO);
+        TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null,
+                null, quiz);
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
+        doThrow(new BusinessException("Adicione pelo menos uma pergunta para incluir um vídeo."))
+                .when(quizService).validate(quiz);
+
+        assertThrows(BusinessException.class, () -> service.createTask(request));
+        verify(currentUser).requireAdmin();
+        verify(repository, never()).save(any(Task.class));
+    }
+
+    @Test
+    @DisplayName("Updating a task never touches its quiz video")
+    public void testUpdateTaskKeepsVideo() {
+        testTask.setQuizVideoUrl(VIDEO);
+        TaskRequest request = new TaskRequest("Updated Task", "Henrique", businessUuid, "Step 2", "HR", "pendente",
+                null);
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testTask));
+        when(businessRepository.findById(businessUuid)).thenReturn(Optional.of(testBusiness));
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Task result = service.updateTask(testUuid, request);
+
+        assertEquals(VIDEO, result.getQuizVideoUrl());
+    }
+
     @Test
     public void testCreateTaskBusinessNotFound() {
         TaskRequest request = new TaskRequest("New Task", "Joabe", businessUuid, "Step 1", "HR", "pendente", null);

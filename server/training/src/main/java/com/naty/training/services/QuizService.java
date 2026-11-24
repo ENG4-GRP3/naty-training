@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -55,6 +56,9 @@ public class QuizService {
     static final int MAX_STATEMENT = 500;
     static final int MAX_OPTION_TEXT = 300;
 
+    static final String INVALID_VIDEO = "Informe um link válido do YouTube.";
+    static final String VIDEO_WITHOUT_QUESTIONS = "Adicione pelo menos uma pergunta para incluir um vídeo.";
+
     @Autowired
     private TaskRepository taskRepository;
 
@@ -93,15 +97,19 @@ public class QuizService {
     @Transactional(readOnly = true)
     public QuizResponse getQuiz(UUID taskId) {
         currentUser.requirePrivileged();
-        requireTask(taskId);
-        return view(taskId, true, isLocked(taskId));
+        Task task = requireTask(taskId);
+        return view(task, true, isLocked(taskId));
     }
 
-    /** {@code PUT /task/{id}/quiz}: replaces the quiz, or removes it when empty. ADMIN only. */
+    /**
+     * {@code PUT /task/{id}/quiz}: replaces the quiz and its video, or removes both when
+     * empty. ADMIN only. The video locks with the questions: once someone has answered,
+     * neither changes, so the task keeps showing what they were taught.
+     */
     @Transactional
     public QuizResponse replaceQuiz(UUID taskId, QuizRequest request) {
         currentUser.requireAdmin();
-        requireTask(taskId);
+        Task task = requireTask(taskId);
         if (isLocked(taskId)) {
             throw new ConflictException("Este questionário já foi respondido e não pode mais ser alterado.");
         }
@@ -109,12 +117,19 @@ public class QuizService {
 
         questionRepository.deleteByTaskId(taskId);
         writeQuiz(taskId, request);
-        return view(taskId, true, false);
+        // Saved only when it differs, so an unchanged video adds no timeline event
+        String videoUrl = videoUrlFor(request);
+        if (!Objects.equals(task.getQuizVideoUrl(), videoUrl)) {
+            task.setQuizVideoUrl(videoUrl);
+            taskRepository.save(task);
+        }
+        return view(task, true, false);
     }
 
     /**
      * Checks a quiz before anything is saved. An empty list is valid: it means no quiz.
-     * Messages name the question and option by position, as the form shows them.
+     * Messages name the question and option by position, as the form shows them. A video
+     * link is checked last, and needs at least one question.
      */
     public void validate(QuizRequest request) {
         if (request == null || request.questions() == null) {
@@ -163,6 +178,31 @@ public class QuizService {
                 throw new BusinessException("Marque exatamente uma alternativa correta na pergunta " + number + ".");
             }
         }
+
+        if (!isBlank(request.videoUrl())) {
+            if (YoutubeLinks.videoId(request.videoUrl()) == null) {
+                throw new BusinessException(INVALID_VIDEO);
+            }
+            if (questions.isEmpty()) {
+                throw new BusinessException(VIDEO_WITHOUT_QUESTIONS);
+            }
+        }
+    }
+
+    /**
+     * The video link to store for an already validated [request]: its canonical form, or
+     * null when it has none or has no questions (removing the quiz removes its video).
+     */
+    String videoUrlFor(QuizRequest request) {
+        if (request == null || request.questions() == null || request.questions().isEmpty()) {
+            return null;
+        }
+        return YoutubeLinks.canonical(request.videoUrl());
+    }
+
+    /** Whether [request] carries a video link, so it counts as a quiz even with no questions. */
+    static boolean hasVideo(QuizRequest request) {
+        return request != null && !isBlank(request.videoUrl());
     }
 
     /** Saves an already validated [request] as the quiz of a task that has none. */
@@ -194,7 +234,8 @@ public class QuizService {
                 assignment.getAttempts(),
                 assignment.getBestScore(),
                 PASS_PERCENT,
-                view(task.getId(), false, false).questions());
+                view(task, false, false).questions(),
+                task.getQuizVideoUrl());
     }
 
     /**
@@ -325,7 +366,8 @@ public class QuizService {
     }
 
     /** The quiz in order; [withAnswers] marks the correct option, for its author. */
-    private QuizResponse view(UUID taskId, boolean withAnswers, boolean locked) {
+    private QuizResponse view(Task task, boolean withAnswers, boolean locked) {
+        UUID taskId = task.getId();
         List<QuizQuestion> questions = questionRepository.findByTaskIdOrderBySortOrderAsc(taskId);
         Map<UUID, List<QuizResponse.Option>> optionsByQuestion = new LinkedHashMap<>();
         if (!questions.isEmpty()) {
@@ -341,7 +383,7 @@ public class QuizService {
                 .map(question -> new QuizResponse.Question(question.getId(), question.getStatement(),
                         optionsByQuestion.getOrDefault(question.getId(), List.of())))
                 .toList();
-        return new QuizResponse(taskId, view, locked);
+        return new QuizResponse(taskId, view, locked, task.getQuizVideoUrl());
     }
 
     private static boolean isBlank(String value) {

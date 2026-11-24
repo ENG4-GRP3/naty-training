@@ -69,7 +69,7 @@ There are two user tables, and the class names are easy to mix up:
 - Never edit a migration that has already been applied.
 
 ### 7. Quizzes and Assignments
-Tables from `V21__create_quiz_and_assignments.sql`. Services: `AssignmentService` and `QuizService`.
+Tables from `V23__create_quiz_and_assignments.sql` (plus `task.quiz_video_url` from `V25`). Services: `AssignmentService` and `QuizService`.
 - **Queues.** People belong to queues (`department`) through `person_department`. Admins set them with `departmentIds` on `/person` from the web Usuários form.
 - **Assignee.** A task is assigned to nobody, one person (`USER`), or a queue (`QUEUE`). This is stored on `task` (`assignee_type`, `id_assignee_person`, `id_assignee_department`, plus `assignee_name` so the timeline keeps the name).
 - **Progress rows.** Each person a task reaches gets one `task_assignment` row: `pendente` → `em andamento` → `concluido`, with `attempts` and `best_score`. The rows follow the assignee:
@@ -83,6 +83,11 @@ Tables from `V21__create_quiz_and_assignments.sql`. Services: `AssignmentService
   - When everyone it reaches has passed, the task moves to `concluido`.
   - A cancelled or finished task is never moved, and nothing moves a task back.
 - **Locking.** Once anyone has attempted the quiz, it can't change (409). This keeps the stored answers (`quiz_attempt_answer`) meaningful.
+- **Video.** A quiz can have one YouTube video, shown before the questions ("Adicionar Vídeo" in the mobile quiz editor).
+  - Stored on `task.quiz_video_url` as the canonical `https://www.youtube.com/watch?v=<id>`, and sent as `videoUrl` in `QuizRequest`, `QuizResponse` and `AssignmentQuizResponse`. `PUT /task/{id}` leaves it alone.
+  - Links are read by `services/YoutubeLinks.java` and `mobile/lib/utils/youtube.dart`, which must accept the same forms; their tests share the same cases.
+  - A video needs at least one question, and removing the quiz removes it. It locks with the quiz.
+  - Watching is optional: each attempt opens on the video, and "Responder questionário" skips it. Adding, changing or removing it is a timeline event (`AuditService.videoChange`).
 - **Endpoints:**
   - `POST /task` takes optional `assignee` and `quiz`, applied in the same transaction (ADMIN only).
   - `GET/PUT /task/{id}/quiz`: GET is ADMIN/SUPERVISOR, PUT is ADMIN only.
@@ -121,3 +126,4 @@ Commits follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `do
 - **Only `Task` and `QuizAttempt` are audited.** Steps, messages, person changes and `task_assignment` rows are not on the timeline. That includes the rows queue auto-sync adds.
 - **No optimistic locking on `Task`.** A stale full-object `PUT` from an open board can overwrite a status that a quiz pass just set.
 - **No web interface for the USER role.** Quiz answering is mobile-only for now.
+- **Watching the quiz video is neither enforced nor recorded.** The player can be skipped, and nothing proves the video was seen. The player has no fullscreen mode yet (that needs `YoutubePlayerScaffold` around the whole quiz page). It is embedded on Android, iOS, macOS and web; Windows/Linux desktop builds only link out to YouTube, since `webview_flutter` has no implementation there.

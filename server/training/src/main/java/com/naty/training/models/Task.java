@@ -77,6 +77,14 @@ public class Task implements Serializable {
     @Column(name = "assignee_name", length = 100)
     private String assigneeName;
 
+    /**
+     * The YouTube video shown before the quiz, as its canonical link, or null. Part of
+     * the quiz: set only by {@code QuizService} and {@code TaskService.createTask};
+     * {@code PUT /task/{id}} leaves it alone.
+     */
+    @Column(name = "quiz_video_url", length = 100)
+    private String quizVideoUrl;
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -184,6 +192,14 @@ public class Task implements Serializable {
 
     public void setAssigneeName(String assigneeName) {
         this.assigneeName = assigneeName;
+    }
+
+    public String getQuizVideoUrl() {
+        return quizVideoUrl;
+    }
+
+    public void setQuizVideoUrl(String quizVideoUrl) {
+        this.quizVideoUrl = quizVideoUrl;
     }
 
     public Task(UUID id, String name, String responsible, Business business, String step, String department,

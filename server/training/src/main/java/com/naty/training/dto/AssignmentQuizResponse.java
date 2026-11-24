@@ -8,6 +8,7 @@ import java.util.UUID;
  * hint of which one is correct.
  *
  * @param passPercent the score has to be strictly above this to pass
+ * @param videoUrl    the canonical YouTube link to watch before answering, or null
  */
 public record AssignmentQuizResponse(
         UUID assignmentId,
@@ -17,5 +18,6 @@ public record AssignmentQuizResponse(
         int attempts,
         Integer bestScore,
         int passPercent,
-        List<QuizResponse.Question> questions) {
+        List<QuizResponse.Question> questions,
+        String videoUrl) {
 }
