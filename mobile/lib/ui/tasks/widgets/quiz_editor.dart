@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/quiz.dart';
+import '../../../utils/youtube.dart';
 import '../../core/themes/task_colors.dart';
 
 /// One question as the task form edits it: its statement, its options, and
@@ -42,18 +43,44 @@ class QuizQuestionField {
   }
 }
 
+/// The quiz's video as the task form edits it: whether "Adicionar Vídeo" is
+/// ticked, and the YouTube link. Unticking keeps the link typed so far, in
+/// case it is ticked again, but sends no video.
+class QuizVideoField {
+  QuizVideoField({String? url})
+    : enabled = url != null,
+      url = TextEditingController(text: url ?? '');
+
+  bool enabled;
+  final TextEditingController url;
+
+  /// Fills the field with a saved quiz's [videoUrl].
+  void load(String? videoUrl) {
+    enabled = videoUrl != null;
+    url.text = videoUrl ?? '';
+  }
+
+  /// The link to save: null when unticked, as typed (maybe empty) otherwise.
+  String? toDraft() => enabled ? url.text : null;
+
+  void dispose() => url.dispose();
+}
+
 /// The questions of a task's quiz, each with its options and the correct one
-/// marked. [questions] belongs to the form, which this edits in place and
-/// tells about every change through [onChanged].
+/// marked, and the video shown before them. [questions] and [video] belong to
+/// the form, which this edits in place and tells about every change through
+/// [onChanged].
 class QuizEditor extends StatelessWidget {
   const QuizEditor({
     required this.questions,
+    required this.video,
     required this.onChanged,
     this.enabled = true,
     super.key,
   });
 
   final List<QuizQuestionField> questions;
+  final QuizVideoField video;
   final VoidCallback onChanged;
   final bool enabled;
 
@@ -74,6 +101,7 @@ class QuizEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _VideoSection(video: video, enabled: enabled, onChanged: onChanged),
         if (questions.isEmpty)
           Text(
             'Sem questionário. Com um, quem recebe a tarefa precisa acertar '
@@ -98,6 +126,71 @@ class QuizEditor extends StatelessWidget {
               onPressed: enabled ? _addQuestion : null,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Adicionar pergunta'),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// "Adicionar Vídeo", and the YouTube link once it is ticked.
+class _VideoSection extends StatelessWidget {
+  const _VideoSection({
+    required this.video,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final QuizVideoField video;
+  final bool enabled;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = video.url.text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CheckboxListTile(
+          value: video.enabled,
+          onChanged: enabled
+              ? (checked) {
+                  video.enabled = checked ?? false;
+                  onChanged();
+                }
+              : null,
+          title: const Text('Adicionar Vídeo'),
+          subtitle: const Text(
+            'Um vídeo do YouTube, exibido antes das perguntas',
+          ),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+        ),
+        if (video.enabled)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: TextField(
+              key: const ValueKey('quiz-video-url'),
+              controller: video.url,
+              enabled: enabled,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              maxLength: youtubeLinkMaxLength,
+              onChanged: (_) => onChanged(),
+              decoration: InputDecoration(
+                labelText: 'Link do YouTube',
+                hintText: 'https://www.youtube.com/watch?v=…',
+                helperText:
+                    'Quem recebe a tarefa assiste ao vídeo antes de responder.',
+                errorText:
+                    link.trim().isNotEmpty && youtubeVideoId(link) == null
+                    ? 'Link do YouTube inválido.'
+                    : null,
+                prefixIcon: const Icon(Icons.ondemand_video_rounded),
+                counterText: '',
+                isDense: true,
+              ),
             ),
           ),
       ],
@@ -282,6 +375,22 @@ class LockedQuizSummary extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
+        if (quiz.videoUrl case final url?) ...[
+          Row(
+            children: [
+              Icon(
+                Icons.ondemand_video_rounded,
+                size: 16,
+                color: TaskColors.of(context).textMuted,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: SelectableText('Vídeo: $url', style: text.bodySmall),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
         for (var i = 0; i < quiz.questions.length; i++) ...[
           Text(
             '${i + 1}. ${quiz.questions[i].statement}',

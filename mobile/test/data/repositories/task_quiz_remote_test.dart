@@ -226,6 +226,50 @@ void main() {
     expect(saved.name, 'Uso do Kanban');
   });
 
+  test('a quiz video travels trimmed, and no video is left out', () async {
+    final (:repository, :adapter) = build(
+      (_) => FakeResponse(200, {
+        'taskId': 'task-1',
+        'locked': false,
+        'questions': <Object>[],
+      }),
+    );
+    const task = Task(
+      id: 'task-1',
+      name: 'Uso do Kanban',
+      status: TaskStatus.pending,
+    );
+
+    await repository.saveQuiz(
+      task,
+      quiz.copyWith(videoUrl: '  youtu.be/aqz-KE-bpKQ  '),
+    );
+    await repository.saveQuiz(task, quiz);
+    await repository.saveQuiz(task, quiz.copyWith(videoUrl: '   '));
+
+    expect(bodyOf(adapter.requests[0])['videoUrl'], 'youtu.be/aqz-KE-bpKQ');
+    expect(bodyOf(adapter.requests[1]).containsKey('videoUrl'), isFalse);
+    expect(bodyOf(adapter.requests[2]).containsKey('videoUrl'), isFalse);
+  });
+
+  test('creating a task sends its quiz video in the same POST', () async {
+    final (:repository, :adapter) = build((_) => FakeResponse(200, taskJson()));
+
+    await repository.create(
+      TaskDraft(
+        name: 'Uso do Kanban',
+        businessId: 'b1',
+        quiz: quiz.copyWith(videoUrl: 'https://youtu.be/aqz-KE-bpKQ'),
+      ),
+    );
+
+    final body = bodyOf(adapter.requests.single);
+    expect(
+      (body['quiz'] as Map<String, dynamic>)['videoUrl'],
+      'https://youtu.be/aqz-KE-bpKQ',
+    );
+  });
+
   test('a locked quiz comes back as the server explained it', () async {
     final (:repository, adapter: _) = build(
       (_) => FakeResponse(409, {
@@ -254,6 +298,7 @@ void main() {
         (_) => FakeResponse(200, {
           'taskId': 'task-1',
           'locked': true,
+          'videoUrl': 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
           'questions': [
             {
               'id': 'q1',
@@ -270,6 +315,10 @@ void main() {
       final authored = (await repository.getQuiz('task-1')).valueOrNull!;
 
       expect(authored.locked, isTrue);
+      expect(
+        authored.quiz.videoUrl,
+        'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+      );
       expect(authored.quiz.questions.single.options.map((o) => o.correct), [
         true,
         false,

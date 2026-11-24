@@ -89,6 +89,38 @@ void main() {
         'Marque exatamente uma alternativa correta na pergunta 1.',
       );
     });
+
+    test('a video needs a YouTube link and a question, like the server', () {
+      final one = [
+        question('P', [('a', true), ('b', false)]),
+      ];
+      expect(
+        QuizDraft(questions: one, videoUrl: 'youtu.be/aqz-KE-bpKQ').problem,
+        isNull,
+      );
+      expect(
+        QuizDraft(questions: one, videoUrl: '  ').problem,
+        'Informe o link do vídeo ou desmarque "Adicionar Vídeo".',
+      );
+      expect(
+        QuizDraft(questions: one, videoUrl: 'https://vimeo.com/1').problem,
+        'Informe um link válido do YouTube.',
+      );
+      expect(
+        const QuizDraft(videoUrl: 'https://youtu.be/aqz-KE-bpKQ').problem,
+        'Adicione pelo menos uma pergunta para incluir um vídeo.',
+      );
+      // The questions are checked first
+      expect(
+        QuizDraft(
+          questions: [
+            question(' ', [('a', true), ('b', false)]),
+          ],
+          videoUrl: 'nope',
+        ).problem,
+        'Escreva o enunciado da pergunta 1.',
+      );
+    });
   });
 
   group('TaskDraft.changesAssigneeOf', () {

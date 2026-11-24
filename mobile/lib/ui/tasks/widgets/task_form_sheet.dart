@@ -81,6 +81,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
 
   final List<QuizQuestionField> _questions = [];
 
+  /// "Adicionar Vídeo" and its link, part of the quiz.
+  final QuizVideoField _video = QuizVideoField();
+
   /// Whether the quiz on screen is the one to save. A new task's always is;
   /// an edited task's only once its saved quiz has loaded.
   late bool _quizReady = !_editsSavedQuiz;
@@ -115,6 +118,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               _questions.addAll(
                 value.quiz.questions.map(QuizQuestionField.fromDraft),
               );
+              _video.load(value.quiz.videoUrl);
             }
           });
         }
@@ -132,6 +136,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     for (final question in _questions) {
       question.dispose();
     }
+    _video.dispose();
     super.dispose();
   }
 
@@ -159,13 +164,18 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     }
   }
 
-  QuizDraft get _quizDraft =>
-      QuizDraft(questions: [for (final q in _questions) q.toDraft()]);
+  QuizDraft get _quizDraft => QuizDraft(
+    questions: [for (final q in _questions) q.toDraft()],
+    videoUrl: _video.toDraft(),
+  );
 
-  /// What to send as the quiz: on a new task, whatever was written; on an
-  /// edit, only a change, and never over a locked quiz.
+  /// What to send as the quiz: on a new task, whatever was written (a ticked
+  /// video alone too, so its problem shows instead of it being dropped); on
+  /// an edit, only a change, and never over a locked quiz.
   QuizDraft? get _quizToSave {
-    if (!_isEditing) return _questions.isEmpty ? null : _quizDraft;
+    if (!_isEditing) {
+      return _questions.isEmpty && !_video.enabled ? null : _quizDraft;
+    }
     if (_lockedQuiz != null || !_quizTouched) return null;
     return _quizDraft;
   }
@@ -462,6 +472,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     }
     return QuizEditor(
       questions: _questions,
+      video: _video,
       enabled: !_saving,
       onChanged: () => setState(() => _quizTouched = true),
     );

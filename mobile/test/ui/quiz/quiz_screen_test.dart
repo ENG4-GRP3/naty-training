@@ -7,6 +7,7 @@ import 'package:training/domain/models/user_role.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/routing/routes.dart';
 import 'package:training/ui/my_tasks/widgets/my_tasks_screen.dart';
+import 'package:training/ui/quiz/widgets/quiz_video_player.dart';
 
 import '../../support/fakes.dart';
 
@@ -33,6 +34,10 @@ void main() {
           authRepositoryProvider.overrideWithValue(authRepository),
           assignmentRepositoryProvider.overrideWithValue(repository),
           taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
+          // flutter_test has no webview for the real YouTube player
+          quizVideoPlayerProvider.overrideWithValue(
+            (videoId) => Text('player:$videoId'),
+          ),
         ],
         // Through the real router, so opening a quiz pushes its route
         child: MaterialApp(
@@ -80,7 +85,8 @@ void main() {
     expect(find.text('Uso do Kanban'), findsOneWidget);
     expect(find.text('Cadastro de clientes'), findsOneWidget);
     expect(find.text('Relatórios gerenciais'), findsOneWidget);
-    expect(find.text('Responder questionário'), findsOneWidget);
+    expect(find.text('Treinamento em vídeo'), findsOneWidget);
+    expect(find.text('Responder questionário'), findsNWidgets(2));
     expect(find.text('Tentar novamente'), findsOneWidget);
     expect(find.text('Ver resultado'), findsOneWidget);
     expect(find.textContaining('melhor nota 50%'), findsOneWidget);
@@ -151,6 +157,64 @@ void main() {
     await tester.tap(find.text('Tentar novamente'));
     await tester.pumpAndSettle();
     expect(find.text('Pergunta 1 de 2'), findsOneWidget);
+  });
+
+  Future<void> openVideoQuiz(WidgetTester tester) async {
+    await pumpMyTasks(tester);
+    await tester.ensureVisible(find.text('Treinamento em vídeo'));
+    await tester.tap(find.text('Treinamento em vídeo'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a quiz with a video opens on it, and it can be skipped', (
+    tester,
+  ) async {
+    await openVideoQuiz(tester);
+
+    expect(find.text('Assista ao vídeo antes de responder'), findsOneWidget);
+    expect(find.text('player:aqz-KE-bpKQ'), findsOneWidget);
+    expect(find.textContaining('Pergunta '), findsNothing);
+    // Nothing has to be watched first
+    final start = find.widgetWithText(FilledButton, 'Responder questionário');
+    expect(tester.widget<FilledButton>(start).onPressed, isNotNull);
+
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pergunta 1 de 2'), findsOneWidget);
+    expect(find.text('player:aqz-KE-bpKQ'), findsNothing);
+    expect(find.text('Rever vídeo'), findsOneWidget);
+  });
+
+  testWidgets('watching the video again keeps the answers', (tester) async {
+    await openVideoQuiz(tester);
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Responder questionário'),
+    );
+    await tester.pumpAndSettle();
+    await pick(tester, 'assignment-video', right: true);
+
+    await tester.tap(find.text('Rever vídeo'));
+    await tester.pumpAndSettle();
+    expect(find.text('player:aqz-KE-bpKQ'), findsOneWidget);
+
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Voltar ao questionário'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pergunta 1 de 2'), findsOneWidget);
+    // Still answered, so Próxima is on
+    final next = find.widgetWithText(FilledButton, 'Próxima');
+    expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
+  });
+
+  testWidgets('a quiz without a video opens on its questions', (tester) async {
+    await pumpMyTasks(tester);
+    await tester.tap(find.text('Uso do Kanban'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pergunta 1 de 4'), findsOneWidget);
+    expect(find.text('Rever vídeo'), findsNothing);
   });
 
   testWidgets('a passed quiz opens read-only', (tester) async {

@@ -269,6 +269,10 @@ The task form assigns a task to nobody, one person (`peopleProvider`, from
   is shown read-only.
 - **Validation.** `QuizDraft.problem` checks the server's rules, with the same
   Portuguese messages, before the round trip.
+- **Video.** "Adicionar Vídeo" in `QuizEditor` adds a YouTube link
+  (`QuizVideoField`), sent as the quiz's `videoUrl`. Links are read by
+  [`utils/youtube.dart`](lib/utils/youtube.dart), which mirrors the server's
+  `YoutubeLinks`; change both together. A video needs at least one question.
 - **Progress on the card.** Cards show "Fila Suporte · 2 de 5 aprovados" with a
   bar. Tapping it opens
   [`task_progress_sheet.dart`](lib/ui/tasks/widgets/task_progress_sheet.dart):
@@ -286,6 +290,15 @@ answers, shows one question at a time, and only sends once every question is
 answered. The server grades the attempt (over 70% passes; see
 `quizPasses`). A fail shows which questions were wrong and offers a retry. A
 pass reloads My Tasks and the task list, since the card may have moved.
+
+When the quiz has a video, each attempt (retries too) opens on it
+(`QuizState.showingVideo`). "Responder questionário" skips it at any time, and
+"Rever vídeo" goes back without losing answers. The player comes from
+`quizVideoPlayerProvider` ([`quiz_video_player.dart`](lib/ui/quiz/widgets/quiz_video_player.dart)),
+which widget tests override because flutter_test has no webview. It is
+embedded on Android, iOS, macOS and the web. Windows and Linux desktop have no
+webview (`webview_flutter` doesn't support them), so they show an "Abrir no
+YouTube" button that opens the video in the browser instead.
 
 With `USE_MOCKS=true` the mock session has no roles, so the app opens as a
 USER with the assignments seeded in `AssignmentRepositoryMock`.
@@ -362,7 +375,7 @@ Read seeds such as `seedAssignments()` synchronously instead.
 
 ## Dependency pinning
 
-Flutter 3.35.2 / Dart 3.9.0. Three constraints are deliberate and load-bearing:
+Flutter 3.35.2 / Dart 3.9.0. Four constraints are deliberate and load-bearing:
 
 - **`retrofit` is pinned to exactly `4.9.0`.** 4.9.1 added a fourth parameter to
   `ParseErrorLogger.logError` while every `retrofit_generator` 10.1.x still
@@ -371,6 +384,8 @@ Flutter 3.35.2 / Dart 3.9.0. Three constraints are deliberate and load-bearing:
   which is unreachable here because `riverpod` 3.3.2 depends on `test`, capping
   `analyzer` at 7.x on Dart 3.9. Raise the Dart SDK first, then move `retrofit`
   and `retrofit_generator` together.
+- **`youtube_player_iframe` is pinned to exactly `5.2.2`.** 6.x requires
+  Flutter >= 3.38 and Dart ^3.10. Raise the Flutter SDK first.
 - **No `riverpod_generator`.** Every version compatible with `riverpod_annotation`
   4.x requires Dart >= 3.12. Providers are written by hand, which is fully
   idiomatic Riverpod 3.

@@ -76,10 +76,12 @@ void main() {
             ],
           },
         ],
+        'videoUrl': 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
       }),
     );
 
     final quiz = (await repository.getQuiz('a1')).valueOrNull!;
+    expect(quiz.videoId, 'aqz-KE-bpKQ');
 
     expect(adapter.requests.single.path, '/user/me/assignments/a1/quiz');
     expect(quiz.status, AssignmentStatus.pending);

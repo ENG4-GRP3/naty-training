@@ -59,6 +59,9 @@ abstract class TaskQuizDto with _$TaskQuizDto {
     String? taskId,
     @Default(<QuizQuestionDto>[]) List<QuizQuestionDto> questions,
     @Default(false) bool locked,
+
+    /// The canonical YouTube link shown before the questions, or null.
+    String? videoUrl,
   }) = _TaskQuizDto;
 
   const TaskQuizDto._();
@@ -67,7 +70,10 @@ abstract class TaskQuizDto with _$TaskQuizDto {
       _$TaskQuizDtoFromJson(json);
 
   AuthoredQuiz toDomain() => AuthoredQuiz(
-    quiz: QuizDraft(questions: [for (final q in questions) q.toDraft()]),
+    quiz: QuizDraft(
+      questions: [for (final q in questions) q.toDraft()],
+      videoUrl: videoUrl,
+    ),
     locked: locked,
   );
 }
@@ -85,6 +91,9 @@ abstract class AssignmentQuizDto with _$AssignmentQuizDto {
     int? bestScore,
     @Default(quizPassPercent) int passPercent,
     @Default(<QuizQuestionDto>[]) List<QuizQuestionDto> questions,
+
+    /// The canonical YouTube link to watch before answering, or null.
+    String? videoUrl,
   }) = _AssignmentQuizDto;
 
   const AssignmentQuizDto._();
@@ -101,6 +110,7 @@ abstract class AssignmentQuizDto with _$AssignmentQuizDto {
     bestScore: bestScore,
     passPercent: passPercent,
     questions: [for (final q in questions) q.toDomain()],
+    videoUrl: videoUrl,
   );
 }
 
@@ -109,8 +119,12 @@ abstract class AssignmentQuizDto with _$AssignmentQuizDto {
 @freezed
 abstract class QuizRequestDto with _$QuizRequestDto {
   @JsonSerializable(explicitToJson: true)
-  const factory QuizRequestDto({required List<QuestionRequestDto> questions}) =
-      _QuizRequestDto;
+  const factory QuizRequestDto({
+    required List<QuestionRequestDto> questions,
+
+    /// A YouTube link shown before the questions; left out for none.
+    @JsonKey(includeIfNull: false) String? videoUrl,
+  }) = _QuizRequestDto;
 
   factory QuizRequestDto.fromJson(Map<String, dynamic> json) =>
       _$QuizRequestDtoFromJson(json);
@@ -129,6 +143,10 @@ abstract class QuizRequestDto with _$QuizRequestDto {
           ],
         ),
     ],
+    videoUrl: switch (draft.videoUrl?.trim()) {
+      final String url when url.isNotEmpty => url,
+      _ => null,
+    },
   );
 }
 

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../utils/youtube.dart';
 import 'assignment.dart';
 import 'task.dart';
 
@@ -47,12 +48,21 @@ abstract class Quiz with _$Quiz {
     int? bestScore,
     @Default(quizPassPercent) int passPercent,
     @Default(<QuizQuestion>[]) List<QuizQuestion> questions,
+
+    /// A YouTube video to watch before answering, or null.
+    String? videoUrl,
   }) = _Quiz;
 
   const Quiz._();
 
   /// Already passed: there is nothing left to answer.
   bool get isCompleted => status == AssignmentStatus.completed;
+
+  /// The id of [videoUrl]'s video, or null when there is none (or it can't
+  /// be read).
+  String? get videoId => youtubeVideoId(videoUrl);
+
+  bool get hasVideo => videoId != null;
 }
 
 /// How one attempt went, as the server graded it.
@@ -94,6 +104,10 @@ abstract class QuestionDraft with _$QuestionDraft {
 abstract class QuizDraft with _$QuizDraft {
   const factory QuizDraft({
     @Default(<QuestionDraft>[]) List<QuestionDraft> questions,
+
+    /// A YouTube link shown before the questions. Null means no video; the
+    /// form sends `''` when "Adicionar Vídeo" is ticked but the link is empty.
+    String? videoUrl,
   }) = _QuizDraft;
 
   const QuizDraft._();
@@ -107,7 +121,8 @@ abstract class QuizDraft with _$QuizDraft {
 
   /// What is wrong with this quiz, or null when it can be saved. The same
   /// rules and wording as the server's `QuizService.validate`, so the form
-  /// catches them before a round trip.
+  /// catches them before a round trip. The video link is checked last, by
+  /// the same rule as the server (`utils/youtube.dart`).
   String? get problem {
     if (questions.length > maxQuestions) {
       return 'O questionário pode ter no máximo $maxQuestions perguntas.';
@@ -140,6 +155,17 @@ abstract class QuizDraft with _$QuizDraft {
       }
       if (question.options.where((o) => o.correct).length != 1) {
         return 'Marque exatamente uma alternativa correta na pergunta $number.';
+      }
+    }
+    if (videoUrl case final url?) {
+      if (url.trim().isEmpty) {
+        return 'Informe o link do vídeo ou desmarque "Adicionar Vídeo".';
+      }
+      if (youtubeVideoId(url) == null) {
+        return 'Informe um link válido do YouTube.';
+      }
+      if (questions.isEmpty) {
+        return 'Adicione pelo menos uma pergunta para incluir um vídeo.';
       }
     }
     return null;

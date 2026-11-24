@@ -6,10 +6,12 @@ import '../../core/error_message.dart';
 import '../../core/themes/task_colors.dart';
 import '../view_model/quiz_state.dart';
 import '../view_model/quiz_view_model.dart';
+import 'quiz_video_player.dart';
 
 /// Answering the quiz of one assignment, one question at a time. Over
 /// [quizPassPercent]% correct completes the assignment; otherwise it can be
-/// tried again.
+/// tried again. When the quiz has a video, each attempt opens on it first; it
+/// can be skipped, and watched again from the questions.
 class QuizScreen extends ConsumerWidget {
   const QuizScreen({required this.assignmentId, super.key});
 
@@ -42,7 +44,15 @@ class QuizScreen extends ConsumerWidget {
                 onRetry: ref.read(provider.notifier).retry,
               );
             }
-            if (state.quiz.isCompleted) return _AlreadyPassed(state: state);
+            if (state.showingVideo && state.quiz.videoId != null) {
+              return _VideoView(assignmentId: assignmentId, state: state);
+            }
+            if (state.quiz.isCompleted) {
+              return _AlreadyPassed(
+                state: state,
+                onWatchVideo: ref.read(provider.notifier).watchVideo,
+              );
+            }
             if (state.questionCount == 0) {
               return const _Message(
                 message: 'Esta tarefa ainda não tem questionário.',
@@ -77,11 +87,25 @@ class _QuestionView extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Pergunta $number de ${state.questionCount}',
-                style: text.labelLarge?.copyWith(
-                  color: TaskColors.of(context).textMuted,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Pergunta $number de ${state.questionCount}',
+                      style: text.labelLarge?.copyWith(
+                        color: TaskColors.of(context).textMuted,
+                      ),
+                    ),
+                  ),
+                  if (state.quiz.hasVideo)
+                    TextButton.icon(
+                      onPressed: state.isSubmitting
+                          ? null
+                          : viewModel.watchVideo,
+                      icon: const Icon(Icons.ondemand_video_rounded),
+                      label: const Text('Rever vídeo'),
+                    ),
+                ],
               ),
               const SizedBox(height: 8),
               ClipRRect(
@@ -199,6 +223,80 @@ class _QuestionView extends ConsumerWidget {
                       ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The quiz's video, before the questions. Nothing has to be watched: the
+/// button goes to the questions at any time.
+class _VideoView extends ConsumerWidget {
+  const _VideoView({required this.assignmentId, required this.state});
+
+  final String assignmentId;
+  final QuizState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final viewModel = ref.read(quizProvider(assignmentId).notifier);
+    final player = ref.watch(quizVideoPlayerProvider);
+    final text = Theme.of(context).textTheme;
+    final completed = state.quiz.isCompleted;
+    final String action;
+    if (completed) {
+      action = 'Voltar';
+    } else if (state.answers.isEmpty) {
+      action = 'Responder questionário';
+    } else {
+      action = 'Voltar ao questionário';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          // Not a ListView, which would rebuild the player when scrolled away
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  completed
+                      ? 'Vídeo do treinamento'
+                      : 'Assista ao vídeo antes de responder',
+                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                if (!completed) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Ele apresenta o conteúdo do questionário. Você pode '
+                    'revê-lo a qualquer momento enquanto responde.',
+                    style: text.bodyMedium?.copyWith(
+                      color: TaskColors.of(context).textMuted,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: player(state.quiz.videoId!),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          child: FilledButton(
+            onPressed: viewModel.startQuiz,
+            style: FilledButton.styleFrom(
+              backgroundColor: TaskColors.purpleHeader,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            child: Text(action),
           ),
         ),
       ],
@@ -330,9 +428,10 @@ class _QuestionOutcome extends StatelessWidget {
 }
 
 class _AlreadyPassed extends StatelessWidget {
-  const _AlreadyPassed({required this.state});
+  const _AlreadyPassed({required this.state, required this.onWatchVideo});
 
   final QuizState state;
+  final VoidCallback onWatchVideo;
 
   @override
   Widget build(BuildContext context) {
@@ -356,6 +455,18 @@ class _AlreadyPassed extends StatelessWidget {
           style: text.bodyLarge,
         ),
         const SizedBox(height: 24),
+        if (state.quiz.hasVideo) ...[
+          FilledButton.icon(
+            onPressed: onWatchVideo,
+            style: FilledButton.styleFrom(
+              backgroundColor: TaskColors.purpleHeader,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: const Icon(Icons.ondemand_video_rounded),
+            label: const Text('Assistir ao vídeo'),
+          ),
+          const SizedBox(height: 8),
+        ],
         OutlinedButton(
           onPressed: () => Navigator.of(context).maybePop(),
           style: OutlinedButton.styleFrom(

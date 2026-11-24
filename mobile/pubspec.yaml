@@ -63,6 +63,15 @@ dependencies:
   google_sign_in: ^7.2.0
   google_sign_in_web: ^1.1.3
 
+  # Embedded YouTube player for the video shown before a quiz (Android/iOS
+  # through webview_flutter, web through an iframe). Pinned exactly: 6.x needs
+  # Flutter >=3.38 / Dart ^3.10, so 5.2.2 is the newest that runs on 3.35.
+  # Raise the Flutter SDK first.
+  youtube_player_iframe: 5.2.2
+  # Opens the quiz video in the browser where there is no webview to embed it
+  # (Windows and Linux desktop). Already required by youtube_player_iframe.
+  url_launcher: ^6.3.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/providers.dart';
+import 'package:training/data/repositories/assignment/assignment_repository_mock.dart';
 import 'package:training/domain/models/app_exception.dart';
 import 'package:training/domain/models/assignment.dart';
+import 'package:training/domain/models/quiz.dart';
+import 'package:training/domain/models/task.dart';
 import 'package:training/domain/models/user_role.dart';
 import 'package:training/ui/my_tasks/view_model/my_tasks_view_model.dart';
 import 'package:training/ui/quiz/view_model/quiz_state.dart';
@@ -155,5 +158,112 @@ void main() {
 
     repository.gate!.complete();
     await pending;
+  });
+
+  test('a quiz without a video opens on its questions', () {
+    expect(state().showingVideo, isFalse);
+    viewModel().watchVideo();
+    expect(state().showingVideo, isFalse);
+  });
+
+  group('with a video', () {
+    const videoAssignmentId = 'assignment-video';
+    final videoProvider = quizProvider(videoAssignmentId);
+    late ProviderContainer videoContainer;
+
+    Future<void> open(FakeAssignmentRepository repo, String id) async {
+      videoContainer = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepository),
+          assignmentRepositoryProvider.overrideWithValue(repo),
+          taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
+        ],
+      );
+      addTearDown(videoContainer.dispose);
+      videoContainer.listen(quizProvider(id), (_, _) {});
+      await videoContainer.read(quizProvider(id).future);
+    }
+
+    QuizViewModel video() => videoContainer.read(videoProvider.notifier);
+    QuizState videoState() => videoContainer.read(videoProvider).value!;
+
+    test('opens on the video', () async {
+      await open(FakeAssignmentRepository(), videoAssignmentId);
+
+      expect(videoState().showingVideo, isTrue);
+      expect(videoState().quiz.videoUrl, mockQuizVideoUrl);
+      expect(videoState().quiz.videoId, 'aqz-KE-bpKQ');
+    });
+
+    test('going back to the video keeps every answer', () async {
+      await open(FakeAssignmentRepository(), videoAssignmentId);
+      video().startQuiz();
+      expect(videoState().showingVideo, isFalse);
+
+      final first = videoState().currentQuestion!;
+      video().select(first.options.first.id);
+      video().next();
+      video().watchVideo();
+      expect(videoState().showingVideo, isTrue);
+
+      video().startQuiz();
+      expect(videoState().current, 1);
+      expect(videoState().answers[first.id], first.options.first.id);
+    });
+
+    test('a retry starts on the video again', () async {
+      await open(FakeAssignmentRepository(), videoAssignmentId);
+      video().startQuiz();
+      for (var i = 0; i < videoState().questionCount; i++) {
+        final question = videoState().currentQuestion!;
+        final right = correctAnswersOf(videoAssignmentId)[question.id];
+        video().select(question.options.firstWhere((o) => o.id != right).id);
+        video().next();
+      }
+      final result = await video().submit();
+      expect(result.isError, isFalse);
+      expect(videoState().result?.passed, isFalse);
+
+      video().retry();
+
+      expect(videoState().showingVideo, isTrue);
+      expect(videoState().answers, isEmpty);
+    });
+
+    test('a passed quiz with a video opens on its result', () async {
+      const id = 'assignment-done';
+      final seed = MockAssignment(
+        assignment: const MyAssignment(
+          id: id,
+          taskId: 'task-done',
+          taskName: 'Concluída',
+          taskStatus: TaskStatus.trained,
+          status: AssignmentStatus.completed,
+          attempts: 1,
+          bestScore: 100,
+          questionCount: 1,
+        ),
+        questions: const [
+          QuizQuestion(
+            id: 'q',
+            statement: 'P',
+            options: [
+              QuizOption(id: 'a', text: 'A'),
+              QuizOption(id: 'b', text: 'B'),
+            ],
+          ),
+        ],
+        correctOptions: const {'q': 'a'},
+        videoUrl: mockQuizVideoUrl,
+      );
+      await open(FakeAssignmentRepository(seed: [seed]), id);
+      final done = quizProvider(id);
+      QuizState doneState() => videoContainer.read(done).value!;
+
+      expect(doneState().showingVideo, isFalse);
+      // It can still be watched
+      videoContainer.read(done.notifier).watchVideo();
+      expect(doneState().showingVideo, isTrue);
+    });
   });
 }

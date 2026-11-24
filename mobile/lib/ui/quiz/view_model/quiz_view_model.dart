@@ -10,8 +10,9 @@ import '../../my_tasks/view_model/my_tasks_view_model.dart';
 import '../../tasks/view_model/task_list_view_model.dart';
 import 'quiz_state.dart';
 
-/// Answering one assignment's quiz: pick an option per question, move
-/// between questions, send them all, and try again after a fail.
+/// Answering one assignment's quiz: watch its video (when it has one), pick an
+/// option per question, move between questions, send them all, and try again
+/// after a fail.
 ///
 /// The server grades; this only collects the answers and shows its verdict.
 class QuizViewModel extends AsyncNotifier<QuizState> {
@@ -31,7 +32,10 @@ class QuizViewModel extends AsyncNotifier<QuizState> {
         .read(assignmentRepositoryProvider)
         .getQuiz(assignmentId);
     return switch (result) {
-      Ok(:final value) => QuizState(quiz: value),
+      Ok(:final value) => QuizState(
+        quiz: value,
+        showingVideo: value.hasVideo && !value.isCompleted,
+      ),
       Error(:final error) => throw error,
     };
   }
@@ -52,6 +56,15 @@ class QuizViewModel extends AsyncNotifier<QuizState> {
       errorMessage: null,
     );
   });
+
+  /// Leaves the video for the questions, where they were left.
+  void startQuiz() => _update((s) => s.copyWith(showingVideo: false));
+
+  /// Back to the video, keeping every answer picked so far.
+  void watchVideo() => _update(
+    (s) =>
+        !s.quiz.hasVideo || s.isSubmitting ? s : s.copyWith(showingVideo: true),
+  );
 
   void next() =>
       _update((s) => s.isLast ? s : s.copyWith(current: s.current + 1));
@@ -107,7 +120,7 @@ class QuizViewModel extends AsyncNotifier<QuizState> {
   }
 
   /// Starts over after a failed attempt: every answer cleared, back to the
-  /// first question.
+  /// first question, and to the video first when there is one.
   void retry() => _update((s) {
     if (s.quiz.status == AssignmentStatus.completed) return s;
     return s.copyWith(
@@ -115,6 +128,7 @@ class QuizViewModel extends AsyncNotifier<QuizState> {
       current: 0,
       result: null,
       errorMessage: null,
+      showingVideo: s.quiz.hasVideo,
     );
   });
 }

@@ -48,6 +48,7 @@ class AssignmentRepositoryMock implements AssignmentRepository {
         attempts: a.attempts,
         bestScore: a.bestScore,
         questions: entry.questions,
+        videoUrl: entry.videoUrl,
       ),
     );
   }
@@ -129,10 +130,14 @@ class MockAssignment {
     required this.assignment,
     this.questions = const [],
     this.correctOptions = const {},
+    this.videoUrl,
   });
 
   final MyAssignment assignment;
   final List<QuizQuestion> questions;
+
+  /// The video to watch before answering, or null.
+  final String? videoUrl;
 
   /// The correct option id of each question, by question id.
   final Map<String, String> correctOptions;
@@ -141,18 +146,21 @@ class MockAssignment {
     assignment: assignment,
     questions: questions,
     correctOptions: correctOptions,
+    videoUrl: videoUrl,
   );
 }
 
-/// A pending quiz, one being retried, a passed one, and a task with no quiz.
+/// A pending quiz, one being retried, a passed one, a task with no quiz, and a
+/// pending quiz with a video to watch first.
 List<MockAssignment> seedAssignments() {
   final today = DateTime.now();
 
   /// [questions] as (statement, options); the first option is the right one.
   MockAssignment quizFor(
     MyAssignment assignment,
-    List<(String, List<String>)> questions,
-  ) {
+    List<(String, List<String>)> questions, {
+    String? videoUrl,
+  }) {
     final built = <QuizQuestion>[];
     final correct = <String, String>{};
     for (var i = 0; i < questions.length; i++) {
@@ -174,6 +182,7 @@ List<MockAssignment> seedAssignments() {
       assignment: assignment.copyWith(questionCount: built.length),
       questions: built,
       correctOptions: correct,
+      videoUrl: videoUrl,
     );
   }
 
@@ -261,5 +270,31 @@ List<MockAssignment> seedAssignments() {
         assignedAt: today,
       ),
     ),
+    quizFor(
+      MyAssignment(
+        id: 'assignment-video',
+        taskId: 'task-5',
+        taskName: 'Treinamento em vídeo',
+        businessName: 'Mercado Bom Preço',
+        taskStatus: TaskStatus.pending,
+        status: AssignmentStatus.pending,
+        assignedAt: today.subtract(const Duration(days: 2)),
+      ),
+      [
+        (
+          'Quando o vídeo do treinamento aparece?',
+          ['Antes do questionário', 'Só depois de aprovado', 'Nunca'],
+        ),
+        (
+          'Dá para rever o vídeo durante o questionário?',
+          ['Sim, pelo botão Rever vídeo', 'Não', 'Só pelo site do YouTube'],
+        ),
+      ],
+      // Big Buck Bunny (Blender Foundation, CC BY), which allows embedding
+      videoUrl: mockQuizVideoUrl,
+    ),
   ];
 }
+
+/// The video of the seeded `assignment-video`.
+const String mockQuizVideoUrl = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';

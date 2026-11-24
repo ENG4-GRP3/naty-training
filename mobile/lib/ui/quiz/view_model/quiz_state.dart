@@ -21,6 +21,10 @@ abstract class QuizState with _$QuizState {
     /// Set once an attempt is graded, until the user tries again.
     QuizResult? result,
     String? errorMessage,
+
+    /// The quiz's video is on screen instead of the questions. Each attempt
+    /// starts on it when there is one; it can be skipped.
+    @Default(false) bool showingVideo,
   }) = _QuizState;
 
   const QuizState._();
