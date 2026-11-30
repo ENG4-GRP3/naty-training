@@ -14,8 +14,9 @@ import '../../profile/widgets/profile_screen.dart';
 import '../../tasks/widgets/tasks_screen.dart';
 import '../../user/widgets/users_screen.dart';
 
-/// The signed-in app: one page per [AppDestination], switched by the
-/// [AppNavigationBar].
+/// The signed-in app: one page per [AppDestination] the role may open, switched
+/// by the [AppNavigationBar]. The other pages are not built at all, so they
+/// request nothing.
 ///
 /// Pages sit in an [IndexedStack], so changing tabs keeps each one's scroll
 /// position, filters and loaded data.
@@ -47,6 +48,11 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
 
     final role = ref.watch(currentRoleProvider);
+    final destinations = AppDestination.forRole(role);
+    // A refreshed token can carry a lower role, which loses the open tab
+    final current = destinations.contains(_current)
+        ? _current
+        : AppDestination.dashboard;
     // The light or dark theme picked in Perfil, before the Dashboard's
     final pageTheme = Theme.of(context);
 
@@ -54,14 +60,18 @@ class _AppShellState extends ConsumerState<AppShell> {
       data: DashboardTheme.of(pageTheme.brightness),
       child: Scaffold(
         body: IndexedStack(
-          index: _current.index,
+          index: destinations.indexOf(current),
           children: [
-            for (final destination in AppDestination.values)
-              _pageFor(destination, role, pageTheme),
+            for (final destination in destinations)
+              KeyedSubtree(
+                key: ValueKey(destination),
+                child: _pageFor(destination, role, pageTheme),
+              ),
           ],
         ),
         bottomNavigationBar: AppNavigationBar(
-          current: _current,
+          destinations: destinations,
+          current: current,
           onSelected: (destination) => setState(() => _current = destination),
         ),
       ),

@@ -531,4 +531,17 @@ public class UserServiceTest {
         assertNotEquals("", result.getName());
         verify(repository, times(1)).save(any(User.class));
     }
+
+    @Test
+    @DisplayName("A USER neither sees nor manages people, not even their own record")
+    public void testEverythingNeedsPrivilege() {
+        when(currentUser.requirePrivileged()).thenThrow(new ForbiddenException("Sem acesso."));
+
+        assertThrows(ForbiddenException.class, () -> service.findAll());
+        assertThrows(ForbiddenException.class, () -> service.findById(testUuid));
+        assertThrows(ForbiddenException.class, () -> service.createUser(testUser));
+        assertThrows(ForbiddenException.class, () -> service.updateUser(testUuid, testUser));
+        assertThrows(ForbiddenException.class, () -> service.deleteUser(testUuid));
+        verifyNoInteractions(repository, usersRepository, assignmentService);
+    }
 }

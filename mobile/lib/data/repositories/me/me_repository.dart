@@ -1,6 +1,5 @@
 import '../../../domain/models/app_exception.dart';
 import '../../../domain/models/profile.dart';
-import '../../../domain/models/user_role.dart';
 import '../../../utils/result.dart';
 import '../../network/api_error_mapper.dart';
 import '../../services/api/me_api_service.dart';
@@ -87,7 +86,7 @@ class MeRepositoryMock implements MeRepository {
         id: 'mock-profile',
         username: session.username,
         name: session.username,
-        role: session.roles.isEmpty ? UserRole.admin : session.effectiveRole,
+        role: session.effectiveRole,
       ),
     );
   }

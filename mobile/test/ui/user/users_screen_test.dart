@@ -155,7 +155,8 @@ void main() {
     expect(find.text('Rafael'), findsNothing);
   });
 
-  testWidgets('a USER sees the list but cannot manage it', (tester) async {
+  // The shell gives a USER no such tab; this is the screen's own check
+  testWidgets('without a managing role nothing can be edited', (tester) async {
     await pumpUsers(tester, UserRole.user);
 
     expect(find.text('Carlos'), findsOneWidget);

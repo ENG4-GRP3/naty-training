@@ -483,6 +483,12 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Session?> refresh(String refreshToken) async => _session;
 
+  /// What a token refresh does, e.g. after the account's role changed.
+  void replaceSession(Session session) {
+    _session = session;
+    _controller.add(session);
+  }
+
   @override
   Future<void> signOut() async {
     _session = null;

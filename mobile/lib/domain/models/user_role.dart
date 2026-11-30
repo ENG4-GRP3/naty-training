@@ -38,6 +38,10 @@ enum UserRole {
   static Set<UserRole> parseAll(Iterable<String> authorities) =>
       authorities.map(fromAuthority).nonNulls.toSet();
 
+  /// ADMIN or SUPERVISOR: the roles that see other people's data, the people
+  /// themselves and the companies. A USER only reaches what is theirs.
+  bool get isPrivileged => this != UserRole.user;
+
   /// Whether this role may act on data owned by [other].
   bool canManage(UserRole other) => index > other.index;
 }

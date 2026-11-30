@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
-import '../../../domain/models/user_role.dart';
 import '../../../routing/routes.dart';
 import '../../core/error_message.dart';
 import '../../core/themes/dashboard_theme.dart';
@@ -14,6 +13,9 @@ import 'status_filter_chips.dart';
 import 'training_card.dart';
 
 /// Aba Dashboard: métricas por situação, busca, filtros e lista de treinamentos.
+///
+/// A USER only gets their own trainings from the server, and neither creates
+/// trainings nor opens the companies.
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
@@ -99,11 +101,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           color: DashboardColors.of(context).textSecondary,
         ),
         actions: [
-          IconButton(
-            tooltip: 'Empresas',
-            onPressed: () => Navigator.of(context).pushNamed(Routes.business),
-            icon: const Icon(Icons.business_rounded),
-          ),
+          if (ref.watch(currentRoleProvider).isPrivileged)
+            IconButton(
+              tooltip: 'Empresas',
+              onPressed: () => Navigator.of(context).pushNamed(Routes.business),
+              icon: const Icon(Icons.business_rounded),
+            ),
           // The audit timeline, as the web Dashboard shows it
           IconButton(
             tooltip: 'Histórico',
@@ -125,6 +128,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final viewModel = ref.read(dashboardFiltersProvider.notifier);
     final items = filters.apply(summary.trainings);
     final name = summary.userName ?? '';
+    final canAdd = ref.watch(currentRoleProvider).isPrivileged;
 
     return RefreshIndicator(
       color: DashboardColors.of(context).primary,
@@ -229,7 +233,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
-                      if (ref.watch(currentRoleProvider) != UserRole.user)
+                      if (canAdd)
                         FilledButton.icon(
                           onPressed: () => showTaskForm(context),
                           icon: const Icon(Icons.add_rounded, size: 20),
@@ -247,6 +251,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             SliverToBoxAdapter(
               child: _EmptyState(
                 filtering: filters.isActive,
+                canAdd: canAdd,
                 onClear: _clearFilters,
               ),
             )
@@ -266,9 +271,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.filtering, required this.onClear});
+  const _EmptyState({
+    required this.filtering,
+    required this.canAdd,
+    required this.onClear,
+  });
 
   final bool filtering;
+  final bool canAdd;
   final VoidCallback onClear;
 
   @override
@@ -284,9 +294,14 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            filtering
-                ? 'Nenhum treinamento corresponde aos filtros.'
-                : 'Ainda não há treinamentos. Toque em Novo para criar o primeiro.',
+            switch ((filtering, canAdd)) {
+              (true, _) => 'Nenhum treinamento corresponde aos filtros.',
+              (_, true) =>
+                'Ainda não há treinamentos. Toque em Novo para criar o primeiro.',
+              _ =>
+                'Nenhum treinamento atribuído a você. Quando receber um, ele '
+                    'aparece aqui.',
+            },
             textAlign: TextAlign.center,
             style: TextStyle(color: DashboardColors.of(context).textSecondary),
           ),

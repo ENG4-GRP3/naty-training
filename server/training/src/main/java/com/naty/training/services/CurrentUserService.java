@@ -67,7 +67,7 @@ public class CurrentUserService {
     public Users requirePrivileged() {
         Users account = account();
         if (!Roles.isPrivileged(account.getRoles())) {
-            throw new ForbiddenException("Apenas administradores e supervisores podem ver isso.");
+            throw new ForbiddenException("Apenas administradores e supervisores têm acesso a isso.");
         }
         return account;
     }

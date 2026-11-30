@@ -91,9 +91,9 @@ final businessListProvider =
 
 /// Who may add, edit and delete companies.
 ///
-/// `BusinessController` lets any signed-in user through, so this is the only
-/// gate. To let supervisors in as well, compare with `!= UserRole.user`, as
-/// the Usuários tab does.
+/// The server keeps a USER out of `/business` altogether, but lets supervisors
+/// write, so for them this is the only gate. To let them in here as well, use
+/// [UserRole.isPrivileged], as the Usuários tab does.
 final businessCanManageProvider = Provider<bool>(
   (ref) => ref.watch(currentRoleProvider) == UserRole.admin,
 );

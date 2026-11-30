@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:training/data/repositories/auth/auth_repository_mock.dart';
 import 'package:training/data/services/session_store.dart';
 import 'package:training/domain/models/session.dart';
+import 'package:training/domain/models/user_role.dart';
 import 'package:training/utils/result.dart';
 
 void main() {
@@ -27,6 +28,20 @@ void main() {
     expect(repository.currentSession?.username, 'anyone');
     expect(repository.isAuthenticated, isTrue);
     expect(repository.currentSession!.isExpired, isFalse);
+  });
+
+  test('the username picks the role; anyone else is a USER', () async {
+    for (final (username, role) in [
+      ('admin', UserRole.admin),
+      ('supervisor', UserRole.supervisor),
+      ('anyone', UserRole.user),
+    ]) {
+      await repository.signIn(username: username, password: 'x');
+      expect(repository.currentSession?.effectiveRole, role, reason: username);
+
+      await repository.refresh('mock-refresh-token');
+      expect(repository.currentSession?.effectiveRole, role, reason: username);
+    }
   });
 
   test('sign-in and sign-out are announced on sessionChanges', () async {

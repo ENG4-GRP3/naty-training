@@ -29,6 +29,10 @@ import com.naty.training.repository.UserRepository;
 import com.naty.training.repository.UsersRepository;
 import com.naty.training.security.Roles;
 
+/**
+ * The people and their login accounts. ADMIN and SUPERVISOR only: a USER reaches just
+ * their own profile, through {@code /user/me}.
+ */
 @Service
 public class UserService {
 
@@ -61,6 +65,7 @@ public class UserService {
     GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
     public List<User> findAll() {
+        currentUser.requirePrivileged();
         logger.info("Procurando todos os usuários");
         List<User> people = repository.findAll();
         if (!people.isEmpty()) {
@@ -76,6 +81,7 @@ public class UserService {
     }
 
     public User findById(UUID id) {
+        currentUser.requirePrivileged();
         logger.info("Procurando um usuário");
         User person = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
@@ -89,6 +95,7 @@ public class UserService {
      * put someone in a queue.
      */
     public User createUser(User user) {
+        currentUser.requirePrivileged();
         try {
 
             logger.info("Criando o usuário");
@@ -158,6 +165,7 @@ public class UserService {
      * admin; changing someone's queues hands them, or takes away, those queues' tasks.
      */
     public User updateUser(UUID id, User updateData) {
+        currentUser.requirePrivileged();
         logger.info("Atualizando um usário");
         var entity = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
@@ -209,6 +217,7 @@ public class UserService {
     }
 
     public void deleteUser(UUID id) {
+        currentUser.requirePrivileged();
         var entity = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 

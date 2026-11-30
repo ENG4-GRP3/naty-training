@@ -101,6 +101,26 @@ void main() {
     expect(repository.calls.last.businessId, isNull);
   });
 
+  for (final role in UserRole.values) {
+    final allowed = role.isPrivileged;
+    testWidgets(
+      'the company filter is ${allowed ? '' : 'not '}offered to ${role.name}',
+      (tester) async {
+        await authRepository.dispose();
+        authRepository = FakeAuthRepository(
+          session: sessionFor('Ana', role: role),
+        );
+        await pumpHistory(tester, FakeHistoryRepository());
+
+        expect(
+          find.byTooltip('Filtrar por empresa'),
+          allowed ? findsOneWidget : findsNothing,
+        );
+        expect(find.byTooltip('Filtrar por período'), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets('a full page offers older events', (tester) async {
     final repository = FakeHistoryRepository(
       seed: [for (var rev = 1; rev <= 45; rev++) event(rev)],

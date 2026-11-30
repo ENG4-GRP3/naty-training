@@ -180,14 +180,14 @@ password sign in, and screens get canned data.
 `/` is the login screen, unless a session was restored at launch — then the
 app opens straight on `/dashboard`, with nothing underneath to go Back to. A
 successful sign-in replaces the whole stack with `/dashboard`, the [`AppShell`](lib/ui/shell/widgets/app_shell.dart): one page
-per `AppDestination` (Dashboard, Treinamentos, Tarefas, Usuários, Perfil),
-switched by
+per `AppDestination` (Dashboard, Treinamentos, Tarefas, Usuários, Perfil) the
+role may open, switched by
 the [`AppNavigationBar`](lib/ui/core/ui/app_navigation_bar.dart). `/tasks`
 opens the same shell on Tarefas. Whenever the session ends — **Sair**, or a
 token refresh that fails — the shell sends the user back to login.
 
-To add a tab, add a value to `AppDestination` and a page for it in
-`AppShell._pageFor`.
+To add a tab, add a value to `AppDestination`, a page for it in
+`AppShell._pageFor`, and who gets it in `AppDestination.forRole`.
 
 ## Auth pipeline
 
@@ -226,8 +226,30 @@ text — written for end users, in Portuguese — becomes the exception message.
 That third value is misspelled in the database; `UserRole.fromAuthority` accepts
 both spellings so a backend fix will not break the app.
 
-`role.canManage(other)` encodes the hierarchy. UI checks are a convenience —
-the server enforces access, and the client must never be the only gate.
+`role.canManage(other)` encodes the hierarchy, and `role.isPrivileged` is ADMIN or
+SUPERVISOR. UI checks are a convenience — the server enforces access, and the
+client must never be the only gate.
+
+A USER only reaches what is theirs:
+
+| | USER | SUPERVISOR | ADMIN |
+| --- | --- | --- | --- |
+| Dashboard, Treinamentos | their own tasks | every task | every task |
+| Tarefas | Minhas Tarefas (quiz) | board | board |
+| Canceladas | — | yes | yes |
+| Usuários | — | details | details, role, queues |
+| Filas | — | — | yes |
+| Empresas | — | read | manage |
+| Histórico | their own events | everything, company filter, PDF | same |
+| Perfil | yes | yes | yes |
+
+- **Own tasks** are decided by the server (`TaskAccessService`): `GET /task` already
+  comes filtered, so Treinamentos drops its Meus/Todos switch for a USER.
+- **Tabs** come from `AppDestination.forRole`. A page the role may not open isn't
+  built, so it requests nothing (`/person` would be a 403).
+- **Routes** for privileged pages are wrapped in
+  [`PrivilegedOnly`](lib/ui/core/ui/privileged_only.dart) in `AppRouter`. Hiding a
+  button isn't enough, because the web build opens any route from its URL.
 
 ## Tasks
 
@@ -300,8 +322,9 @@ embedded on Android, iOS, macOS and the web. Windows and Linux desktop have no
 webview (`webview_flutter` doesn't support them), so they show an "Abrir no
 YouTube" button that opens the video in the browser instead.
 
-With `USE_MOCKS=true` the mock session has no roles, so the app opens as a
-USER with the assignments seeded in `AssignmentRepositoryMock`.
+With `USE_MOCKS=true`, signing in as `admin` or `supervisor` gives that role.
+Any other username is a USER, with the assignments seeded in
+`AssignmentRepositoryMock`. The mock task list isn't filtered per person.
 
 ## Users
 
@@ -314,7 +337,7 @@ situation counters, which double as filters.
   [`user_form_sheet.dart`](lib/ui/user/widgets/user_form_sheet.dart). Only an
   admin sees Perfil and Filas: `PersonDraft` sends `role` and `departmentIds`
   for admins only, and leaves them out otherwise, so the server keeps them. A
-  USER sees the list without managing it. The server enforces all of this.
+  USER doesn't get this tab. The server enforces all of this.
 - **Validation.** `PersonDraft.problemFor` repeats the web form's checks: name,
   email and phone are always required, the password only for a new person.
 - **Side effects.** Saving reloads `peopleProvider` (the task form's assignee
@@ -347,7 +370,8 @@ Dashboard's Histórico button. It shows `GET /history` newest first, 30 events
 a page ("Carregar mais"), grouped by day.
 
 - **Filters.** `historyFiltersProvider` holds the company and date-range
-  filters, and the list reloads when they change.
+  filters, and the list reloads when they change. A USER can't list the
+  companies, so they only get the date range.
 - **Quiz events.** Attempts carry a "Questionário 80% · Aprovado/Reprovado"
   badge, as on the web.
 - **Event keys.** Events are keyed on `id`, never `rev`: an attempt and the move

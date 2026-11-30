@@ -47,6 +47,9 @@ public class TaskServiceTest {
     @Mock
     private CurrentUserService currentUser;
 
+    @Mock
+    private TaskAccessService access;
+
     @InjectMocks
     private TaskService service;
 
@@ -58,6 +61,9 @@ public class TaskServiceTest {
     @BeforeEach
     public void setup() {
         MockitoAnnotations.initMocks(this);
+
+        // As for ADMIN and SUPERVISOR; the USER cases below override it
+        when(access.visible(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Initialize test data
         testUuid = UUID.randomUUID();
@@ -390,4 +396,45 @@ public class TaskServiceTest {
         assertNotNull(result);
     }
 
+    private static final ForbiddenException FORBIDDEN = new ForbiddenException("Sem acesso.");
+
+    @Test
+    @DisplayName("The lists hold only what the caller may see")
+    public void testListsAreScoped() {
+        Task hidden = new Task();
+        hidden.setId(UUID.randomUUID());
+        List<Task> stored = List.of(testTask, hidden);
+        when(repository.findAll()).thenReturn(stored);
+        when(repository.findByBusinessId(businessUuid)).thenReturn(stored);
+        doReturn(List.of(testTask)).when(access).visible(stored);
+
+        assertEquals(List.of(testTask), service.findAll());
+        assertEquals(List.of(testTask), service.findByBusiness(businessUuid));
+    }
+
+    @Test
+    @DisplayName("Someone else's task can be neither read nor changed")
+    public void testOtherPeoplesTaskIsForbidden() {
+        TaskRequest request = new TaskRequest("Hijacked", "maria", businessUuid, null, null, "concluido", null);
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testTask));
+        doThrow(FORBIDDEN).when(access).requireAccess(testTask);
+
+        assertThrows(ForbiddenException.class, () -> service.findById(testUuid));
+        assertThrows(ForbiddenException.class, () -> service.updateTask(testUuid, request));
+        assertEquals("Test Task", testTask.getName());
+        verify(repository, never()).save(any(Task.class));
+    }
+
+    @Test
+    @DisplayName("A USER neither creates nor deletes tasks, not even their own")
+    public void testCreateAndDeleteNeedPrivilege() {
+        TaskRequest request = new TaskRequest("New Task", "maria", businessUuid, null, null, "pendente", null);
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testTask));
+        when(currentUser.requirePrivileged()).thenThrow(FORBIDDEN);
+
+        assertThrows(ForbiddenException.class, () -> service.createTask(request));
+        assertThrows(ForbiddenException.class, () -> service.deleteTask(testUuid));
+        verify(repository, never()).save(any(Task.class));
+        verify(repository, never()).delete(any(Task.class));
+    }
 }

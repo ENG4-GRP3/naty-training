@@ -12,33 +12,41 @@ import com.naty.training.exception.infra.GlobalExceptionHandler;
 import com.naty.training.models.Business;
 import com.naty.training.repository.BusinessRepository;
 
+/** The client companies. ADMIN and SUPERVISOR only: a USER gets a 403. */
 @Service
 public class BusinessService {
 
     @Autowired
     private BusinessRepository repository;
 
+    @Autowired
+    private CurrentUserService currentUser;
+
     public Logger logger = Logger.getLogger(BusinessService.class.getName());
 
     GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
     public List<Business> findAll() {
+        currentUser.requirePrivileged();
         logger.info("Procurando todas as empresas");
         return repository.findAll();
     }
 
     public Business findById(UUID id) {
+        currentUser.requirePrivileged();
         logger.info("Procurando empresa especifica");
         return repository.findById(id)
                 .orElseThrow(() -> new BusinessNotFoundException(id));
     }
 
     public Business createBusiness(Business business) {
+        currentUser.requirePrivileged();
         logger.info("Criando uma empresa");
         return repository.save(business);
     }
 
     public Business updateBusiness(UUID id, Business updatedData) {
+        currentUser.requirePrivileged();
         logger.info("Atualizando a empresa");
 
         var entity = repository.findById(id)
@@ -62,6 +70,7 @@ public class BusinessService {
     }
 
     public void deleteBusiness(UUID id) {
+        currentUser.requirePrivileged();
         logger.info("Deletando a empresa");
         var entity = repository.findById(id)
                 .orElseThrow(() -> new BusinessNotFoundException(id));

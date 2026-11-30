@@ -28,6 +28,12 @@ void main() {
     });
   });
 
+  test('only a USER is not privileged', () {
+    expect(UserRole.admin.isPrivileged, isTrue);
+    expect(UserRole.supervisor.isPrivileged, isTrue);
+    expect(UserRole.user.isPrivileged, isFalse);
+  });
+
   group('canManage encodes the RBAC hierarchy', () {
     test('admin outranks supervisor and user', () {
       expect(UserRole.admin.canManage(UserRole.supervisor), isTrue);
