@@ -69,6 +69,13 @@ npm install
 npm run dev
 `
 
+### Google account creation (web)
+1. Create a Google OAuth client ID of type **Web application** in Google Cloud Console.
+2. Add the web origins where NatyTraining runs to the OAuth client, including `http://localhost:5173` for local development.
+3. Configure the same client ID as `PUBLIC_GOOGLE_CLIENT_ID` for the frontend and `GOOGLE_CLIENT_ID` for the backend. For production, set both in `.env.prod` and rebuild with Docker Compose. For local development, provide both variables to the frontend and backend processes (or export them in the shell before starting Docker Compose).
+
+The backend verifies Google's ID token before creating an account. New accounts are active with the standard user role and are not linked to a company or team until an administrator assigns them. The OAuth client ID is public; do not put a client secret in the frontend.
+
 **Backend Setup (Spring Boot):**
 1. Ensure you have Java 17+ installed.
 2. Configure your local database credentials in your application-dev.yml (or equivalent).
@@ -93,6 +100,8 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080 || flutter run --dar
 docker compose up --build
 ```
 This starts the frontend, backend, database, and Flutter mobile web app.
+
+The dev stack also loads demo data the first time migration V26 runs (set `DEMO_DATA=false` before that to skip it). Sign in with the password `demo1234` as `Marina Alves` (ADMIN), `Rafael Nunes` (SUPERVISOR) or `Lucas Ferreira` (USER); the other accounts are listed in `V26__populate_demo_data.sql`.
 
 Open the Flutter web app at `http://localhost:8081`.
 Open the Frontend web at `http://localhost:5173`.

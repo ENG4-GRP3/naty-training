@@ -25,7 +25,7 @@ abstract final class DioFactory {
 
     if (AppConfig.enableNetworkLogging) {
       dio.interceptors.add(
-        LogInterceptor(
+        _TextLogInterceptor(
           request: false,
           requestHeader: false,
           requestBody: true,
@@ -37,5 +37,30 @@ abstract final class DioFactory {
     }
 
     return dio;
+  }
+}
+
+/// Leaves binary bodies out of the log: a PDF would print as one number per
+/// byte.
+class _TextLogInterceptor extends LogInterceptor {
+  _TextLogInterceptor({
+    super.request,
+    super.requestHeader,
+    super.requestBody,
+    super.responseHeader,
+    super.responseBody,
+    super.logPrint,
+  });
+
+  @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    if (response.requestOptions.responseType != ResponseType.bytes) {
+      return super.onResponse(response, handler);
+    }
+    logPrint('*** Response *** ${response.realUri} (binary)');
+    handler.next(response);
   }
 }

@@ -211,6 +211,14 @@ PUBLIC_API_URL=https://example.com/naty/api
 > GitHub login provider, also set `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` and add them
 > to the `frontend` service environment.
 
+> `APP_TIME_ZONE` is optional. It is the zone the audit timeline and its PDF report are
+> told in, and defaults to `America/Sao_Paulo`.
+
+> `DEMO_DATA` is optional and defaults to `false`. Set it to `true` only on a demo server,
+> **before** migration V26 is first applied: it adds fictional companies and tasks, plus
+> accounts (one of them ADMIN) whose password is published in the repository. Never set it
+> where the data is real.
+
 > `.env.prod` contains secrets — keep it out of git (add it to `.gitignore`) and
 > restrict it: `chmod 600 .env.prod`.
 
@@ -371,6 +379,7 @@ you intend to wipe the database.
 | Backend `Connection refused` to db | DB still starting / wrong creds. The compose healthcheck gates startup; check `dcp logs db` and the `POSTGRES_*` values. |
 | Certbot fails the challenge | DNS not pointing at the server yet, or port 80 blocked. `dig +short example.com`, `sudo ufw status`. |
 | Flyway "migration checksum mismatch" | A migration file changed after being applied. Restore from backup or repair; do not edit applied migrations. |
+| Flyway "Migration checksum mismatch for migration version 21" (or another V21 complaint) on a **dev** database | Three different files have been V21: the quiz module (now `V23`, renamed in `edf4dc7`), Google sign-in (now `V24`) and forgot-password (still V21). A database that applied one of the first two keeps it as V21. Check with `docker exec naty-db psql -U naty -d naty_training -c "select version, script from flyway_schema_history where version = '21'"`. Recreating containers keeps the data volume, so reset it explicitly: `docker compose down`, `docker volume rm naty-training_db-data`, `docker compose up --build`. Production (`master`) never applied a V21, so it is unaffected. |
 | Changed a secret in `.env.prod`, no effect | Recreate containers: `dcp up -d` (rebuild frontend if a build-arg changed). |
 
 ---

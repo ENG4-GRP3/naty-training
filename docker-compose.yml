@@ -14,10 +14,16 @@ services:
     environment:
       - NODE_ENV=development
       - DOCKER_ENV=true
+      - PUBLIC_GOOGLE_CLIENT_ID=264250410189-250memd4sbc2s9qe3b6pt715tobk5gj6.apps.googleusercontent.com
       - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:8080,http://localhost:5005
       - EDITOR=echo
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true
+      # Required by the @auth/qwik plugin (src/routes/plugin@auth.ts), which runs on
+      # every SSR request and fails with MissingSecret without it. Dev-only value;
+      # production sets its own in .env.prod.
+      - AUTH_SECRET=${AUTH_SECRET:-naty-dev-only-auth-secret-not-for-production}
+      - AUTH_TRUST_HOST=true
     command: npm run start
     networks:
       - naty-network
@@ -37,7 +43,12 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/naty_training
       - SPRING_DATASOURCE_USERNAME=naty
       - SPRING_DATASOURCE_PASSWORD=admin
-      - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:5005,http://localhost:8081
+      - GOOGLE_CLIENT_ID=855329340421-qk543uvvess1aiemrtvgdmu1krjismi6.apps.googleusercontent.com
+      - MAIL_USERNAME=6caadb06773731
+      - MAIL_PASSWORD=1012f640565e67
+      # Demo companies, people and tasks (V26). Read once, when V26 is applied.
+      - DEMO_DATA=${DEMO_DATA:-true}
+      - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:5005,http://localhost:8081,http://localhost:*
     depends_on:
       db:
         condition: service_healthy
@@ -50,6 +61,7 @@ services:
       dockerfile: Dockerfile
       args:
         API_BASE_URL: ${MOBILE_API_BASE_URL:-http://localhost:8080}
+        GOOGLE_SERVER_CLIENT_ID: 855329340421-qk543uvvess1aiemrtvgdmu1krjismi6.apps.googleusercontent.com
     container_name: naty-mobile
     ports:
       - "8081:80"

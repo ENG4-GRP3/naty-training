@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
 import '../../../domain/models/user_role.dart';
+import '../../../routing/routes.dart';
 import '../../core/error_message.dart';
 import '../../core/themes/dashboard_theme.dart';
 import '../../tasks/view_model/task_list_view_model.dart';
@@ -42,7 +43,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // Record distingue "escolheu Todos" (value null) de "fechou a folha" (null)
     final result = await showModalBottomSheet<({String? value})>(
       context: context,
-      backgroundColor: DashboardColors.surface,
+      backgroundColor: DashboardColors.of(context).surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -93,10 +94,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Dashboard'),
-        leading: const Icon(
+        leading: Icon(
           Icons.dashboard_customize_outlined,
-          color: DashboardColors.textSecondary,
+          color: DashboardColors.of(context).textSecondary,
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Empresas',
+            onPressed: () => Navigator.of(context).pushNamed(Routes.business),
+            icon: const Icon(Icons.business_rounded),
+          ),
+          // The audit timeline, as the web Dashboard shows it
+          IconButton(
+            tooltip: 'Histórico',
+            onPressed: () => Navigator.of(context).pushNamed(Routes.history),
+            icon: const Icon(Icons.history_rounded),
+          ),
+        ],
       ),
       body: summary.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -113,8 +127,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final name = summary.userName ?? '';
 
     return RefreshIndicator(
-      color: DashboardColors.primary,
-      backgroundColor: DashboardColors.surfaceHigh,
+      color: DashboardColors.of(context).primary,
+      backgroundColor: DashboardColors.of(context).surfaceHigh,
       onRefresh: _reload,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -167,9 +181,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
                             hintText: 'Buscar',
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.search_rounded,
-                              color: DashboardColors.textSecondary,
+                              color: DashboardColors.of(context).textSecondary,
                             ),
                             suffixIcon: filters.query.isEmpty
                                 ? null
@@ -187,7 +201,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       Badge(
                         isLabelVisible: filters.department != null,
                         smallSize: 9,
-                        backgroundColor: DashboardColors.secondary,
+                        backgroundColor: DashboardColors.of(context).secondary,
                         child: IconButton.filledTonal(
                           tooltip: 'Filtrar por departamento',
                           onPressed: () =>
@@ -263,10 +277,10 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(32),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.inbox_outlined,
             size: 48,
-            color: DashboardColors.textSecondary,
+            color: DashboardColors.of(context).textSecondary,
           ),
           const SizedBox(height: 12),
           Text(
@@ -274,7 +288,7 @@ class _EmptyState extends StatelessWidget {
                 ? 'Nenhum treinamento corresponde aos filtros.'
                 : 'Ainda não há treinamentos. Toque em Novo para criar o primeiro.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: DashboardColors.textSecondary),
+            style: TextStyle(color: DashboardColors.of(context).textSecondary),
           ),
           if (filtering) ...[
             const SizedBox(height: 12),
@@ -300,16 +314,18 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_rounded,
               size: 48,
-              color: DashboardColors.textSecondary,
+              color: DashboardColors.of(context).textSecondary,
             ),
             const SizedBox(height: 12),
             Text(
               errorMessageFor(error),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: DashboardColors.textSecondary),
+              style: TextStyle(
+                color: DashboardColors.of(context).textSecondary,
+              ),
             ),
             const SizedBox(height: 16),
             FilledButton(

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../domain/models/app_exception.dart';
@@ -60,7 +62,17 @@ const genericApiMessage = 'Não foi possível concluir a operação.';
 
 /// The `message` of the backend's `GlobalErrorMessage`, when the body is one.
 /// Those messages are written for end users (pt-BR), so they can be shown.
-String? _serverMessage(DioException e) => switch (e.response?.data) {
+String? _serverMessage(DioException e) => switch (_decoded(e.response?.data)) {
   {'message': final String message} when message.isNotEmpty => message,
   _ => null,
 };
+
+/// A call that asks for bytes gets its error as bytes too, undecoded.
+Object? _decoded(Object? body) {
+  if (body is! List<int>) return body;
+  try {
+    return jsonDecode(utf8.decode(body));
+  } on FormatException {
+    return null;
+  }
+}

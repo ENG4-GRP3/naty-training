@@ -1,9 +1,13 @@
 package com.naty.training.services;
 
 import com.naty.training.exception.BusinessException;
+import com.naty.training.exception.ConflictException;
 import com.naty.training.exception.DepartmentNotFoundException;
+import com.naty.training.exception.ForbiddenException;
 import com.naty.training.models.Department;
+import com.naty.training.models.Task;
 import com.naty.training.repository.DepartmentRepository;
+import com.naty.training.repository.TaskRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -25,6 +29,12 @@ public class DepartmentServiceTest {
 
     @Mock
     private DepartmentRepository repository;
+
+    @Mock
+    private TaskRepository taskRepository;
+
+    @Mock
+    private CurrentUserService currentUser;
 
     @Autowired
     @InjectMocks
@@ -177,6 +187,8 @@ public class DepartmentServiceTest {
         doNothing().when(repository).delete(any(Department.class));
 
         service.deleteRow(testUuid);
+
+        verify(repository).delete(testDepartment);
     }
 
     @Test
@@ -187,6 +199,150 @@ public class DepartmentServiceTest {
         assertThrows(DepartmentNotFoundException.class, () -> {
             service.deleteRow(nonExistentId);
         });
+    }
+
+    @Test
+    public void onlyAnAdminWrites() {
+        when(currentUser.requireAdmin()).thenThrow(new ForbiddenException("não"));
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+
+        assertThrows(ForbiddenException.class, () -> service.createRow(named("Suporte")));
+        assertThrows(ForbiddenException.class, () -> service.updateRow(testUuid, named("Suporte")));
+        assertThrows(ForbiddenException.class, () -> service.deleteRow(testUuid));
+
+        verify(repository, never()).save(any());
+        verify(repository, never()).delete(any());
+    }
+
+    @Test
+    public void anyoneReads() {
+        when(currentUser.requireAdmin()).thenThrow(new ForbiddenException("não"));
+        when(repository.findAll()).thenReturn(List.of(testDepartment));
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+
+        assertEquals(1, service.findAll().size());
+        assertEquals(testDepartment, service.findById(testUuid));
+    }
+
+    @Test
+    public void createTrimsTheNameAndIgnoresAnIdInTheRequest() {
+        when(repository.save(any(Department.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        Department request = named("  Suporte N2 ");
+        request.setId(testUuid);
+
+        Department created = service.createRow(request);
+
+        assertEquals("Suporte N2", created.getName());
+        // With the id, save() would overwrite that queue
+        assertNull(created.getId());
+    }
+
+    @Test
+    public void refusesNamesTheTagsCannotHold() {
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+
+        for (String name : List.of("", "   ", "Suporte,Analista", "x".repeat(101))) {
+            assertThrows(BusinessException.class, () -> service.createRow(named(name)), name);
+            assertThrows(BusinessException.class, () -> service.updateRow(testUuid, named(name)), name);
+        }
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    public void refusesAnotherQueuesName() {
+        when(repository.existsByNameIgnoreCase("suporte")).thenReturn(true);
+        when(repository.existsByNameIgnoreCaseAndIdNot("suporte", testUuid)).thenReturn(true);
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+
+        ConflictException refused = assertThrows(ConflictException.class,
+                () -> service.createRow(named("suporte")));
+        assertEquals("Já existe uma fila com o nome suporte", refused.getMessage());
+        assertThrows(ConflictException.class, () -> service.updateRow(testUuid, named("suporte")));
+
+        assertEquals("Test Department", testDepartment.getName());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    public void renamingCarriesTheNewNameToTheTasksTaggedWithIt() {
+        testDepartment.setName("Suporte");
+        Task tagged = taskTagged("Analista,Suporte");
+        Task similar = taskTagged("Suporte N2");
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+        when(repository.save(any(Department.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(taskRepository.findByDepartmentContainingIgnoreCase("Suporte"))
+                .thenReturn(List.of(tagged, similar));
+
+        Department renamed = service.updateRow(testUuid, named("Atendimento"));
+
+        assertEquals("Atendimento", renamed.getName());
+        assertEquals("Analista,Atendimento", tagged.getDepartment());
+        verify(taskRepository).save(tagged);
+        // Its tag only contains the old name
+        assertEquals("Suporte N2", similar.getDepartment());
+        verify(taskRepository, never()).save(similar);
+    }
+
+    @Test
+    public void aRenameThatWouldNotFitATaskChangesNothing() {
+        testDepartment.setName("S");
+        Task full = taskTagged("S," + "x".repeat(250));
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+        when(taskRepository.findByDepartmentContainingIgnoreCase("S")).thenReturn(List.of(full));
+
+        assertThrows(BusinessException.class, () -> service.updateRow(testUuid, named("Atendimento")));
+
+        assertEquals("S", testDepartment.getName());
+        verify(taskRepository, never()).save(any());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    public void savingTheSameNameTouchesNoTask() {
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+        when(repository.save(any(Department.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.updateRow(testUuid, named("Test Department"));
+
+        verifyNoInteractions(taskRepository);
+    }
+
+    @Test
+    public void renamesWholeTagsInAnyCaseAndKeepsOneOfEach() {
+        assertEquals("N1", DepartmentService.withTagRenamed("Suporte", "Suporte", "N1"));
+        assertEquals("N1,Analista", DepartmentService.withTagRenamed("suporte, Analista", "Suporte", "N1"));
+        assertEquals("N1", DepartmentService.withTagRenamed("Suporte,N1", "Suporte", "N1"));
+        assertEquals("SUPORTE", DepartmentService.withTagRenamed("Suporte", "Suporte", "SUPORTE"));
+        assertEquals("Suporte N2, X", DepartmentService.withTagRenamed("Suporte N2, X", "Suporte", "N1"));
+    }
+
+    @Test
+    public void aQueueWithTasksAssignedIsNotDeleted() {
+        testDepartment.setName("Suporte");
+        when(repository.findById(testUuid)).thenReturn(Optional.of(testDepartment));
+        when(taskRepository.countByAssigneeDepartmentId(testUuid)).thenReturn(1L, 3L);
+
+        ConflictException one = assertThrows(ConflictException.class, () -> service.deleteRow(testUuid));
+        assertEquals("A fila Suporte tem 1 tarefa atribuída a ela. Mude a atribuição antes de excluir a fila.",
+                one.getMessage());
+        ConflictException many = assertThrows(ConflictException.class, () -> service.deleteRow(testUuid));
+        assertTrue(many.getMessage().contains("3 tarefas atribuídas"));
+
+        verify(repository, never()).delete(any());
+    }
+
+    private static Department named(String name) {
+        Department department = new Department();
+        department.setName(name);
+        return department;
+    }
+
+    private static Task taskTagged(String department) {
+        Task task = new Task();
+        task.setId(UUID.randomUUID());
+        task.setName("Treinar caixa");
+        task.setDepartment(department);
+        return task;
     }
 
 }

@@ -4,9 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:training/app.dart';
 import 'package:training/config/providers.dart';
 import 'package:training/data/repositories/lookup/lookup_repository.dart';
+import 'package:training/data/repositories/settings/settings_repository.dart';
+import 'package:training/domain/models/theme_preference.dart';
 import 'package:training/routing/app_router.dart';
 import 'package:training/routing/routes.dart';
+import 'package:training/ui/core/themes/dashboard_theme.dart';
+import 'package:training/ui/core/themes/login_colors.dart';
 import 'package:training/ui/core/ui/app_navigation_bar.dart';
+import 'package:training/ui/dashboard/widgets/dashboard_screen.dart';
 import 'package:training/ui/login/widgets/login_screen.dart';
 import 'package:training/ui/shell/widgets/app_shell.dart';
 
@@ -14,8 +19,12 @@ import 'support/fakes.dart';
 
 void main() {
   late FakeAuthRepository authRepository;
+  late SettingsRepositoryMemory settings;
 
-  setUp(() => authRepository = FakeAuthRepository());
+  setUp(() {
+    authRepository = FakeAuthRepository();
+    settings = SettingsRepositoryMemory();
+  });
   tearDown(() => authRepository.dispose());
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -23,11 +32,17 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
+          settingsRepositoryProvider.overrideWithValue(settings),
           taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
           meRepositoryProvider.overrideWithValue(FakeMeRepository()),
           lookupRepositoryProvider.overrideWithValue(
             LookupRepositoryMock(latency: Duration.zero),
           ),
+          assignmentRepositoryProvider.overrideWithValue(
+            FakeAssignmentRepository(),
+          ),
+          personRepositoryProvider.overrideWithValue(FakePersonRepository()),
+          historyRepositoryProvider.overrideWithValue(FakeHistoryRepository()),
         ],
         child: const NatyTrainingApp(),
       ),
@@ -86,6 +101,36 @@ void main() {
     expect(find.byType(AppShell), findsNothing);
     expect(authRepository.currentSession, isNull);
   });
+
+  testWidgets('opens on the theme saved by the last launch', (tester) async {
+    settings.themePreference = ThemePreference.dark;
+    await pumpApp(tester);
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+  });
+
+  for (final (preference, login, dashboard) in [
+    (ThemePreference.light, LoginColors.light, DashboardColors.light),
+    (ThemePreference.dark, LoginColors.dark, DashboardColors.dark),
+  ]) {
+    testWidgets('login and Dashboard follow the ${preference.name} theme', (
+      tester,
+    ) async {
+      settings.themePreference = preference;
+      await pumpApp(tester);
+
+      Color background() =>
+          tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor!;
+      expect(background(), login.background);
+
+      await signIn(tester);
+      final dashboardTheme = Theme.of(
+        tester.element(find.byType(DashboardScreen)),
+      );
+      expect(dashboardTheme.scaffoldBackgroundColor, dashboard.background);
+    });
+  }
 
   testWidgets('an unknown route lands on the fallback screen', (tester) async {
     await pumpApp(tester);

@@ -57,8 +57,8 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
                       Text(
                         errorMessageFor(error),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: DashboardColors.textSecondary,
+                        style: TextStyle(
+                          color: DashboardColors.of(context).textSecondary,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -72,15 +72,17 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
               ),
               data: (list) {
                 if (list.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
                       'Nenhum treinamento encontrado.',
-                      style: TextStyle(color: DashboardColors.textSecondary),
+                      style: TextStyle(
+                        color: DashboardColors.of(context).textSecondary,
+                      ),
                     ),
                   );
                 }
                 return RefreshIndicator(
-                  color: DashboardColors.primary,
+                  color: DashboardColors.of(context).primary,
                   onRefresh: _reload,
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),

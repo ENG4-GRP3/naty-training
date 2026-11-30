@@ -16,7 +16,7 @@ class TrainingCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return Material(
-      color: DashboardColors.surfaceHigh,
+      color: DashboardColors.of(context).surfaceHigh,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -77,7 +77,7 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = status.color;
+    final color = status.colorIn(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
@@ -107,14 +107,14 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: DashboardColors.textSecondary),
+        Icon(icon, size: 16, color: DashboardColors.of(context).textSecondary),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: DashboardColors.textSecondary,
+            style: TextStyle(
+              color: DashboardColors.of(context).textSecondary,
               fontSize: 13,
             ),
           ),
@@ -135,11 +135,16 @@ class _DepartmentChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: DashboardColors.primary.withAlpha(140)),
+        border: Border.all(
+          color: DashboardColors.of(context).primary.withAlpha(140),
+        ),
       ),
       child: Text(
         label,
-        style: const TextStyle(color: DashboardColors.primary, fontSize: 11.5),
+        style: TextStyle(
+          color: DashboardColors.of(context).primary,
+          fontSize: 11.5,
+        ),
       ),
     );
   }

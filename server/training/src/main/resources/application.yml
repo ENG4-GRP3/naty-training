@@ -14,6 +14,28 @@ spring:
         envers:
           # Keep the last entity snapshot on DELETE so the timeline can show "task X was deleted" with full data.
           store_data_at_delete: true
+
+  flyway:
+    placeholders:
+      # V26 adds demo companies, people and tasks only when this is "true". Its accounts
+      # share a published password, so keep it off wherever the data is real.
+      demo-data: ${DEMO_DATA:false}
+
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        properties:
+          mail:
+            smtp:
+              auth: true
+              starttls:
+                enable: true
+
+
 security:
   jwt:
     token:
@@ -23,5 +45,15 @@ security:
       expire-length: 3600000
       # Refresh token outlives the access token so the SPA can silently renew (24h).
       refresh-expire-length: 86400000
+  oauth2:
+    client:
+      registration:
+        google:
+          client-id: ${GOOGLE_CLIENT_ID:}
+app:
+  # The zone the timeline's times and days are told in. The containers run in UTC, and
+  # both clients show the times as they come.
+  time-zone: ${APP_TIME_ZONE:America/Sao_Paulo}
+
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../themes/task_colors.dart';
 import 'inset_surface.dart';
 
-/// Superfície branca dos botões do Figma: sombra projetada + sombra interna.
+/// Superfície dos botões do Figma: sombra projetada + sombra interna.
 class RaisedSurface extends StatelessWidget {
   const RaisedSurface({
     required this.child,
@@ -34,7 +34,7 @@ class RaisedSurface extends StatelessWidget {
         ],
       ),
       child: InsetSurface(
-        color: Colors.white,
+        color: TaskColors.of(context).raised,
         borderRadius: borderRadius,
         shadowColor: innerShadowColor,
         child: child,

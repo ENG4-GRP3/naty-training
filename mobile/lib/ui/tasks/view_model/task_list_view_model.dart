@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/providers.dart';
 import '../../../data/repositories/task/task_repository.dart';
 import '../../../domain/models/app_exception.dart';
+import '../../../domain/models/assignment.dart';
+import '../../../domain/models/quiz.dart';
 import '../../../domain/models/task.dart';
 import '../../../utils/result.dart';
 
@@ -67,12 +69,37 @@ class TaskListViewModel extends AsyncNotifier<List<Task>> {
     (task) => _repository.setStatus(task, status, completeAt: completeAt),
   );
 
-  /// Saves the task form over an existing task.
-  Future<Result<Task>> edit(String taskId, TaskDraft draft) => _change(
-    taskId,
-    draft.applyTo,
-    (task) => _repository.update(draft.applyTo(task)),
-  );
+  /// Saves the task form over an existing task: its fields first, then who it
+  /// is assigned to and its quiz, when the form changed them. The three are
+  /// separate requests, sent one after another; the first failure stops the
+  /// rest and is what comes back.
+  Future<Result<Task>> edit(String taskId, TaskDraft draft) async {
+    final before = _find(taskId);
+    var result = await _change(
+      taskId,
+      draft.applyTo,
+      (task) => _repository.update(draft.applyTo(task)),
+    );
+    if (result.isError || before == null) return result;
+
+    if (draft.changesAssigneeOf(before)) {
+      result = await assign(taskId, draft.assignee);
+      if (result.isError) return result;
+    }
+    if (draft.quiz case final quiz?) {
+      result = await saveQuiz(taskId, quiz);
+    }
+    return result;
+  }
+
+  /// Assigns the task to a person or a queue, or unassigns it. The server
+  /// works out who that reaches, so this waits for its answer.
+  Future<Result<Task>> assign(String taskId, TaskAssignee? assignee) =>
+      _send(taskId, (_) => _repository.assign(taskId, assignee));
+
+  /// Replaces the task's quiz; an empty one removes it.
+  Future<Result<Task>> saveQuiz(String taskId, QuizDraft quiz) =>
+      _send(taskId, (task) => _repository.saveQuiz(task, quiz));
 
   /// Creating needs the id the server assigns, so it is not optimistic.
   Future<Result<Task>> create(TaskDraft draft) async {
@@ -127,6 +154,27 @@ class TaskListViewModel extends AsyncNotifier<List<Task>> {
       case Ok():
         // A newer change is still on its way and will bring the final state
         break;
+    }
+    return result;
+  }
+
+  /// Sends a write that is not optimistic, after any pending write to the
+  /// same task, and keeps the task the server returns unless a newer change
+  /// was made meanwhile. [request] gets the task as it is when its turn comes.
+  Future<Result<Task>> _send(
+    String taskId,
+    Future<Result<Task>> Function(Task task) request,
+  ) async {
+    if (_find(taskId) == null) return Result.error(_notFound);
+    final revision = _revisions[taskId] = (_revisions[taskId] ?? 0) + 1;
+
+    final result = await _serial(taskId, () {
+      final current = _find(taskId);
+      if (current == null) return Future.value(Result<Task>.error(_notFound));
+      return request(current);
+    });
+    if (result case Ok(:final value) when _revisions[taskId] == revision) {
+      _replace(value);
     }
     return result;
   }
