@@ -13,6 +13,9 @@ import '../data/repositories/business/business_repository_mock.dart';
 import '../data/repositories/business/business_repository_remote.dart';
 import '../data/repositories/auth/auth_repository_mock.dart';
 import '../data/repositories/auth/auth_repository_remote.dart';
+import '../data/repositories/department/department_repository.dart';
+import '../data/repositories/department/department_repository_mock.dart';
+import '../data/repositories/department/department_repository_remote.dart';
 import '../data/repositories/history/history_repository.dart';
 import '../data/repositories/history/history_repository_mock.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
@@ -27,6 +30,7 @@ import '../data/repositories/task/task_repository_remote.dart';
 import '../data/services/api/assignment_api_service.dart';
 import '../data/services/api/auth_api_service.dart';
 import '../data/services/api/business_api_service.dart';
+import '../data/services/api/department_api_service.dart';
 import '../data/services/api/forgot_password_api_service.dart';
 import '../data/services/api/history_api_service.dart';
 import '../data/services/api/lookup_api_service.dart';
@@ -135,6 +139,9 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<BusinessApiService>(
       () => BusinessApiService(getIt<Dio>(instanceName: authenticatedClient)),
     )
+    ..registerLazySingleton<DepartmentApiService>(
+      () => DepartmentApiService(getIt<Dio>(instanceName: authenticatedClient)),
+    )
     ..registerLazySingleton<MeRepository>(
       () => AppConfig.useMocks
           ? MeRepositoryMock(sessionStore: getIt<SessionStore>())
@@ -169,6 +176,11 @@ Future<void> configureDependencies() async {
       () => AppConfig.useMocks
           ? BusinessRepositoryMock()
           : BusinessRepositoryRemote(api: getIt<BusinessApiService>()),
+    )
+    ..registerLazySingleton<DepartmentRepository>(
+      () => AppConfig.useMocks
+          ? DepartmentRepositoryMock()
+          : DepartmentRepositoryRemote(api: getIt<DepartmentApiService>()),
     );
 
   await getIt.allReady();

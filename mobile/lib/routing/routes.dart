@@ -30,6 +30,9 @@ abstract final class Routes {
   /// The companies (Empresas), opened from the Dashboard; Back returns to it.
   static const String business = '/business';
 
+  /// The queues (Filas), opened from Usuários by an admin; Back returns to it.
+  static const String departments = '/departments';
+
   // Planned, as the features land:
   // static const String board = '/board';
   // static const String taskDetail = '/task';

@@ -35,7 +35,7 @@ Enforce strict visibility and interaction rules based on these roles:
 - **Architecture:** Initial page loads are rendered by Qwik SSR. The Spring backend is REST-only (there is no Thymeleaf). Card movements (drag-and-drop) MUST trigger asynchronous REST API calls to update the database silently without reloading the page. Ensure optimistic UI updates are handled gracefully in both clients: the web board, and mobile's `taskListProvider`, which rolls back on failure.
 - `PUT /task/{id}` replaces the whole task. Always send the full object, and send writes to the same task one after another, never in parallel. A task's assignee and quiz are **not** part of that object: `PUT` leaves them alone, so the existing full-object writes can't wipe them (see section 7).
 - **Task wire format (shared contract).** Steps travel as `"1::name|0::name"` in `task.step`, and queues as `"Suporte,Analista"` in `task.department`. Three implementations must change together:
-  `frontend/src/components/task-modal/task-modal.tsx`, `mobile/lib/data/services/api/model/task_wire_format.dart`, and `server/.../services/AuditService.java`, which parses the step string to label timeline events.
+  `frontend/src/components/task-modal/task-modal.tsx`, `mobile/lib/data/services/api/model/task_wire_format.dart`, and `server/.../services/AuditService.java`, which parses the step string to label timeline events. `DepartmentService` also reads and rewrites the queue string, when a queue is renamed.
 
 ### 3. Audit Trail (History Board)
 - **Requirement:** Every action (card moved, user trained, message sent) must be recorded to generate a "Timeline of Deployment."
@@ -76,7 +76,10 @@ There are two user tables, and the class names are easy to mix up:
 
 ### 7. Quizzes and Assignments
 Tables from `V23__create_quiz_and_assignments.sql` (plus `task.quiz_video_url` from `V25`). Services: `AssignmentService` and `QuizService`.
-- **Queues.** People belong to queues (`department`) through `person_department`. Admins set them with `departmentIds` on `/person` from the web Usuários form.
+- **Queues.** People belong to queues (`department`) through `person_department`. Admins set them with `departmentIds` on `/person` from either client's Usuários form.
+  - `/department` (`DepartmentService`): anyone signed in reads; only an ADMIN creates, renames or deletes. Names are unique in any case, at most 100 characters, and have no comma, which would split the tags.
+  - Renaming rewrites the old name in every task's tags (`task.department`), in one transaction and through the entities, so each changed task gets a timeline event. `assignee_name` is left alone.
+  - Deleting is a 409 while any task is assigned to the queue, whatever its status. Otherwise its members leave it, and tasks tagged with it keep the tag.
 - **Assignee.** A task is assigned to nobody, one person (`USER`), or a queue (`QUEUE`). This is stored on `task` (`assignee_type`, `id_assignee_person`, `id_assignee_department`, plus `assignee_name` so the timeline keeps the name).
 - **Progress rows.** Each person a task reaches gets one `task_assignment` row: `pendente` → `em andamento` → `concluido`, with `attempts` and `best_score`. The rows follow the assignee:
   - Reassigning, or someone joining or leaving a queue (auto-sync), adds and removes rows.
@@ -103,6 +106,7 @@ Tables from `V23__create_quiz_and_assignments.sql` (plus `task.quiz_video_url` f
   - `TaskResponse` carries `assignee`, `quizQuestionCount` and `progress`.
 - **Clients:**
   - Admins author quizzes, assign tasks and watch progress on mobile (task form, board card, progress sheet).
+  - Admins manage the queues themselves on mobile: the Filas screen, opened from Usuários.
   - A mobile USER's Tarefas tab is Minhas Tarefas, which opens the quiz.
   - Both clients set roles and queues on their Usuários screens (admins only), and both show quiz events on the timeline. The web shows them on the Dashboard; mobile shows them on the Histórico screen, opened from the Dashboard. A web interface for USERs is deferred.
 
@@ -125,12 +129,13 @@ CI (`.github/workflows/ci.yml`) runs on PRs to `develop`/`master`. Run the same 
 Commits follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `style:`).
 
 ## Known Gaps (update this list when one is fixed)
-- **Server-side RBAC is still partial.** Role checks cover the quiz and assignment endpoints, roles and queues on `/person`, and the timeline. Everything else only requires a valid token. That includes task CRUD, `/business`, `/department` and the rest of `/person`.
+- **Server-side RBAC is still partial.** Role checks cover the quiz and assignment endpoints, roles and queues on `/person`, writes to `/department`, and the timeline. Everything else only requires a valid token. That includes task CRUD, `/business` and the rest of `/person`.
   - `GET /task` is not scoped, so a USER still sees every task on the mobile Dashboard and Treinamentos tabs.
   - SUPERVISOR scoping by department is not implemented; supervisors see everything.
 - **`task.responsible` is still free text.** Tasks reach people through their assignee, but the mobile "Meus" filters still compare `responsible` with the signed-in name.
-- **Only `Task` and `QuizAttempt` are audited.** Steps, messages, person changes and `task_assignment` rows are not on the timeline. That includes the rows queue auto-sync adds.
-- **No optimistic locking on `Task`.** A stale full-object `PUT` from an open board can overwrite a status that a quiz pass just set.
+- **The web can't manage queues.** Its task form offers a hard-coded list (`DEFAULT_FILAS`) rather than `GET /department`, so it misses new queues and still offers renamed or deleted ones. "Cadastro de FILAS" there only tags the task; it creates no queue.
+- **Only `Task` and `QuizAttempt` are audited.** Steps, messages, person changes, queues and `task_assignment` rows are not on the timeline. That includes the rows queue auto-sync adds. A queue rename shows only through the tasks it changes.
+- **No optimistic locking on `Task`.** A stale full-object `PUT` from an open board can overwrite a status that a quiz pass just set, or bring back a queue's old name.
 - **No web interface for the USER role.** Quiz answering is mobile-only for now.
 - **The audit report PDF can't be exported from the web**, and who exported it is not recorded. If one save changes several fields, the timeline and the report name only the first.
 - **Watching the quiz video is neither enforced nor recorded.** The player can be skipped, and nothing proves the video was seen. The player has no fullscreen mode yet (that needs `YoutubePlayerScaffold` around the whole quiz page). It is embedded on Android, iOS, macOS and web; Windows/Linux desktop builds only link out to YouTube, since `webview_flutter` has no implementation there.

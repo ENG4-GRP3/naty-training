@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/providers.dart';
 import '../../../domain/models/person.dart';
 import '../../../domain/models/user_role.dart';
+import '../../../routing/routes.dart';
 import '../../core/error_message.dart';
 import '../../core/themes/profile_colors.dart';
 import '../../core/themes/task_colors.dart';
@@ -40,7 +41,8 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     final everyone = ref.watch(usersProvider);
     final visible = ref.watch(visibleUsersProvider);
     final filter = ref.watch(usersFilterProvider);
-    final canManage = ref.watch(currentRoleProvider) != UserRole.user;
+    final role = ref.watch(currentRoleProvider);
+    final canManage = role != UserRole.user;
     final people = everyone.value ?? const <Person>[];
     final active = people.where((p) => p.active).length;
 
@@ -51,13 +53,31 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: Text(
-                'Usuários',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: ProfileColors.of(context).heading,
-                ),
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Usuários',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: ProfileColors.of(context).heading,
+                          ),
+                    ),
+                  ),
+                  // Only an admin manages queues, as they alone hand them out
+                  if (role == UserRole.admin)
+                    TextButton.icon(
+                      onPressed: () =>
+                          Navigator.of(context).pushNamed(Routes.departments),
+                      style: TextButton.styleFrom(foregroundColor: _primary),
+                      icon: const Icon(Icons.groups_outlined),
+                      label: const Text('Filas'),
+                    ),
+                ],
               ),
             ),
             Padding(

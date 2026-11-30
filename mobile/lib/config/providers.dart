@@ -4,6 +4,7 @@ import '../data/repositories/assignment/assignment_repository.dart';
 import '../data/repositories/auth/auth_repository.dart';
 import '../data/repositories/auth/forgot_password_repository.dart';
 import '../data/repositories/business/business_repository.dart';
+import '../data/repositories/department/department_repository.dart';
 import '../data/repositories/history/history_repository.dart';
 import '../data/repositories/person/person_repository.dart';
 import '../data/repositories/lookup/lookup_repository.dart';
@@ -68,6 +69,10 @@ final historyRepositoryProvider = Provider<HistoryRepository>(
 
 final businessRepositoryProvider = Provider<BusinessRepository>(
   (ref) => getIt<BusinessRepository>(),
+);
+
+final departmentRepositoryProvider = Provider<DepartmentRepository>(
+  (ref) => getIt<DepartmentRepository>(),
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(

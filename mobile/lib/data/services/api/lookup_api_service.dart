@@ -7,6 +7,7 @@ part 'lookup_api_service.g.dart';
 
 /// Reads the companies (`BusinessController`), queues
 /// (`DepartmentController`) and people (`UserController`) that tasks point at.
+/// Writing to them is each feature's own API service.
 @RestApi()
 abstract class LookupApiService {
   factory LookupApiService(Dio dio, {String? baseUrl}) = _LookupApiService;

@@ -3,8 +3,8 @@
 Flutter client for the NatyTraining platform, talking to the same Spring Boot
 API as the Qwik frontend. Every screen reads and writes the API: Sign-in,
 Dashboard, Histórico (the timeline), Treinamentos, Tarefas (the Kanban board,
-or Minhas Tarefas and the quiz for a USER), Canceladas, Usuários, Perfil and
-Alterar Senha.
+or Minhas Tarefas and the quiz for a USER), Canceladas, Usuários, Filas, Perfil
+and Alterar Senha.
 
 - Package name: `training` — imports read `package:training/...`
 - Application id / bundle id: `com.naty.training`
@@ -320,6 +320,25 @@ situation counters, which double as filters.
 - **Side effects.** Saving reloads `peopleProvider` (the task form's assignee
   list). When queues changed, it also reloads the task list, because the server
   re-syncs who those queues' tasks reach.
+
+## Queues
+
+[`DepartmentsScreen`](lib/ui/department/widgets/departments_screen.dart) (Filas)
+opens from Usuários, for admins. It creates, renames (tap the row) and deletes
+(the bin) queues over `/department`. Who is in a queue is set on each person, in
+Usuários.
+
+- **Two providers.** `departmentListProvider` is this screen's list and holds its
+  commands. `departmentsProvider` is the read-only list the task and user forms
+  pick from; every command reloads it.
+- **Side effects.** Renaming or deleting also reloads people and tasks, because
+  the server changes the tags of tasks and the members of queues.
+- **Usage.** Each row shows its members and assigned tasks
+  (`departmentUsageProvider`), counted from the lists already loaded. The server
+  refuses to delete a queue with tasks assigned, and the row comes back with its
+  message.
+- **Validation.** `Department.nameProblem` repeats the server's rules. Only the
+  server knows whether a name is taken.
 
 ## History
 

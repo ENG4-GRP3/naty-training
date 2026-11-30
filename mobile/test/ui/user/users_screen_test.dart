@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:training/config/providers.dart';
 import 'package:training/data/repositories/lookup/lookup_repository.dart';
 import 'package:training/domain/models/user_role.dart';
+import 'package:training/ui/user/widgets/user_form_sheet.dart';
 import 'package:training/ui/user/widgets/users_screen.dart';
 
 import '../../support/fakes.dart';
@@ -60,7 +61,13 @@ void main() {
     await tester.tap(find.text('Novo'));
     await tester.pumpAndSettle();
     expect(find.text('Perfil'), findsOneWidget);
-    expect(find.text('Filas'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(UserFormSheet),
+        matching: find.text('Filas'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Maria');
     await tester.enterText(find.widgetWithText(TextField, 'Senha'), 'segredo1');

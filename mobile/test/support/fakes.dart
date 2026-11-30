@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:training/data/repositories/assignment/assignment_repository.dart';
 import 'package:training/data/repositories/assignment/assignment_repository_mock.dart';
 import 'package:training/data/repositories/auth/auth_repository.dart';
+import 'package:training/data/repositories/department/department_repository.dart';
+import 'package:training/data/repositories/department/department_repository_mock.dart';
 import 'package:training/data/repositories/history/history_repository.dart';
 import 'package:training/data/repositories/history/history_repository_mock.dart';
 import 'package:training/data/repositories/person/person_repository.dart';
@@ -15,7 +17,7 @@ import 'package:training/data/repositories/task/task_repository_mock.dart';
 import 'package:training/domain/models/app_exception.dart';
 import 'package:training/domain/models/assignment.dart';
 import 'package:training/domain/models/audit_event.dart';
-import 'package:training/domain/models/person.dart';
+import 'package:training/domain/models/lookups.dart';
 import 'package:training/domain/models/profile.dart';
 import 'package:training/domain/models/quiz.dart';
 import 'package:training/domain/models/session.dart';
@@ -264,6 +266,54 @@ class FakePersonRepository implements PersonRepository {
   Future<Result<Person>> update(String id, PersonDraft draft) {
     drafts.add((id: id, draft: draft));
     return _write(() => _store.update(id, draft));
+  }
+
+  @override
+  Future<Result<void>> delete(String id) {
+    deleted.add(id);
+    return _write(() => _store.delete(id));
+  }
+}
+
+/// [DepartmentRepository] over the [mockDepartments] whose writes the test
+/// controls: hold them with [gate], fail them with [failure].
+class FakeDepartmentRepository implements DepartmentRepository {
+  FakeDepartmentRepository({List<Department>? seed})
+    : _store = DepartmentRepositoryMock(latency: Duration.zero, seed: seed);
+
+  final DepartmentRepositoryMock _store;
+
+  Completer<void>? gate;
+  AppException? failure;
+
+  /// When set, loading the list fails with this instead.
+  AppException? loadFailure;
+
+  /// Every name saved, with the id it was saved over (null for a new queue).
+  final List<({String? id, String name})> saves = [];
+  final List<String> deleted = [];
+
+  @override
+  Future<Result<List<Department>>> getDepartments() async => loadFailure == null
+      ? _store.getDepartments()
+      : Result.error(loadFailure!);
+
+  Future<Result<T>> _write<T>(Future<Result<T>> Function() apply) async {
+    if (gate != null) await gate!.future;
+    if (failure != null) return Result.error(failure!);
+    return apply();
+  }
+
+  @override
+  Future<Result<Department>> create(String name) {
+    saves.add((id: null, name: name));
+    return _write(() => _store.create(name));
+  }
+
+  @override
+  Future<Result<Department>> rename(String id, String name) {
+    saves.add((id: id, name: name));
+    return _write(() => _store.rename(id, name));
   }
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../ui/business/widgets/business_dashboard_screen.dart';
 import '../ui/core/themes/dashboard_theme.dart';
+import '../ui/department/widgets/departments_screen.dart';
 import '../ui/history/widgets/history_screen.dart';
 import '../ui/core/ui/app_navigation_bar.dart';
 import '../ui/login/widgets/forgot_password_screen.dart';
@@ -64,6 +65,14 @@ abstract final class AppRouter {
         builder: (context) => ThemedPage(
           theme: Theme.of(context),
           child: const BusinessDashboardScreen(),
+        ),
+        settings: settings,
+      ),
+      // The palette of Usuários, which it is opened from
+      Routes.departments => MaterialPageRoute<void>(
+        builder: (context) => ThemedPage(
+          theme: Theme.of(context),
+          child: const DepartmentsScreen(),
         ),
         settings: settings,
       ),
