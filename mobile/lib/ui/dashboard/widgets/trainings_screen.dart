@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../config/providers.dart';
 import '../../core/error_message.dart';
 import '../../core/themes/dashboard_theme.dart';
 import '../../tasks/view_model/task_list_view_model.dart';
 import '../view_model/dashboard_view_model.dart';
 import 'training_card.dart';
 
-/// Aba Treinamentos: "Meus" ou "Todos".
+/// Aba Treinamentos: "Meus" ou "Todos". A USER has nothing to choose between:
+/// the server only sends them their own.
 class TrainingsScreen extends ConsumerStatefulWidget {
   const TrainingsScreen({super.key});
 
@@ -23,28 +25,30 @@ class _TrainingsScreenState extends ConsumerState<TrainingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final trainings = ref.watch(trainingsProvider(_onlyMine));
+    final canSeeAll = ref.watch(currentRoleProvider).isPrivileged;
+    final trainings = ref.watch(trainingsProvider(canSeeAll && _onlyMine));
 
     return Scaffold(
       appBar: AppBar(title: const Text('Treinamentos')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<bool>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: true, label: Text('Meus')),
-                  ButtonSegment(value: false, label: Text('Todos')),
-                ],
-                selected: {_onlyMine},
-                onSelectionChanged: (selection) =>
-                    setState(() => _onlyMine = selection.first),
+          if (canSeeAll)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+              child: SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: true, label: Text('Meus')),
+                    ButtonSegment(value: false, label: Text('Todos')),
+                  ],
+                  selected: {_onlyMine},
+                  onSelectionChanged: (selection) =>
+                      setState(() => _onlyMine = selection.first),
+                ),
               ),
             ),
-          ),
           Expanded(
             child: trainings.when(
               loading: () => const Center(child: CircularProgressIndicator()),

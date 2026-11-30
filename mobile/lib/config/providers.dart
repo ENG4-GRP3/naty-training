@@ -92,6 +92,12 @@ final sessionProvider = StreamProvider<Session?>((ref) async* {
 
 /// What the signed-in user may do, for hiding actions they cannot take.
 /// The server enforces the same rules; this only spares a 403.
-final currentRoleProvider = Provider<UserRole>(
-  (ref) => ref.watch(sessionProvider).value?.effectiveRole ?? UserRole.user,
-);
+final currentRoleProvider = Provider<UserRole>((ref) {
+  final session = ref.watch(sessionProvider);
+  // The stream's first event arrives a frame late. Until then, ask for the
+  // session directly, so an admin's screen doesn't start out as a USER's.
+  final current = session.isLoading && !session.hasValue
+      ? ref.watch(authRepositoryProvider).currentSession
+      : session.value;
+  return current?.effectiveRole ?? UserRole.user;
+});

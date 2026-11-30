@@ -11,7 +11,8 @@ import '../../../domain/models/task.dart';
 import '../../../utils/result.dart';
 
 /// Every task the user can see, shared by the Dashboard, Treinamentos, the
-/// Kanban board and Canceladas, so a change made on one shows on all.
+/// Kanban board and Canceladas, so a change made on one shows on all. The
+/// server decides which: a USER only gets their own.
 ///
 /// Changes are optimistic: the list updates at once, the request runs in the
 /// background, and a failure puts the task back the way it was. The command

@@ -6,6 +6,7 @@ import '../ui/department/widgets/departments_screen.dart';
 import '../ui/history/widgets/history_screen.dart';
 import '../ui/core/ui/app_navigation_bar.dart';
 import '../ui/login/widgets/forgot_password_screen.dart';
+import '../ui/core/ui/privileged_only.dart';
 import '../ui/core/ui/themed_page.dart';
 import '../ui/login/widgets/login_screen.dart';
 import '../ui/profile/widgets/change_password_screen.dart';
@@ -41,7 +42,7 @@ abstract final class AppRouter {
       Routes.cancelledTasks => MaterialPageRoute<void>(
         builder: (context) => ThemedPage(
           theme: Theme.of(context),
-          child: const CancelledTasksScreen(),
+          child: const PrivilegedOnly(child: CancelledTasksScreen()),
         ),
         settings: settings,
       ),
@@ -64,7 +65,7 @@ abstract final class AppRouter {
       Routes.business => MaterialPageRoute<void>(
         builder: (context) => ThemedPage(
           theme: Theme.of(context),
-          child: const BusinessDashboardScreen(),
+          child: const PrivilegedOnly(child: BusinessDashboardScreen()),
         ),
         settings: settings,
       ),
@@ -72,7 +73,7 @@ abstract final class AppRouter {
       Routes.departments => MaterialPageRoute<void>(
         builder: (context) => ThemedPage(
           theme: Theme.of(context),
-          child: const DepartmentsScreen(),
+          child: const PrivilegedOnly(child: DepartmentsScreen()),
         ),
         settings: settings,
       ),

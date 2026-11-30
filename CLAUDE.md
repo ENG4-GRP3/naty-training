@@ -28,6 +28,10 @@ Enforce strict visibility and interaction rules based on these roles:
 - Authorities as stored (seeded by `V4__Populate_table_permissions.sql`) are `ADMIN`, `SUPERVISOR` and `COMMMON_USER`. The third is misspelled in the database and is what "USER" means above. Code that reads roles must accept both spellings, so that fixing the seed later doesn't break clients.
 - The server is the gate. UI checks are a convenience only. Reject a role violation by throwing `ForbiddenException`, which maps to 403.
 - On the backend, read roles through `security/Roles.java` (`isAdmin`, `isPrivileged`, `isCommonUser`, `normalize`), and gate a service method with `CurrentUserService.requireAdmin()` or `requirePrivileged()` (ADMIN or SUPERVISOR). On the web, `src/utils/session.ts` reads the JWT `roles` claim; on mobile, use `currentRoleProvider`.
+- **What a USER reaches.** Their own tasks only: the ones assigned to them (directly or through a queue), and the ones whose `responsible` is their login name. `TaskAccessService` holds that rule for `/task` and the timeline, so don't repeat it elsewhere.
+  - `GET /task` and `/task/filter/{id}` are filtered; `GET` and `PUT /task/{id}` on someone else's task are a 403. Only ADMIN/SUPERVISOR create and delete tasks.
+  - `/person` and `/business` are ADMIN/SUPERVISOR only, reads included. A USER's own profile is `/user/me`.
+  - On mobile a USER has no Usuários tab and no Empresas, Canceladas or Filas. Wrap any other privileged route in `PrivilegedOnly`: the web build opens routes straight from the URL.
 - New accounts are `COMMMON_USER` unless the request asks for another role. Only an ADMIN may hand out ADMIN/SUPERVISOR, change someone's role, or change their queues (`role` and `departmentIds` on `/person`).
 
 ### 2. The Kanban Engine
@@ -130,13 +134,13 @@ CI (`.github/workflows/ci.yml`) runs on PRs to `develop`/`master`. Run the same 
 Commits follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `style:`).
 
 ## Known Gaps (update this list when one is fixed)
-- **Server-side RBAC is still partial.** Role checks cover the quiz and assignment endpoints, roles and queues on `/person`, writes to `/department`, and the timeline. Everything else only requires a valid token. That includes task CRUD, `/business` and the rest of `/person`.
-  - `GET /task` is not scoped, so a USER still sees every task on the mobile Dashboard and Treinamentos tabs.
-  - SUPERVISOR scoping by department is not implemented; supervisors see everything.
+- **Server-side RBAC is still partial.** A USER is kept to their own data on `/task`, `/person`, `/business`, the quiz and assignment endpoints and the timeline, but `/step` (which no client calls) still only requires a valid token.
+  - SUPERVISOR scoping by department is not implemented; supervisors see everything. They can also edit and delete any account through `/person`, an ADMIN's included (password too), and write to `/business`, which mobile reserves for admins.
+  - A USER may `PUT` any field of their own task, its status included, so the API lets them finish a task without passing its quiz. No mobile screen does that, and their `task_assignment` row stays unpassed.
 - **`task.responsible` is still free text.** Tasks reach people through their assignee, but the mobile "Meus" filters still compare `responsible` with the signed-in name.
 - **The web can't manage queues.** Its task form offers a hard-coded list (`DEFAULT_FILAS`) rather than `GET /department`, so it misses new queues and still offers renamed or deleted ones. "Cadastro de FILAS" there only tags the task; it creates no queue.
 - **Only `Task` and `QuizAttempt` are audited.** Steps, messages, person changes, queues and `task_assignment` rows are not on the timeline. That includes the rows queue auto-sync adds. A queue rename shows only through the tasks it changes.
 - **No optimistic locking on `Task`.** A stale full-object `PUT` from an open board can overwrite a status that a quiz pass just set, or bring back a queue's old name.
-- **No web interface for the USER role.** Quiz answering is mobile-only for now.
+- **No web interface for the USER role.** Quiz answering is mobile-only for now. The web menu still offers a USER Empresas and Usuários, and buttons to create and delete tasks, which the server answers with a 403.
 - **The audit report PDF can't be exported from the web**, and who exported it is not recorded. If one save changes several fields, the timeline and the report name only the first.
 - **Watching the quiz video is neither enforced nor recorded.** The player can be skipped, and nothing proves the video was seen. The player has no fullscreen mode yet (that needs `YoutubePlayerScaffold` around the whole quiz page). It is embedded on Android, iOS, macOS and web; Windows/Linux desktop builds only link out to YouTube, since `webview_flutter` has no implementation there.

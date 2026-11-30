@@ -11,21 +11,25 @@ import 'package:training/routing/routes.dart';
 import 'package:training/ui/core/ui/app_navigation_bar.dart';
 import 'package:training/ui/login/widgets/login_screen.dart';
 import 'package:training/ui/shell/widgets/app_shell.dart';
+import 'package:training/ui/user/widgets/users_screen.dart';
 
 import '../../support/fakes.dart';
 
 void main() {
   late FakeAuthRepository authRepository;
+  late FakePersonRepository personRepository;
 
   // Natália is responsible for four of the thirteen seeded tasks
-  setUp(
-    () => authRepository = FakeAuthRepository(session: sessionFor('Natália')),
-  );
+  setUp(() {
+    authRepository = FakeAuthRepository(session: sessionFor('Natália'));
+    personRepository = FakePersonRepository();
+  });
   tearDown(() => authRepository.dispose());
 
   Future<void> pumpShell(
     WidgetTester tester, {
     String route = Routes.dashboard,
+    FakeTaskRepository? tasks,
   }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.0;
@@ -38,7 +42,9 @@ void main() {
           settingsRepositoryProvider.overrideWithValue(
             SettingsRepositoryMemory(),
           ),
-          taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
+          taskRepositoryProvider.overrideWithValue(
+            tasks ?? FakeTaskRepository(),
+          ),
           meRepositoryProvider.overrideWithValue(
             FakeMeRepository(
               profile: const Profile(
@@ -54,7 +60,7 @@ void main() {
           assignmentRepositoryProvider.overrideWithValue(
             FakeAssignmentRepository(),
           ),
-          personRepositoryProvider.overrideWithValue(FakePersonRepository()),
+          personRepositoryProvider.overrideWithValue(personRepository),
           historyRepositoryProvider.overrideWithValue(FakeHistoryRepository()),
         ],
         // Straight into the shell, but through the real router so that
@@ -160,6 +166,104 @@ void main() {
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(AppShell), findsNothing);
+    });
+  });
+
+  group('roles', () {
+    Future<void> pumpAs(
+      WidgetTester tester,
+      UserRole role, {
+      FakeTaskRepository? tasks,
+    }) async {
+      await authRepository.dispose();
+      authRepository = FakeAuthRepository(
+        session: sessionFor('Maria', role: role),
+      );
+      await pumpShell(tester, tasks: tasks);
+    }
+
+    testWidgets('a USER has no Usuários, and the people are never requested', (
+      tester,
+    ) async {
+      await pumpAs(tester, UserRole.user);
+
+      expect(barItem(AppDestination.users), findsNothing);
+      for (final destination in AppDestination.values) {
+        if (destination == AppDestination.users) continue;
+        expect(barItem(destination), findsOneWidget);
+        await tester.tap(barItem(destination));
+        await tester.pumpAndSettle();
+      }
+
+      // The last tab is Perfil, now one place earlier in the bar
+      expect(find.text('Alterar Senha').hitTestable(), findsOneWidget);
+      expect(personRepository.loadCount, 0);
+    });
+
+    testWidgets('a USER opens no companies and creates nothing', (
+      tester,
+    ) async {
+      await pumpAs(tester, UserRole.user);
+
+      expect(find.byTooltip('Empresas'), findsNothing);
+      expect(find.text('Novo'), findsNothing);
+      // Their own events, which the server scopes
+      expect(find.byTooltip('Histórico'), findsOneWidget);
+    });
+
+    testWidgets('a USER sees all they are sent under Treinamentos', (
+      tester,
+    ) async {
+      await pumpAs(tester, UserRole.user);
+
+      await tester.tap(barItem(AppDestination.trainings));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Meus'), findsNothing);
+      expect(find.text('Todos').hitTestable(), findsNothing);
+      // Assigned to them rather than run by them, so not filtered by name
+      expect(find.text('Gestão de tarefas').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a USER without trainings is not told to create one', (
+      tester,
+    ) async {
+      await pumpAs(tester, UserRole.user, tasks: FakeTaskRepository(seed: []));
+
+      expect(find.textContaining('Toque em Novo'), findsNothing);
+      expect(
+        find.textContaining('Nenhum treinamento atribuído a você'),
+        findsOneWidget,
+      );
+    });
+
+    for (final role in [UserRole.supervisor, UserRole.admin]) {
+      testWidgets('${role.name} keeps every tab and the companies', (
+        tester,
+      ) async {
+        await pumpAs(tester, role);
+
+        for (final destination in AppDestination.values) {
+          expect(barItem(destination), findsOneWidget);
+        }
+        expect(find.byTooltip('Empresas'), findsOneWidget);
+        expect(find.text('Novo').hitTestable(), findsOneWidget);
+      });
+    }
+
+    testWidgets('losing the role closes the tab it gave', (tester) async {
+      await pumpAs(tester, UserRole.admin);
+      await tester.tap(barItem(AppDestination.users));
+      await tester.pumpAndSettle();
+      expect(find.byType(UsersScreen).hitTestable(), findsOneWidget);
+
+      authRepository.replaceSession(sessionFor('Maria', role: UserRole.user));
+      await tester.pumpAndSettle();
+
+      expect(barItem(AppDestination.users), findsNothing);
+      expect(find.byType(UsersScreen), findsNothing);
+      expect(currentTab(tester), AppDestination.dashboard.index);
+      expect(tester.takeException(), isNull);
     });
   });
 

@@ -1,9 +1,11 @@
 package com.naty.training.services;
 
 import com.naty.training.exception.BusinessNotFoundException;
+import com.naty.training.exception.ForbiddenException;
 import com.naty.training.models.Business;
 import com.naty.training.repository.BusinessRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -24,6 +26,9 @@ public class BusinessServiceTest {
 
     @Mock
     private BusinessRepository repository;
+
+    @Mock
+    private CurrentUserService currentUser;
 
     @Autowired
     @InjectMocks
@@ -175,5 +180,18 @@ public class BusinessServiceTest {
 
         assertNotNull(result);
         assertEquals("Business", result.getName());
+    }
+
+    @Test
+    @DisplayName("A USER neither sees nor manages companies")
+    public void testEverythingNeedsPrivilege() {
+        when(currentUser.requirePrivileged()).thenThrow(new ForbiddenException("Sem acesso."));
+
+        assertThrows(ForbiddenException.class, () -> service.findAll());
+        assertThrows(ForbiddenException.class, () -> service.findById(testUuid));
+        assertThrows(ForbiddenException.class, () -> service.createBusiness(testBusiness));
+        assertThrows(ForbiddenException.class, () -> service.updateBusiness(testUuid, testBusiness));
+        assertThrows(ForbiddenException.class, () -> service.deleteBusiness(testUuid));
+        verifyNoInteractions(repository);
     }
 }

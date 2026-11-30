@@ -1,4 +1,5 @@
 import '../../../domain/models/session.dart';
+import '../../../domain/models/user_role.dart';
 import '../../../utils/result.dart';
 import '../../services/session_store.dart';
 import 'auth_repository.dart';
@@ -6,6 +7,8 @@ import 'auth_repository.dart';
 /// [AuthRepository] that accepts any username and password, for while the
 /// app does not consume the API. Sessions still go through [SessionStore], so
 /// sign-out and session changes behave exactly as with the real one.
+///
+/// Signing in as "admin" or "supervisor" gives that role; anyone else is a USER.
 class AuthRepositoryMock implements AuthRepository {
   AuthRepositoryMock({
     required SessionStore sessionStore,
@@ -72,5 +75,6 @@ class AuthRepositoryMock implements AuthRepository {
     accessToken: 'mock-access-token',
     refreshToken: 'mock-refresh-token',
     expiresAt: DateTime.now().add(_lifetime),
+    roles: {?UserRole.fromAuthority(username)},
   );
 }

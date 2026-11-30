@@ -16,10 +16,9 @@ import 'business_style.dart';
 /// Empresas: the client companies, with four counters that double as
 /// filters, a search, the situation chips and one card per company.
 ///
-/// Everyone sees the list; only whoever [businessCanManageProvider] allows
-/// adds, edits (tap the card) and deletes (swipe left, or the bin) companies.
-/// The server does not check the role on `/business`, so that gate is the
-/// app's own.
+/// Admins and supervisors see the list; only whoever
+/// [businessCanManageProvider] allows adds, edits (tap the card) and deletes
+/// (swipe left, or the bin) companies.
 class BusinessDashboardScreen extends ConsumerStatefulWidget {
   const BusinessDashboardScreen({super.key});
 

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/providers.dart';
 import '../../../domain/models/audit_event.dart';
 import '../../../domain/models/lookups.dart';
-import '../../../domain/models/user_role.dart';
 import '../../../utils/result.dart';
 import '../../core/error_message.dart';
 import '../../core/themes/dashboard_theme.dart';
@@ -17,7 +16,8 @@ import 'report_share.dart';
 
 /// Histórico: the deployment timeline, newest first, as the web Dashboard
 /// shows it. Quiz attempts carry their score and result. Admins and supervisors
-/// can export what the filters match as a PDF.
+/// can filter by company and export what the filters match as a PDF; a USER
+/// can't list the companies, and the server only sends them their own events.
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
 
@@ -101,25 +101,26 @@ class HistoryScreen extends ConsumerWidget {
     final history = ref.watch(historyProvider);
     final filters = ref.watch(historyFiltersProvider);
     final viewModel = ref.read(historyProvider.notifier);
-    final canExport = ref.watch(currentRoleProvider) != UserRole.user;
+    final isPrivileged = ref.watch(currentRoleProvider).isPrivileged;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Histórico'),
         actions: [
-          IconButton(
-            tooltip: 'Filtrar por empresa',
-            isSelected: filters.business != null,
-            onPressed: () => _pickBusiness(context, ref),
-            icon: const Icon(Icons.apartment_outlined),
-          ),
+          if (isPrivileged)
+            IconButton(
+              tooltip: 'Filtrar por empresa',
+              isSelected: filters.business != null,
+              onPressed: () => _pickBusiness(context, ref),
+              icon: const Icon(Icons.apartment_outlined),
+            ),
           IconButton(
             tooltip: 'Filtrar por período',
             isSelected: filters.from != null,
             onPressed: () => _pickDates(context, ref),
             icon: const Icon(Icons.date_range_outlined),
           ),
-          if (canExport)
+          if (isPrivileged)
             _ExportButton(enabled: history.value?.events.isNotEmpty ?? false),
         ],
       ),

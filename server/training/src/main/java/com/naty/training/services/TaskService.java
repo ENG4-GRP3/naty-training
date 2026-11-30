@@ -37,34 +37,41 @@ public class TaskService {
     @Autowired
     private CurrentUserService currentUser;
 
+    @Autowired
+    private TaskAccessService access;
+
     Logger logger = Logger.getLogger(TaskService.class.getName());
 
     GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
+    /** Every task for ADMIN and SUPERVISOR; only their own for a USER. */
     public List<Task> findAll() {
         logger.info("Procurando todos as tarefas");
-        return repository.findAll();
+        return access.visible(repository.findAll());
     }
 
     public List<Task> findByBusiness(UUID id) {
         logger.info("Procurando todos as tarefas dessa empresa");
-        return repository.findByBusinessId(id);
+        return access.visible(repository.findByBusinessId(id));
     }
 
     public Task findById(UUID id) {
         logger.info("Procurando a tarefa");
-        return repository.findById(id)
+        Task task = repository.findById(id)
                 .orElseThrow(() -> new TaskNotFoundException(id));
+        access.requireAccess(task);
+        return task;
     }
 
     /**
-     * Creates a task, with its assignee and quiz when the request has them. Those two
-     * are for admins only, and land in the same transaction as the task, so a bad
-     * quiz never leaves a half-created task behind.
+     * Creates a task (ADMIN and SUPERVISOR), with its assignee and quiz when the request
+     * has them. Those two are for admins only, and land in the same transaction as the
+     * task, so a bad quiz never leaves a half-created task behind.
      */
     @Transactional
     public Task createTask(TaskRequest request) {
         logger.info("Criando a tarefa");
+        currentUser.requirePrivileged();
         boolean assigning = request.assignee() != null && request.assignee().type() != null
                 && !request.assignee().type().isBlank();
         boolean withQuiz = request.quiz() != null && request.quiz().questions() != null
@@ -101,10 +108,12 @@ public class TaskService {
     /**
      * Replaces the task's own fields. Its assignee and quiz are left as they are: they
      * change through {@code PUT /task/{id}/assignment} and {@code PUT /task/{id}/quiz}.
+     * A USER may only change their own tasks.
      */
     public Task updateTask(UUID id, TaskRequest request) {
         var entity = repository.findById(id)
                 .orElseThrow(() -> new TaskNotFoundException(id));
+        access.requireAccess(entity);
 
         applyRequest(entity, request);
         if (request.completeAt() != null) {
@@ -132,7 +141,9 @@ public class TaskService {
                 .orElseThrow(() -> new BusinessNotFoundException(businessId));
     }
 
+    /** ADMIN and SUPERVISOR only. */
     public void deleteTask(UUID id) {
+        currentUser.requirePrivileged();
         var entity = repository.findById(id)
                 .orElseThrow(() -> new TaskNotFoundException(id));
 

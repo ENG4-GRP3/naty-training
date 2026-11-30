@@ -19,7 +19,7 @@ const _red = Color(0xFFE5484D);
 
 /// Aba Usuários: everyone in the company, with their role and queues, as on
 /// the web. Admins and supervisors add and edit people; only an admin hands
-/// out roles and queues. A USER sees the list without managing it.
+/// out roles and queues. A USER doesn't get this tab (`AppDestination.forRole`).
 class UsersScreen extends ConsumerStatefulWidget {
   const UsersScreen({super.key});
 
@@ -42,7 +42,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     final visible = ref.watch(visibleUsersProvider);
     final filter = ref.watch(usersFilterProvider);
     final role = ref.watch(currentRoleProvider);
-    final canManage = role != UserRole.user;
+    final canManage = role.isPrivileged;
     final people = everyone.value ?? const <Person>[];
     final active = people.where((p) => p.active).length;
 

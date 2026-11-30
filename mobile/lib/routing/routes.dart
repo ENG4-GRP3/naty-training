@@ -11,7 +11,7 @@ abstract final class Routes {
   static const String tasks = '/tasks';
 
   /// Opened from the Canceladas button on [tasks]; outside the shell, so
-  /// its own button is the way back.
+  /// its own button is the way back. Not for a USER.
   static const String cancelledTasks = '/tasks/cancelled';
 
   /// Opened from Perfil, outside the shell; Back returns to it.
@@ -28,9 +28,11 @@ abstract final class Routes {
   static const String history = '/history';
 
   /// The companies (Empresas), opened from the Dashboard; Back returns to it.
+  /// Not for a USER.
   static const String business = '/business';
 
   /// The queues (Filas), opened from Usuários by an admin; Back returns to it.
+  /// Not for a USER.
   static const String departments = '/departments';
 
   // Planned, as the features land:

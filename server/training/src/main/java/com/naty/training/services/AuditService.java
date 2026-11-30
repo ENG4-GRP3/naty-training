@@ -388,10 +388,7 @@ public class AuditService {
     }
 
     private static boolean canSee(Task task, String username, Caller caller) {
-        if (username != null && username.equals(task.getResponsible())) {
-            return true;
-        }
-        return caller != null && caller.taskIds().contains(task.getId());
+        return TaskAccessService.isOwn(task, username, caller != null ? caller.taskIds() : Set.of());
     }
 
     private LocalDateTime timeOf(AuditRevisionEntity revInfo) {
