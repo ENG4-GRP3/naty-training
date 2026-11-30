@@ -20,4 +20,13 @@ abstract class HistoryApiService {
     @Query('page') int? page,
     @Query('size') int? size,
   });
+
+  /// The whole timeline for these filters as a PDF. ADMIN and SUPERVISOR only.
+  @GET('/history/report')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> getReport({
+    @Query('businessId') String? businessId,
+    @Query('from') String? from,
+    @Query('to') String? to,
+  });
 }

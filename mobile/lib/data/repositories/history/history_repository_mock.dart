@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import '../../../domain/models/audit_event.dart';
 import '../../../domain/models/task.dart';
 import '../../../utils/result.dart';
@@ -39,6 +42,25 @@ class HistoryRepositoryMock implements HistoryRepository {
     final end = (start + size).clamp(0, matching.length);
     return Result.ok(matching.sublist(start, end));
   }
+
+  @override
+  Future<Result<Uint8List>> exportReport({
+    String? businessId,
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    await Future<void>.delayed(latency);
+    return Result.ok(ascii.encode(_blankPdf));
+  }
+
+  /// One empty A4 page: the real report is drawn by the server.
+  static const _blankPdf =
+      '%PDF-1.4\n'
+      '1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n'
+      '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+      '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]>>endobj\n'
+      'trailer<</Root 1 0 R>>\n'
+      '%%EOF\n';
 
   static const _day = Duration(days: 1);
 

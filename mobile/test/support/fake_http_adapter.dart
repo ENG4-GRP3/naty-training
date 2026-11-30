@@ -22,8 +22,8 @@ class FakeHttpAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     final response = handler(options);
-    return ResponseBody.fromString(
-      response.body,
+    return ResponseBody.fromBytes(
+      response.bytes,
       response.statusCode,
       headers: {
         Headers.contentTypeHeader: [response.contentType],
@@ -40,14 +40,17 @@ class FakeResponse {
   /// JSON, while a bare `String` body (as `AuthController` returns on a
   /// rejected login) goes out as plain text.
   FakeResponse(this.statusCode, Object? body, {String? contentType})
-    : body = body is String ? body : jsonEncode(body),
+    : bytes = utf8.encode(body is String ? body : jsonEncode(body)),
       contentType =
           contentType ??
           (body is String
               ? Headers.textPlainContentType
               : Headers.jsonContentType);
 
+  /// A binary body, such as a PDF.
+  FakeResponse.binary(this.statusCode, this.bytes, {required this.contentType});
+
   final int statusCode;
-  final String body;
+  final Uint8List bytes;
   final String contentType;
 }

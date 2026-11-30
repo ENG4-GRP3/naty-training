@@ -334,6 +334,16 @@ a page ("Carregar mais"), grouped by day.
 - **Event keys.** Events are keyed on `id`, never `rev`: an attempt and the move
   it causes share one revision.
 - **Scope.** The server already limits what each role sees.
+- **PDF export.** Admins and supervisors get "Exportar PDF", disabled while the
+  list is empty. It asks `GET /history/report` for everything the filters match
+  (not only the pages loaded), and opens the system share sheet through
+  `reportSharerProvider`
+  ([`report_share.dart`](lib/ui/history/widgets/report_share.dart)), which
+  widget tests override. A browser that can't share files downloads it instead;
+  Linux desktop can't share files at all, and says so.
+- **Binary calls.** An error to a call with `ResponseType.bytes` arrives as bytes
+  too. `mapDioException` decodes it, so the server's message is kept, and the
+  debug log leaves binary bodies out.
 
 ## Profile
 
@@ -386,6 +396,9 @@ Flutter 3.35.2 / Dart 3.9.0. Four constraints are deliberate and load-bearing:
   and `retrofit_generator` together.
 - **`youtube_player_iframe` is pinned to exactly `5.2.2`.** 6.x requires
   Flutter >= 3.38 and Dart ^3.10. Raise the Flutter SDK first.
+- **`share_plus` is pinned to exactly `11.1.0`.** 12.x requires AGP >= 8.12.1,
+  Gradle >= 8.13 and Kotlin 2.2.0; the Android project is on 8.9.1, 8.12 and
+  2.1.0. Raise those first.
 - **No `riverpod_generator`.** Every version compatible with `riverpod_annotation`
   4.x requires Dart >= 3.12. Providers are written by hand, which is fully
   idiomatic Riverpod 3.

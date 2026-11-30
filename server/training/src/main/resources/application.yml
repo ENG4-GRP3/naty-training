@@ -44,5 +44,10 @@ security:
       registration:
         google:
           client-id: ${GOOGLE_CLIENT_ID:}
+app:
+  # The zone the timeline's times and days are told in. The containers run in UTC, and
+  # both clients show the times as they come.
+  time-zone: ${APP_TIME_ZONE:America/Sao_Paulo}
+
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,9 +8,12 @@ import 'package:training/data/repositories/lookup/lookup_repository.dart';
 import 'package:training/data/repositories/task/task_repository_mock.dart';
 import 'package:training/domain/models/app_exception.dart';
 import 'package:training/domain/models/audit_event.dart';
+import 'package:training/domain/models/report_file.dart';
 import 'package:training/domain/models/task.dart';
+import 'package:training/domain/models/user_role.dart';
 import 'package:training/ui/core/themes/dashboard_theme.dart';
 import 'package:training/ui/history/widgets/history_screen.dart';
+import 'package:training/ui/history/widgets/report_share.dart';
 
 import '../../support/fakes.dart';
 
@@ -20,10 +25,14 @@ void main() {
   );
   tearDown(() => authRepository.dispose());
 
+  final shared = <ReportFile>[];
+  setUp(shared.clear);
+
   Future<void> pumpHistory(
     WidgetTester tester,
-    FakeHistoryRepository repository,
-  ) async {
+    FakeHistoryRepository repository, {
+    ReportSharer? share,
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
@@ -35,6 +44,9 @@ void main() {
           historyRepositoryProvider.overrideWithValue(repository),
           lookupRepositoryProvider.overrideWithValue(
             LookupRepositoryMock(latency: Duration.zero),
+          ),
+          reportSharerProvider.overrideWithValue(
+            share ?? (file, {origin}) async => shared.add(file),
           ),
         ],
         child: MaterialApp(
@@ -125,5 +137,129 @@ void main() {
     await tester.tap(find.text('Tentar novamente'));
     await tester.pumpAndSettle();
     expect(find.text('Questionário 100% · Aprovado'), findsOneWidget);
+  });
+
+  group('exporting a PDF', () {
+    Future<void> tapExport(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Exportar PDF'));
+      await tester.pumpAndSettle();
+    }
+
+    for (final role in UserRole.values) {
+      final allowed = role != UserRole.user;
+      testWidgets('is ${allowed ? '' : 'not '}offered to ${role.name}', (
+        tester,
+      ) async {
+        await authRepository.dispose();
+        authRepository = FakeAuthRepository(
+          session: sessionFor('Ana', role: role),
+        );
+        await pumpHistory(tester, FakeHistoryRepository());
+
+        expect(
+          find.byTooltip('Exportar PDF'),
+          allowed ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('shares the file', (tester) async {
+      final repository = FakeHistoryRepository();
+      await pumpHistory(tester, repository);
+
+      await tapExport(tester);
+
+      expect(repository.exports, [(businessId: null, from: null, to: null)]);
+      expect(shared.single.name, 'auditoria.pdf');
+      expect(String.fromCharCodes(shared.single.bytes.take(4)), '%PDF');
+    });
+
+    testWidgets('covers what the filters match', (tester) async {
+      final repository = FakeHistoryRepository();
+      await pumpHistory(tester, repository);
+      final task = seedTasks().first;
+      await tester.tap(find.byTooltip('Filtrar por empresa'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, task.businessName));
+      await tester.pumpAndSettle();
+
+      await tapExport(tester);
+
+      expect(repository.exports.single.businessId, task.businessId);
+      expect(shared.single.name, startsWith('auditoria-'));
+    });
+
+    testWidgets('shows progress and cannot be asked for twice', (tester) async {
+      final repository = FakeHistoryRepository()
+        ..exportGate = Completer<void>();
+      await pumpHistory(tester, repository);
+
+      await tester.tap(find.byTooltip('Exportar PDF'));
+      await tester.pump();
+      expect(find.byTooltip('Gerando PDF'), findsOneWidget);
+      await tester.tap(find.byTooltip('Gerando PDF'));
+      await tester.pump();
+      expect(repository.exports, hasLength(1));
+
+      repository.exportGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Exportar PDF'), findsOneWidget);
+      expect(shared, hasLength(1));
+    });
+
+    testWidgets('leaving the screen drops the report', (tester) async {
+      final repository = FakeHistoryRepository()
+        ..exportGate = Completer<void>();
+      await pumpHistory(tester, repository);
+      await tester.tap(find.byTooltip('Exportar PDF'));
+      await tester.pump();
+
+      await tester.pumpWidget(const SizedBox());
+      repository.exportGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(shared, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets("shows the server's reason when it refuses", (tester) async {
+      final repository = FakeHistoryRepository()
+        ..exportFailure = const ApiException(
+          'Escolha um período menor.',
+          statusCode: 400,
+        );
+      await pumpHistory(tester, repository);
+
+      await tapExport(tester);
+
+      expect(find.text('Escolha um período menor.'), findsOneWidget);
+      expect(shared, isEmpty);
+      // And it can be tried again
+      expect(find.byTooltip('Exportar PDF'), findsOneWidget);
+    });
+
+    testWidgets('says so when the device cannot share', (tester) async {
+      await pumpHistory(
+        tester,
+        FakeHistoryRepository(),
+        share: (file, {origin}) => throw UnimplementedError(),
+      );
+
+      await tapExport(tester);
+
+      expect(
+        find.text('Não foi possível compartilhar o relatório.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('waits for something to export', (tester) async {
+      final repository = FakeHistoryRepository(seed: const []);
+      await pumpHistory(tester, repository);
+
+      await tapExport(tester);
+
+      expect(repository.exports, isEmpty);
+    });
   });
 }

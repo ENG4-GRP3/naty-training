@@ -14,14 +14,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import org.hibernate.envers.AuditReader;
 import org.hibernate.envers.AuditReaderFactory;
 import org.hibernate.envers.RevisionType;
 import org.hibernate.envers.query.AuditEntity;
-import org.hibernate.envers.query.AuditQuery;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
@@ -74,10 +75,14 @@ public class AuditService {
     @Autowired
     private DepartmentRepository departmentRepository;
 
+    /** The zone event times and the date filter are in, whatever the server runs in. */
+    @Value("${app.time-zone:America/Sao_Paulo}")
+    private ZoneId zone;
+
     private final Logger logger = Logger.getLogger(AuditService.class.getName());
 
     /**
-     * Returns the global task timeline, newest first.
+     * Returns one page of the global task timeline, newest first.
      *
      * @param businessId optional company filter (only events for that business)
      * @param from       optional inclusive lower bound (by event date)
@@ -89,19 +94,50 @@ public class AuditService {
     @Transactional(readOnly = true)
     public List<AuditEventResponse> getTaskTimeline(UUID businessId, LocalDate from, LocalDate to,
             int page, int size, Authentication auth) {
+        return paginate(getTimelineEvents(businessId, from, to, auth), page, size);
+    }
+
+    /** The whole timeline for these filters, newest first, scoped to what [auth] may see. */
+    @Transactional(readOnly = true)
+    public List<AuditEventResponse> getTimelineEvents(UUID businessId, LocalDate from, LocalDate to,
+            Authentication auth) {
         logger.info("Montando a linha do tempo de auditoria das tarefas");
 
         boolean privileged = isPrivileged(auth);
         String username = auth != null ? auth.getName() : null;
         Caller caller = privileged ? null : resolveCaller();
-        Names names = new Names();
 
-        List<Object[]> rows = queryRevisions(businessId);
+        // RBAC: ADMIN/SUPERVISOR see all; a common user sees the tasks assigned to them,
+        // those they are responsible for, and only their own attempts. `responsible` is
+        // free text, so that part is a best-effort name match.
+        List<AuditEventResponse> events = toEvents(queryRevisions(), queryAttemptRevisions(), businessId,
+                task -> privileged || canSee(task, username, caller),
+                attempt -> privileged
+                        || (caller != null && Objects.equals(caller.personId(), attempt.getPersonId())));
+
+        applyDateFilter(events, from, to);
+        // Newest first. Within one revision, the task change an attempt caused sits above
+        // the attempt itself, so the timeline reads "answered, then moved" bottom-up.
+        events.sort(Comparator.comparingLong(AuditEventResponse::rev).reversed()
+                .thenComparing(event -> event.id().startsWith(QUIZ_EVENT) ? 1 : 0));
+        return events;
+    }
+
+    /**
+     * Turns revision rows ({@code [entity, revision, type]}, oldest first) into events.
+     *
+     * <p>The company filter is applied to each event, by the company its task had at that
+     * moment, and never to the rows: a task can change company, and diffing only part of
+     * its revisions would label the move as a creation and keep attempts made after it left.
+     */
+    List<AuditEventResponse> toEvents(List<Object[]> taskRows, List<Object[]> attemptRows, UUID businessId,
+            Predicate<Task> visibleTask, Predicate<QuizAttempt> visibleAttempt) {
+        Names names = new Names();
 
         // Group a task's revisions together (preserving ascending revision order) so we
         // can diff each snapshot against the previous one to label the change.
         Map<UUID, List<Object[]>> byTask = new LinkedHashMap<>();
-        for (Object[] row : rows) {
+        for (Object[] row : taskRows) {
             Task snapshot = (Task) row[0];
             byTask.computeIfAbsent(snapshot.getId(), k -> new ArrayList<>()).add(row);
         }
@@ -114,49 +150,36 @@ public class AuditService {
                 AuditRevisionEntity revInfo = (AuditRevisionEntity) row[1];
                 RevisionType type = (RevisionType) row[2];
 
-                // RBAC: ADMIN/SUPERVISOR see all; a common user sees the tasks assigned
-                // to them, and those they are responsible for. `responsible` is free text,
-                // so that part is a best-effort name match.
-                if (privileged || canSee(current, username, caller)) {
+                if (visibleTask.test(current)) {
                     events.add(toEvent(current, previous, revInfo, type, names));
                 }
                 previous = current;
             }
         }
 
-        for (Object[] row : queryAttemptRevisions()) {
+        for (Object[] row : attemptRows) {
             QuizAttempt attempt = (QuizAttempt) row[0];
             AuditRevisionEntity revInfo = (AuditRevisionEntity) row[1];
 
-            // A common user sees only their own attempts
-            if (!privileged && (caller == null || !Objects.equals(caller.personId(), attempt.getPersonId()))) {
-                continue;
+            if (visibleAttempt.test(attempt)) {
+                List<Object[]> taskRevisions = byTask.get(attempt.getTaskId());
+                events.add(toQuizEvent(attempt, snapshotAt(taskRevisions, revInfo.getId()), revInfo));
             }
-            List<Object[]> taskRevisions = byTask.get(attempt.getTaskId());
-            if (taskRevisions == null && businessId != null) {
-                continue; // the task belongs to another company
-            }
-            events.add(toQuizEvent(attempt, snapshotAt(taskRevisions, revInfo.getId()), revInfo));
         }
 
-        applyDateFilter(events, from, to);
-        // Newest first. Within one revision, the task change an attempt caused sits above
-        // the attempt itself, so the timeline reads "answered, then moved" bottom-up.
-        events.sort(Comparator.comparingLong(AuditEventResponse::rev).reversed()
-                .thenComparing(event -> event.id().startsWith(QUIZ_EVENT) ? 1 : 0));
-        return paginate(events, page, size);
+        if (businessId != null) {
+            events.removeIf(event -> !businessId.equals(event.businessId()));
+        }
+        return events;
     }
 
     @SuppressWarnings("unchecked")
-    private List<Object[]> queryRevisions(UUID businessId) {
+    private List<Object[]> queryRevisions() {
         AuditReader reader = AuditReaderFactory.get(entityManager);
-        AuditQuery query = reader.createQuery()
+        return reader.createQuery()
                 .forRevisionsOfEntity(Task.class, false, true)
-                .addOrder(AuditEntity.revisionNumber().asc());
-        if (businessId != null) {
-            query.add(AuditEntity.relatedId("business").eq(businessId));
-        }
-        return query.getResultList();
+                .addOrder(AuditEntity.revisionNumber().asc())
+                .getResultList();
     }
 
     /** Attempts are only ever inserted, so their ADD revisions are the whole story. */
@@ -371,8 +394,8 @@ public class AuditService {
         return caller != null && caller.taskIds().contains(task.getId());
     }
 
-    private static LocalDateTime timeOf(AuditRevisionEntity revInfo) {
-        return LocalDateTime.ofInstant(Instant.ofEpochMilli(revInfo.getTimestamp()), ZoneId.systemDefault());
+    private LocalDateTime timeOf(AuditRevisionEntity revInfo) {
+        return LocalDateTime.ofInstant(Instant.ofEpochMilli(revInfo.getTimestamp()), zone);
     }
 
     private static String actorOf(AuditRevisionEntity revInfo) {
@@ -421,7 +444,8 @@ public class AuditService {
                 .toList());
     }
 
-    private String statusLabel(String status) {
+    /** The status as people read it: "em treinamento" is "Em Treinamento". */
+    public static String statusLabel(String status) {
         if (status == null) {
             return "";
         }

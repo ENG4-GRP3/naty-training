@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:training/data/repositories/assignment/assignment_repository.dart';
 import 'package:training/data/repositories/assignment/assignment_repository_mock.dart';
@@ -284,6 +285,14 @@ class FakeHistoryRepository implements HistoryRepository {
   final List<({String? businessId, DateTime? from, DateTime? to, int page})>
   calls = [];
 
+  /// When set, exporting fails with this instead.
+  AppException? exportFailure;
+
+  /// Completed by the test to let a pending export through.
+  Completer<void>? exportGate;
+
+  final List<({String? businessId, DateTime? from, DateTime? to})> exports = [];
+
   @override
   Future<Result<List<AuditEvent>>> getHistory({
     String? businessId,
@@ -301,6 +310,18 @@ class FakeHistoryRepository implements HistoryRepository {
       page: page,
       size: size,
     );
+  }
+
+  @override
+  Future<Result<Uint8List>> exportReport({
+    String? businessId,
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    exports.add((businessId: businessId, from: from, to: to));
+    await exportGate?.future;
+    if (exportFailure != null) return Result.error(exportFailure!);
+    return _store.exportReport(businessId: businessId, from: from, to: to);
   }
 }
 

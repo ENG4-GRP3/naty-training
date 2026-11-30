@@ -41,6 +41,12 @@ Enforce strict visibility and interaction rules based on these roles:
 - **Requirement:** Every action (card moved, user trained, message sent) must be recorded to generate a "Timeline of Deployment."
 - **Implementation:** Rely on `@EntityListeners` or Spring Data Envers to automatically capture `created_by`, `updated_by`, and historical state changes in the backend. Avoid manual audit logging in business logic unless specifically requested. Ensure the frontend is capable of fetching and visualizing this timeline.
 - **How it works today:** Hibernate Envers. `Task` and `QuizAttempt` are `@Audited`, and `AuditRevisionListener` stamps each revision with the acting username (`AuditRevisionEntity`). `AuditService` diffs consecutive task revisions into readable events (including `ASSIGNED`), adds one `QUIZ_PASSED`/`QUIZ_FAILED` event per attempt, and scopes them by role: ADMIN/SUPERVISOR see everything; a USER sees their own attempts and the tasks assigned to them. The timeline is served by `GET /history` (`businessId`, `from`, `to`, `page`, `size`).
+- **Company filter.** Diff all of a task's revisions first, then filter the events by the company each had at that moment (`AuditService.toEvents`). A task can change company, so filtering the revisions would report the move as a creation.
+- **Time zone.** Event times and the `from`/`to` days are in `app.time-zone` (`APP_TIME_ZONE`, default `America/Sao_Paulo`), because the containers run in UTC and both clients show the times as sent.
+- **PDF report.** `GET /history/report` (`businessId`, `from`, `to`) is the whole timeline as a PDF, oldest first, for internal management. ADMIN/SUPERVISOR only, at most 5,000 events (400 above that).
+  - `services/report/`: `AuditReportService` gates and gathers, `AuditReportPdf` draws with OpenPDF and embedded Liberation Sans. Don't use iText (AGPL).
+  - It is mobile-only: "Exportar PDF" on the Histórico screen, through the system share sheet. Exports are not recorded.
+  - A new `AuditAction` needs a label in `AuditReportPdf.actionLabel`. If a new entity reaches the timeline, update its coverage note.
 - Key timeline events on their `id` (e.g. `task:<rev>:<taskId>`, `quiz:<attemptId>`), not `rev`: an attempt and the status change it causes share one revision.
 - To put another entity on the timeline, annotate it `@Audited` and create its `_aud` table in a new migration, following `V15__create_envers_audit_tables.sql`.
 
@@ -126,4 +132,5 @@ Commits follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `do
 - **Only `Task` and `QuizAttempt` are audited.** Steps, messages, person changes and `task_assignment` rows are not on the timeline. That includes the rows queue auto-sync adds.
 - **No optimistic locking on `Task`.** A stale full-object `PUT` from an open board can overwrite a status that a quiz pass just set.
 - **No web interface for the USER role.** Quiz answering is mobile-only for now.
+- **The audit report PDF can't be exported from the web**, and who exported it is not recorded. If one save changes several fields, the timeline and the report name only the first.
 - **Watching the quiz video is neither enforced nor recorded.** The player can be skipped, and nothing proves the video was seen. The player has no fullscreen mode yet (that needs `YoutubePlayerScaffold` around the whole quiz page). It is embedded on Android, iOS, macOS and web; Windows/Linux desktop builds only link out to YouTube, since `webview_flutter` has no implementation there.

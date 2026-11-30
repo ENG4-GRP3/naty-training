@@ -211,6 +211,9 @@ PUBLIC_API_URL=https://example.com/naty/api
 > GitHub login provider, also set `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` and add them
 > to the `frontend` service environment.
 
+> `APP_TIME_ZONE` is optional. It is the zone the audit timeline and its PDF report are
+> told in, and defaults to `America/Sao_Paulo`.
+
 > `.env.prod` contains secrets — keep it out of git (add it to `.gitignore`) and
 > restrict it: `chmod 600 .env.prod`.
 

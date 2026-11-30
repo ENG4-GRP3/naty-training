@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../config/providers.dart';
 import '../../../domain/models/audit_event.dart';
 import '../../../domain/models/lookups.dart';
+import '../../../domain/models/user_role.dart';
+import '../../../utils/result.dart';
 import '../../core/error_message.dart';
 import '../../core/themes/dashboard_theme.dart';
 import '../../dashboard/widgets/task_status_style.dart';
 import '../../tasks/view_model/lookups_view_model.dart';
 import '../../tasks/widgets/task_card.dart';
+import '../view_model/history_report_view_model.dart';
 import '../view_model/history_view_model.dart';
+import 'report_share.dart';
 
 /// Histórico: the deployment timeline, newest first, as the web Dashboard
-/// shows it. Quiz attempts carry their score and result.
+/// shows it. Quiz attempts carry their score and result. Admins and supervisors
+/// can export what the filters match as a PDF.
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
 
@@ -95,6 +101,7 @@ class HistoryScreen extends ConsumerWidget {
     final history = ref.watch(historyProvider);
     final filters = ref.watch(historyFiltersProvider);
     final viewModel = ref.read(historyProvider.notifier);
+    final canExport = ref.watch(currentRoleProvider) != UserRole.user;
 
     return Scaffold(
       appBar: AppBar(
@@ -112,6 +119,8 @@ class HistoryScreen extends ConsumerWidget {
             onPressed: () => _pickDates(context, ref),
             icon: const Icon(Icons.date_range_outlined),
           ),
+          if (canExport)
+            _ExportButton(enabled: history.value?.events.isNotEmpty ?? false),
         ],
       ),
       body: RefreshIndicator(
@@ -179,6 +188,57 @@ class HistoryScreen extends ConsumerWidget {
       items.add(_EventCard(event: event));
     }
     return items;
+  }
+}
+
+/// Generates the PDF of what the filters match and opens the share sheet.
+class _ExportButton extends ConsumerWidget {
+  const _ExportButton({required this.enabled});
+
+  final bool enabled;
+
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final share = ref.read(reportSharerProvider);
+    final result = await ref.read(historyReportProvider.notifier).generate();
+    // Whoever left the screen no longer wants a share sheet on top of the next
+    if (result == null || !context.mounted) return;
+
+    switch (result) {
+      case Ok(:final value):
+        final box = context.findRenderObject() as RenderBox?;
+        try {
+          await share(
+            value,
+            origin: box == null
+                ? null
+                : box.localToGlobal(Offset.zero) & box.size,
+          );
+        } on Object {
+          messenger.showSnackBar(
+            const SnackBar(
+              content: Text('Não foi possível compartilhar o relatório.'),
+            ),
+          );
+        }
+      case Error(:final error):
+        messenger.showSnackBar(SnackBar(content: Text(errorMessageFor(error))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final generating = ref.watch(historyReportProvider);
+    return IconButton(
+      tooltip: generating ? 'Gerando PDF' : 'Exportar PDF',
+      onPressed: enabled && !generating ? () => _export(context, ref) : null,
+      icon: generating
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.picture_as_pdf_outlined),
+    );
   }
 }
 

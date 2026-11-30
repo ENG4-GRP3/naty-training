@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../domain/models/audit_event.dart';
 import '../../../utils/result.dart';
 import '../../network/api_error_mapper.dart';
@@ -14,6 +16,13 @@ abstract interface class HistoryRepository {
     DateTime? to,
     int page = 1,
     int size = 30,
+  });
+
+  /// Every event for these filters as a PDF. ADMIN and SUPERVISOR only.
+  Future<Result<Uint8List>> exportReport({
+    String? businessId,
+    DateTime? from,
+    DateTime? to,
   });
 }
 
@@ -38,6 +47,22 @@ class HistoryRepositoryRemote implements HistoryRepository {
       size: size,
     );
     return [for (final event in events) event.toDomain()];
+  });
+
+  @override
+  Future<Result<Uint8List>> exportReport({
+    String? businessId,
+    DateTime? from,
+    DateTime? to,
+  }) => guardApiCall(() async {
+    final bytes = await _api.getReport(
+      businessId: businessId,
+      from: from == null ? null : isoDate(from),
+      to: to == null ? null : isoDate(to),
+    );
+    // A copy, so the buffer holds the file and nothing else: on the web,
+    // share_plus sends the whole buffer
+    return Uint8List.fromList(bytes);
   });
 }
 
