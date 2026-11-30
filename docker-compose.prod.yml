@@ -48,6 +48,8 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       # The zone the audit timeline and its PDF report are told in.
       APP_TIME_ZONE: ${APP_TIME_ZONE:-America/Sao_Paulo}
+      # Demo data (V26): accounts with a published password. Only for a demo server.
+      DEMO_DATA: ${DEMO_DATA:-true}
       # Same-origin requests don't need CORS, but keep the public origin allowed
       # in case the API is ever called cross-origin.
       CORS_ALLOWED_ORIGINS: ${PUBLIC_ORIGIN}

@@ -15,6 +15,12 @@ spring:
           # Keep the last entity snapshot on DELETE so the timeline can show "task X was deleted" with full data.
           store_data_at_delete: true
 
+  flyway:
+    placeholders:
+      # V26 adds demo companies, people and tasks only when this is "true". Its accounts
+      # share a published password, so keep it off wherever the data is real.
+      demo-data: ${DEMO_DATA:false}
+
   mail:
     host: sandbox.smtp.mailtrap.io
     port: 587

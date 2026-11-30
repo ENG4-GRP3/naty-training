@@ -101,6 +101,8 @@ docker compose up --build
 ```
 This starts the frontend, backend, database, and Flutter mobile web app.
 
+The dev stack also loads demo data the first time migration V26 runs (set `DEMO_DATA=false` before that to skip it). Sign in with the password `demo1234` as `Marina Alves` (ADMIN), `Rafael Nunes` (SUPERVISOR) or `Lucas Ferreira` (USER); the other accounts are listed in `V26__populate_demo_data.sql`.
+
 Open the Flutter web app at `http://localhost:8081`.
 Open the Frontend web at `http://localhost:5173`.
 

@@ -52,7 +52,7 @@ Enforce strict visibility and interaction rules based on these roles:
 
 ### 4. Login Account vs. Person
 There are two user tables, and the class names are easy to mix up:
-- `models/Users` → table `users`. This is the **login account** (`UserDetails`): `user_name`, BCrypt password, `enabled`, permissions.
+- `models/Users` → table `users`. This is the **login account** (`UserDetails`): `user_name`, PBKDF2 password, `enabled`, permissions.
 - `models/User` → table `person`. This is the **profile**: name, email, phone, and `active` (`ativo`/`inativo`). It is managed by `UserController` at `/person`.
 - Since `V20__link_users_to_person.sql`, every account has exactly one person (`users.id_person` is NOT NULL, unique, and has an FK).
 - Login reads password and `enabled` from `users` only. `person.password` is dead and always NULL, so never write a password there.
@@ -73,6 +73,7 @@ There are two user tables, and the class names are easy to mix up:
 ### 6. Database Migrations
 - Flyway owns the schema (`ddl-auto: none`). Change it only by adding `V<next>__description.sql` with the next free number.
 - Never edit a migration that has already been applied.
+- **Demo data.** `V26__populate_demo_data.sql` fills the board, quizzes and timeline only when `DEMO_DATA=true` (the dev compose's default). Elsewhere it is recorded as applied and does nothing, because its accounts share a published password. Never make it unconditional.
 
 ### 7. Quizzes and Assignments
 Tables from `V23__create_quiz_and_assignments.sql` (plus `task.quiz_video_url` from `V25`). Services: `AssignmentService` and `QuizService`.

@@ -214,6 +214,11 @@ PUBLIC_API_URL=https://example.com/naty/api
 > `APP_TIME_ZONE` is optional. It is the zone the audit timeline and its PDF report are
 > told in, and defaults to `America/Sao_Paulo`.
 
+> `DEMO_DATA` is optional and defaults to `false`. Set it to `true` only on a demo server,
+> **before** migration V26 is first applied: it adds fictional companies and tasks, plus
+> accounts (one of them ADMIN) whose password is published in the repository. Never set it
+> where the data is real.
+
 > `.env.prod` contains secrets — keep it out of git (add it to `.gitignore`) and
 > restrict it: `chmod 600 .env.prod`.
 

@@ -46,6 +46,8 @@ services:
       - GOOGLE_CLIENT_ID=855329340421-qk543uvvess1aiemrtvgdmu1krjismi6.apps.googleusercontent.com
       - MAIL_USERNAME=6caadb06773731
       - MAIL_PASSWORD=1012f640565e67
+      # Demo companies, people and tasks (V26). Read once, when V26 is applied.
+      - DEMO_DATA=${DEMO_DATA:-true}
       - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080,http://localhost:5005,http://localhost:8081,http://localhost:*
     depends_on:
       db:
